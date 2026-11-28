@@ -6,3 +6,5 @@
 2026-11-28 PRs opened: #4 export+legal, #5 map, #6 moderation, #7 credits, #8 push
 2026-11-28 Board moved to the `board` branch of the repo
 2026-11-28 Rule added: bugs go to the owning agent while its PR is fresh, else a fresh agent
+2026-11-28 #2: each meeting after the first costs the booker 1 credit, refunded on cancel before start (Iryna decision)
+2026-11-28 #3: in-call contact exchange is users' own responsibility, safety warning before joining (Iryna decision)
