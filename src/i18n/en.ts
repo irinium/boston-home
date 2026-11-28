@@ -248,4 +248,15 @@ export const en: Translation = {
       request_not_accepted: 'The request has not been accepted yet.',
     },
   },
+  afterMeeting: {
+    title: 'Is everything OK?',
+    body: 'You had a video meeting on {{date}}. If something felt wrong, report it or block her. She is not told.',
+    ok: 'Everything is fine',
+    report: 'Report',
+    block: 'Block',
+    blockConfirm: 'Block her? She will no longer see you or contact you.',
+    badge: 'Met in video',
+    badgeHint: 'She has already met another woman in a video call.',
+    filter: 'Only women who have met someone in video',
+  },
 };

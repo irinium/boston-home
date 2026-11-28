@@ -8,6 +8,7 @@ import { ConditionsList } from '@/components/conditions-list';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
+import { MetInVideoBadge } from '@/features/after-meeting';
 import { blockUser, signedPhotoUrls } from '@/lib/api';
 import { ageBandLabel } from '@/lib/format';
 import { listingCache } from '@/lib/listing-cache';
@@ -86,6 +87,7 @@ export default function ListingScreen() {
               .join(' · ')}
           </ThemedText>
           <ThemedText style={{ fontSize: 24, lineHeight: 30, fontWeight: 600 }}>{item.title}</ThemedText>
+          <MetInVideoBadge visible={item.met_in_video} />
         </View>
 
         <Card>

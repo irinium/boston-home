@@ -35,5 +35,6 @@ export function activeFilterCount(f: SearchFilters): number {
     f.languages?.length,
     f.living?.length,
     f.moveIn?.length,
+    f.metInVideo,
   ].filter(Boolean).length;
 }

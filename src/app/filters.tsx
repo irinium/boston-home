@@ -11,6 +11,7 @@ import { filterStore } from '@/lib/filter-store';
 import { roughLocation } from '@/lib/location';
 import { AGE_BANDS, LANGUAGES, LIVING, MOVE_IN, RADII_KM } from '@/lib/options';
 import type { SearchFilters } from '@/lib/types';
+import { useAuth } from '@/providers/auth';
 
 type Sort = NonNullable<SearchFilters['sort']>;
 const SORTS: Sort[] = ['newest', 'nearest', 'age'];
@@ -19,6 +20,7 @@ const SORT_LABEL = { newest: 'filters.sortNewest', nearest: 'filters.sortNearest
 export default function FiltersScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { account } = useAuth();
   const [draft, setDraft] = useState<SearchFilters>(filterStore.get());
   const [locating, setLocating] = useState(false);
   const [denied, setDenied] = useState(false);
@@ -119,6 +121,14 @@ export default function FiltersScreen() {
           <Toggle label={t('showcase.noPets')} value={!!draft.noPets} onChange={(v) => update({ noPets: v || undefined })} />
           <Toggle label={t('showcase.noSmoking')} value={!!draft.noSmoking} onChange={(v) => update({ noSmoking: v || undefined })} />
         </View>
+
+        {account?.trusted && (
+          <Toggle
+            label={t('afterMeeting.filter')}
+            value={!!draft.metInVideo}
+            onChange={(v) => update({ metInVideo: v || undefined })}
+          />
+        )}
 
         <MultiChoice
           label={t('filters.living')}

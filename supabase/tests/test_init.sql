@@ -478,4 +478,105 @@ delete from public.meetings where video_room_name = 'bh-delete-test';
 select t.ok(exists (select 1 from public.video_room_closures where room_name = 'bh-delete-test' and closed_at is null),
   'a deleted scheduled meeting (account deletion) closes its room too');
 
+-- ---------------------------------------------------------------- after the meeting: badge and check-in
+reset role;
+update public.app_settings set paid_requests_enabled = false;
+insert into auth.users (id) values
+  ('00000000-0000-0000-0000-0000000000f1'), -- hana: listing owner
+  ('00000000-0000-0000-0000-0000000000f2'), -- iris: requester
+  ('00000000-0000-0000-0000-0000000000f3'); -- jana: another member
+update public.profiles set display_name = 'User ' || right(id::text, 2), photo_path = id || '/face.jpg'
+where id::text like '00000000-0000-0000-0000-0000000000f_';
+insert into public.listings (owner_id, status, title, country_code, city, approx_lat, approx_lng)
+values ('00000000-0000-0000-0000-0000000000f1', 'active', 'Listing f1', 'CZ', 'Brno', 49.19, 16.61);
+
+select t.as_user('00000000-0000-0000-0000-0000000000f2');
+select t.err('authenticated', $q$
+  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-0000000000f1'), 'Ahoj')
+$q$);
+select t.as_user('00000000-0000-0000-0000-0000000000f1');
+select t.err('authenticated', $q$
+  select public.respond_to_request((select id from public.connection_requests where owner_id = auth.uid()), true)
+$q$);
+reset role;
+insert into public.meetings (request_id, owner_id, requester_id, starts_at, ends_at)
+select id, owner_id, requester_id, now() + interval '2 days', now() + interval '2 days 1 hour'
+from public.connection_requests where owner_id = '00000000-0000-0000-0000-0000000000f1';
+create temp table fm as select id from public.meetings where owner_id = '00000000-0000-0000-0000-0000000000f1';
+grant select on fm to authenticated;
+
+select t.ok(not public.met_in_video('00000000-0000-0000-0000-0000000000f1'), 'a booked meeting is not a badge yet');
+select t.as_user('00000000-0000-0000-0000-0000000000f2');
+select t.err('authenticated', 'insert into seen select count(*) from public.pending_meeting_checkins()');
+select t.ok((select n from seen) = 0, 'no check-in before the meeting');
+truncate seen;
+select t.ok(t.err('authenticated', $q$ select public.answer_meeting_checkin((select id from fm), 'ok') $q$) like '%meeting_not_found%',
+  'a meeting that has not started cannot be answered');
+
+reset role;
+update public.meetings set starts_at = now() - interval '13 hours', ends_at = now() - interval '12 hours'
+where id = (select id from fm);
+select t.ok(public.met_in_video('00000000-0000-0000-0000-0000000000f1')
+  and public.met_in_video('00000000-0000-0000-0000-0000000000f2'), 'a meeting 12 hours after its start gives both women the badge');
+select t.ok(not public.met_in_video('00000000-0000-0000-0000-0000000000f3'), 'no meeting, no badge');
+select t.ok(t.err('authenticated', $q$ select public.met_in_video('00000000-0000-0000-0000-0000000000f1') $q$) like '%permission denied%',
+  'clients cannot query the badge of any account directly');
+
+-- Search: trusted members see the badge and can filter by it; guests see neither.
+select t.as_user('00000000-0000-0000-0000-0000000000f3');
+select t.err('authenticated', $q$ insert into seen select count(*) from public.search_listings(p_country => 'cz') where met_in_video $q$);
+select t.ok((select n from seen) = 1, 'members see the "Met in video" badge on the listing');
+truncate seen;
+select t.err('authenticated', $q$ insert into seen select count(*) from public.search_listings(p_met_in_video => true)
+  where met_in_video is not true $q$);
+select t.ok((select n from seen) = 0, 'the trust filter keeps only listings with the badge');
+truncate seen;
+select t.err('authenticated', $q$ insert into seen select count(*) from public.search_listings(p_met_in_video => true) $q$);
+select t.ok((select n from seen) >= 1, 'and still finds them');
+truncate seen;
+select t.as_user(null);
+select t.err('anon', $q$ insert into seen select count(*) from public.search_listings(p_country => 'cz') where met_in_video is null $q$);
+select t.ok((select n from seen) = 1, 'guests do not see the badge');
+truncate seen;
+select t.err('anon', $q$ insert into seen select count(*) from public.search_listings(p_met_in_video => true) $q$);
+select t.err('anon', $q$ insert into seen select count(*) from public.search_listings() $q$);
+select t.ok((select count(distinct n) from seen) = 1, 'for guests the trust filter changes nothing');
+truncate seen;
+
+-- Check-in
+select t.as_user('00000000-0000-0000-0000-0000000000f2');
+select t.err('authenticated', $q$ insert into seen select count(*) from public.pending_meeting_checkins()
+  where other_id = '00000000-0000-0000-0000-0000000000f1' $q$);
+select t.ok((select n from seen) = 1, 'after the meeting she is asked whether everything is OK');
+truncate seen;
+select t.ok(t.err('authenticated', $q$ select public.answer_meeting_checkin((select id from fm), 'ok') $q$) is null, 'she answers');
+select t.err('authenticated', 'insert into seen select count(*) from public.pending_meeting_checkins()');
+select t.ok((select n from seen) = 0, 'and is not asked again');
+truncate seen;
+select t.ok(t.err('authenticated', 'select * from public.meeting_checkins') like '%permission denied%',
+  'clients cannot read check-in answers');
+select t.as_user('00000000-0000-0000-0000-0000000000f1');
+select t.err('authenticated', 'insert into seen select count(*) from public.pending_meeting_checkins()');
+select t.ok((select n from seen) = 1, 'the other woman is still asked: answers are per person');
+truncate seen;
+select t.as_user('00000000-0000-0000-0000-0000000000f3');
+select t.ok(t.err('authenticated', $q$ select public.answer_meeting_checkin((select id from fm), 'ok') $q$) like '%meeting_not_found%',
+  'strangers cannot answer for a meeting');
+
+reset role;
+update public.meetings set starts_at = now() - interval '15 days', ends_at = now() - interval '15 days' + interval '1 hour'
+where id = (select id from fm);
+select t.as_user('00000000-0000-0000-0000-0000000000f1');
+select t.err('authenticated', 'insert into seen select count(*) from public.pending_meeting_checkins()');
+select t.ok((select n from seen) = 0, 'the question is dropped after 14 days');
+truncate seen;
+
+-- A suspended counterpart does not count.
+reset role;
+set session_replication_role = replica; -- suspend without the triggers that close her requests
+update public.profiles set is_suspended = true where id = '00000000-0000-0000-0000-0000000000f2';
+set session_replication_role = origin;
+select t.ok(not public.met_in_video('00000000-0000-0000-0000-0000000000f1'), 'a meeting with a suspended account gives no badge');
+update public.profiles set is_suspended = false where id = '00000000-0000-0000-0000-0000000000f2';
+
 \echo 'all database tests passed'

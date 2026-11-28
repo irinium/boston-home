@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { MetInVideoBadge } from '@/features/after-meeting';
 import { ageBandLabel } from '@/lib/format';
 import type { ListingSummary } from '@/lib/types';
 
@@ -24,6 +25,7 @@ export function ListingCard({ item }: { item: ListingSummary }) {
             {item.city}, {item.country_code}
           </ThemedText>
           <ThemedText style={{ fontSize: 18, fontWeight: 600 }}>{item.title}</ThemedText>
+          <MetInVideoBadge visible={item.met_in_video} />
           <ThemedText numberOfLines={3} themeColor="textSecondary">
             {item.about}
           </ThemedText>

@@ -89,15 +89,16 @@ describe('searchListings', () => {
       p_sort: 'newest',
       p_limit: 20,
       p_offset: 0,
+      p_met_in_video: null,
     });
   });
 
   it('passes every filter through and treats empty data as no results', async () => {
     rpc.mockResolvedValue({ data: null, error: null });
     await expect(
-      searchListings({ hasChildren: true, noSmoking: true, lat: 1, lng: 2, radiusKm: 25, sort: 'nearest', offset: 20 }),
+      searchListings({ hasChildren: true, noSmoking: true, lat: 1, lng: 2, radiusKm: 25, sort: 'nearest', offset: 20, metInVideo: true }),
     ).resolves.toEqual([]);
-    expect(rpc.mock.calls[0][1]).toMatchObject({ p_country: null, p_lat: 1, p_radius_km: 25, p_sort: 'nearest', p_offset: 20 });
+    expect(rpc.mock.calls[0][1]).toMatchObject({ p_country: null, p_lat: 1, p_radius_km: 25, p_sort: 'nearest', p_offset: 20, p_met_in_video: true });
   });
 
   it('sends list filters only when they have values', async () => {

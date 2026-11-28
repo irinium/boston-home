@@ -4,15 +4,18 @@ import FiltersScreen from '@/app/filters';
 import { filterStore } from '@/lib/filter-store';
 import { roughLocation } from '@/lib/location';
 
+import { signIn, signOutState } from '../auth-mock';
 import { mockRouter } from '../expo-router-mock';
 
 jest.mock('@/lib/location', () => ({ roughLocation: jest.fn() }));
+jest.mock('@/providers/auth', () => require('../auth-mock'));
 
 const locate = roughLocation as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
   filterStore.set({});
+  signOutState();
 });
 
 it('applies every kind of filter and closes', async () => {
@@ -92,4 +95,14 @@ it('resets the draft', async () => {
   await fireEvent.press(screen.getByText('Reset'));
   await fireEvent.press(screen.getByText('Show'));
   expect(filterStore.get()).toEqual({ country: undefined });
+});
+
+it('offers the "met in video" filter to trusted members only', async () => {
+  const view = await render(<FiltersScreen />);
+  expect(screen.queryByLabelText('Only women who have met someone in video')).toBeNull();
+  signIn({ trusted: true });
+  await view.rerender(<FiltersScreen />);
+  await fireEvent(screen.getByLabelText('Only women who have met someone in video'), 'valueChange', true);
+  await fireEvent.press(screen.getByText('Show'));
+  expect(filterStore.get().metInVideo).toBe(true);
 });

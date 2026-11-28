@@ -26,6 +26,8 @@ export type ListingSummary = Conditions & {
   approx_lng: number | null;
   distance_band: DistanceBand | null;
   published_at: string;
+  /** The owner has met another woman in a video call (trusted viewers only, otherwise null). */
+  met_in_video: boolean | null;
 };
 
 export type PartnerChildren = 'welcome' | 'no_children' | 'any';
@@ -76,6 +78,8 @@ export type SearchFilters = {
   radiusKm?: number;
   sort?: 'newest' | 'nearest' | 'age';
   offset?: number;
+  /** Only owners with the "Met in video" badge (applied for trusted members only). */
+  metInVideo?: boolean;
 };
 
 export type MyAccount = {
