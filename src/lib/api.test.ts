@@ -24,6 +24,7 @@ import {
   respondToRequest,
   saveMyListing,
   searchListings,
+  recordBlockedMessage,
   sendRequest,
   setProfilePhoto,
   signedPhotoUrls,
@@ -129,6 +130,13 @@ describe('account and requests', () => {
     rpc.mockResolvedValue({ data: 'req-1', error: null });
     await expect(sendRequest('l1', 'Hi')).resolves.toBe('req-1');
     expect(rpc).toHaveBeenCalledWith('send_connection_request', { p_listing_id: 'l1', p_message: 'Hi' });
+  });
+
+  it('recordBlockedMessage reports the message and never throws', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: null }).mockRejectedValueOnce(new Error('offline'));
+    await expect(recordBlockedMessage('call me')).resolves.toBeUndefined();
+    expect(rpc).toHaveBeenCalledWith('record_blocked_request_message', { p_message: 'call me' });
+    await expect(recordBlockedMessage('call me')).resolves.toBeUndefined();
   });
 
   it('respondToRequest passes the decision', async () => {

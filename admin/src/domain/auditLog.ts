@@ -1,6 +1,6 @@
 export const MODERATION_ACTIONS = [
   'suspend_account', 'unsuspend_account', 'hide_listing', 'unhide_listing', 'set_report_status',
-  'approve_photo', 'reject_photo',
+  'approve_photo', 'reject_photo', 'confirm_signal', 'clear_signal',
 ] as const;
 export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
 

@@ -6,6 +6,7 @@ import type { ModerationErrorCode } from '../domain/errors';
 import type { Reason } from '../domain/reason';
 import type { QueuedReport, ReportDecision, ReportStatus } from '../domain/report';
 import type { Result } from '../domain/result';
+import type { BehaviourSignal } from '../domain/signal';
 
 export type GatewayResult<T> = Promise<Result<T, ModerationErrorCode>>;
 
@@ -13,6 +14,12 @@ export type GatewayResult<T> = Promise<Result<T, ModerationErrorCode>>;
 export interface QueueCursor {
   readonly priority: number;
   /** Exact timestamp text from the database; a Date would drop the microseconds. */
+  readonly createdAt: string;
+  readonly id: string;
+}
+
+/** Position after the last row of a page ordered by creation time. */
+export interface SignalCursor {
   readonly createdAt: string;
   readonly id: string;
 }
@@ -66,4 +73,10 @@ export interface AuthGateway {
   /** Raises the session to aal2 when the code is right. */
   verifyTotp(factorId: string, code: string): GatewayResult<void>;
   signOut(): Promise<void>;
+}
+
+/** Driven port: open suspicious-behaviour signals and the moderator's decision on them. */
+export interface SignalGateway {
+  signalQueue(after: SignalCursor | null, limit: number): GatewayResult<BehaviourSignal[]>;
+  decideSignal(signalId: string, confirm: boolean, reason: string): GatewayResult<void>;
 }

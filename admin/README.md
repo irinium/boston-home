@@ -75,6 +75,26 @@ Supabase settings the panel needs:
   listing that used it. Both decisions go to `moderation_log`.
 - The panel loads photos through signed links that expire after 2 minutes.
 
+## Suspicious behaviour
+
+- Real signs of spam or fraud open a signal in the Signals tab (one per account and kind; repeats
+  raise its count). Thresholds live in `behaviour_signal_settings`:
+  - **very many requests at once:** more than 10 within an hour, or her whole daily request limit
+    within an hour when that limit is lower (today 10 a day, 3 for accounts under 14 days);
+  - **a new account mass-sending:** an account younger than 48 hours sending 3 requests within an hour;
+  - **attempts to pass contact details:** 3 messages within 24 hours that the contact filter blocked;
+  - **a link in the text:** a link in a request message (blocked by the filter) or in a listing;
+  - **reports from several members:** 2 different members within 30 days.
+- The same message to several women is not a signal on its own. When it comes with a burst, the
+  card shows it as extra evidence.
+- An open signal does not limit the account. Only **Confirm** limits her to 1 request a day for 30
+  days; she only sees `rate_limited`. **Clear** closes the signal, and what happened up to that
+  moment no longer counts for that kind. Both need a reason and are logged. Nothing is suspended
+  automatically; suspending stays a separate action in the account panel.
+- Signals store counts and the latest text when there is one, never the women who received the
+  requests or who reported. Blocked messages are logged only as who and when. The audit log keeps only
+  the counts of a decided signal, never its text, because the log outlives the account.
+
 ## Sign-in privacy and session
 
 - The sign-in form gives the same answer for every address ("If this belongs to a moderator, a code is

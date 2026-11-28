@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button, Field, Screen } from '@/components/ui';
-import { sendRequest } from '@/lib/api';
+import { recordBlockedMessage, sendRequest } from '@/lib/api';
 import { containsContactInfo } from '@/lib/contact-filter';
 import { errorCode } from '@/lib/format';
 import { useAuth } from '@/providers/auth';
@@ -30,6 +30,11 @@ export default function RequestScreen() {
   const hasContact = containsContactInfo(message);
 
   const onSend = async () => {
+    if (hasContact) {
+      setStatus(t('request.errors.contact_info_not_allowed'));
+      void recordBlockedMessage(message);
+      return;
+    }
     setSending(true);
     setStatus(null);
     try {
@@ -39,6 +44,9 @@ export default function RequestScreen() {
       setTimeout(() => router.back(), 1500);
     } catch (e) {
       const code = errorCode(e);
+      if (code === 'contact_info_not_allowed') {
+        void recordBlockedMessage(message);
+      }
       setStatus(
         code && (KNOWN_ERRORS as readonly string[]).includes(code)
           ? t(`request.errors.${code as (typeof KNOWN_ERRORS)[number]}`)
@@ -62,7 +70,7 @@ export default function RequestScreen() {
       <ThemedText type="small" themeColor={hasContact ? 'danger' : 'textSecondary'}>
         {hasContact ? t('request.errors.contact_info_not_allowed') : t('request.contactWarning')}
       </ThemedText>
-      <Button label={t('listing.sendRequest')} onPress={onSend} disabled={sending || hasContact} />
+      <Button label={t('listing.sendRequest')} onPress={onSend} disabled={sending} />
       {status && <ThemedText>{status}</ThemedText>}
     </Screen>
   );

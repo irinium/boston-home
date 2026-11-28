@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 
 import type { SignInStep } from '../application/authService';
 import type { AdminSession } from '../application/ports';
@@ -7,13 +7,21 @@ import { AppContext, type AppContextValue, type Services } from './AppContext';
 import { AuditLog } from './AuditLog';
 import { PhotoQueue } from './PhotoQueue';
 import { ReportQueue } from './ReportQueue';
+import { SignalQueue } from './SignalQueue';
 import { SignIn } from './SignIn';
 import { useIdleTimeout } from './useIdleTimeout';
 
 /** Moderators are signed out after this long without touching the panel. */
 export const IDLE_SIGN_OUT_MS = 30 * 60 * 1000;
 
-type View = 'queue' | 'photos' | 'log';
+type View = 'queue' | 'photos' | 'signals' | 'log';
+
+const VIEWS: Record<View, ComponentType> = {
+  queue: ReportQueue,
+  photos: PhotoQueue,
+  signals: SignalQueue,
+  log: AuditLog,
+};
 type MfaStep = Exclude<SignInStep, { kind: 'ready' }>;
 type SessionState =
   | { readonly status: 'restoring' }
@@ -29,6 +37,7 @@ export function App({ services, initialLanguage }: Props) {
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const [state, setState] = useState<SessionState>({ status: 'restoring' });
   const [view, setView] = useState<View>('queue');
+  const CurrentView = VIEWS[view];
 
   useEffect(() => {
     let active = true;
@@ -74,16 +83,16 @@ export function App({ services, initialLanguage }: Props) {
         <span className="brand">{t('moderation.title')}</span>
         {state.status === 'signed_in' ? (
           <nav>
-            <button type="button" aria-pressed={view === 'queue'} onClick={() => setView('queue')}>{t('moderation.nav.queue')}</button>
-            <button type="button" aria-pressed={view === 'photos'} onClick={() => setView('photos')}>{t('moderation.nav.photos')}</button>
-            <button type="button" aria-pressed={view === 'log'} onClick={() => setView('log')}>{t('moderation.nav.log')}</button>
+            {(Object.keys(VIEWS) as View[]).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{t(`moderation.nav.${v}`)}</button>
+            ))}
             <button type="button" className="link" onClick={() => void signOut(false)}>{t('moderation.signIn.signOut')}</button>
           </nav>
         ) : null}
         <button type="button" className="link" onClick={toggleLanguage}>{t('moderation.language')}</button>
       </header>
       {state.status === 'signed_in' ? (
-        <main>{view === 'queue' ? <ReportQueue /> : view === 'photos' ? <PhotoQueue /> : <AuditLog />}</main>
+        <main><CurrentView /></main>
       ) : null}
       {state.status === 'signed_out' ? (
         <SignIn
