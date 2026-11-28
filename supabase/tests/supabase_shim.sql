@@ -35,3 +35,6 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 grant all on all tables in schema public to service_role;
 alter default privileges in schema public grant all on tables to service_role;
+
+-- Supabase Auth keeps the sign-in email on auth.users.
+alter table auth.users add column email text;

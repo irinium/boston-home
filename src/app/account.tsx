@@ -9,6 +9,7 @@ import { MultiChoice, SingleChoice } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Field, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
+import { EmailSettings } from '@/features/emails';
 import { pushService, PushToggle } from '@/features/notifications';
 import { PrivacyCard } from '@/features/legal/components/privacy-card';
 import { deleteAccount, setProfilePhoto, signedPhotoUrls, updateProfile, uploadPhoto } from '@/lib/api';
@@ -101,6 +102,7 @@ export default function AccountScreen() {
           disabled={busy}
         />
       </Card>
+      <EmailSettings />
       <Button label={t('account.myListing')} onPress={() => router.push('/editor')} />
       {account?.has_listing && (
         <Button label={t('requestControls.open')} variant="secondary" onPress={() => router.push('/request-settings')} />
