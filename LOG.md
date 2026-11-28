@@ -36,3 +36,4 @@
 - 2026-11-28T20:03Z PRs reopened on clean branches: T17 #14, T16 #15, T24 #16, T21 #17 (replace #11, #10, #13, #12)
 - 2026-11-28T20:05Z T14 review #18 (stacked on #4), T23 in progress
 - 2026-11-28T20:07Z T25 review #19
+- 2026-11-28T20:09Z T23 review #20; queued: T22 legal, T18 moderation, T20 map, T19 credits, T26 push
