@@ -44,15 +44,15 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T15] task | todo | - | - | (deferred by Iryna, do not claim) Selfie verification with Didit — liveness and face match against the profile photo via an Edge Function and a signed webhook, only the result is stored (no images), disputed cases go to the moderation queue; then `selfie_verification_required` can be switched on. Base URL from env (see T13)
 - [T16] task | review | map-agent | #15 | Who may send me requests — owner settings: verified only, only within N km, only accounts with the met-in-video badge; enforced in the DB when a request is sent, hidden listings stay invisible to those who do not qualify
 - [T17] task | review | push-agent | #14 | After the meeting — an "Is everything OK?" card with Report and Block, and a "Met in video" trust badge plus a trust filter in search; badge rule follows D1
-- [T18] task | todo | - | - | Suspicious behaviour signals — many requests in a short time, the same text sent to different women, requests to everyone in a radius; flag the account into the moderation queue with the signal, tighten her limits, never auto-ban
-- [T19] task | todo | - | - | Hard-to-evade bans and bot protection — App Attest / Play Integrity check and rate limits on Edge Functions, device ban through Apple DeviceCheck and Play Integrity device signals (no personal data stored)
-- [T20] task | todo | - | - | Best match sort and saved filters — percentage of the owner's conditions the searcher matches, sort by it, save a filter set and reopen it; computed server-side from the existing filter fields
+- [T18] task | todo | moderation-agent (when free) | - | Suspicious behaviour signals — many requests in a short time, the same text sent to different women, requests to everyone in a radius; flag the account into the moderation queue with the signal, tighten her limits, never auto-ban
+- [T19] task | todo | credits-agent (when free) | - | Hard-to-evade bans and bot protection — App Attest / Play Integrity check and rate limits on Edge Functions, device ban through Apple DeviceCheck and Play Integrity device signals (no personal data stored)
+- [T20] task | todo | map-agent (when free) | - | Best match sort and saved filters — percentage of the owner's conditions the searcher matches, sort by it, save a filter set and reopen it; computed server-side from the existing filter fields
 - [T21] task | review | map-agent | #17 | Hide my listing in my country — an option to hide the listing from searchers located in chosen countries (risk where such households are persecuted)
-- [T22] task | todo | - | - | Safety section and first-meeting checklist — tips screen (public place, no money, no address) and a short checklist shown before the first video meeting with a person
-- [T23] task | in_progress | legal-agent | - | Data retention jobs — pg_cron deletes declined and expired requests after 30 days and inactive accounts after 12 months (push and in-app warning 30 days before); covered by DB tests
+- [T22] task | in_progress | legal-agent | - | Safety section and first-meeting checklist — tips screen (public place, no money, no address) and a short checklist shown before the first video meeting with a person
+- [T23] task | review | legal-agent | #20 | Data retention jobs — pg_cron deletes declined and expired requests after 30 days and inactive accounts after 12 months (push and in-app warning 30 days before); covered by DB tests
 - [T24] task | review | moderation-agent | #16 | Photo moderation — new photos enter a review queue before guests or members see them, duplicate photo detection by perceptual hash across accounts, flagged items in the admin panel (#6)
 - [T25] task | review | credits-agent | #19 | More sign-in options — Google and one-time email code next to Sign in with Apple, with OTP rate limits
-- [T26] task | todo | - | - | Waitlist landing page — neutral static page with an email waitlist stored in Supabase, no ad trackers, UA and EN
+- [T26] task | todo | push-agent (when free) | - | Waitlist landing page — neutral static page with an email waitlist stored in Supabase, no ad trackers, UA and EN
 
 ## Epic E9 — Product decisions waiting for Iryna
 - [D1] decision | blocked | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings
