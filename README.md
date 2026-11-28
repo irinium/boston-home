@@ -24,6 +24,7 @@ Each feature is documented in its own file in `docs/`:
 
 | Feature | Doc |
 |---|---|
+| Data export and legal pages (privacy policy, terms) | [docs/data-export.md](docs/data-export.md) |
 | Listings, search and the guest showcase | [docs/listings.md](docs/listings.md) |
 | Meeting scheduling and repeat meetings | [docs/meetings.md](docs/meetings.md) |
 | Moderation and photo moderation | [docs/moderation.md](docs/moderation.md) |

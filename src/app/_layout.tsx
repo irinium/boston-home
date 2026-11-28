@@ -6,6 +6,7 @@ import { useColorScheme } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import { usePushRegistration } from '@/features/notifications';
+import { useExportCleanup } from '@/features/legal/deliver';
 import { AuthProvider, useAuth } from '@/providers/auth';
 
 function RootStack() {
@@ -13,6 +14,7 @@ function RootStack() {
   const { session } = useAuth();
   const signedIn = session !== null;
   usePushRegistration(session?.user.id);
+  useExportCleanup(signedIn);
 
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>

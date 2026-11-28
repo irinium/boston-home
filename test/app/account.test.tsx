@@ -161,3 +161,11 @@ it('shows the push switch and forgets this device before signing out', async () 
   await fireEvent.press(screen.getByText('Sign out'));
   expect(order).toEqual(['forget', 'signOut']);
 });
+
+it('offers the data export and the legal pages', async () => {
+  signIn();
+  await render(<AccountScreen />);
+  expect(screen.getByText('Export my data')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText('Privacy Policy'));
+  expect(mockRouter.push).toHaveBeenCalledWith('/legal/privacy');
+});
