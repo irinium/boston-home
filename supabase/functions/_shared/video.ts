@@ -58,7 +58,7 @@ export async function joinMeeting(ports: JoinPorts, userId: string, meetingId: u
   }
 
   const token = await ports
-    .daily('/meeting-tokens', { method: 'POST', body: tokenRequest(row.room_name, ports.now(), row.display_name) })
+    .daily('/meeting-tokens', { method: 'POST', body: tokenRequest(row.room_name, ports.now(), row.display_name, userId) })
     .catch(() => null);
   if (!token?.ok) {
     ports.log('daily token failed', token?.status);

@@ -38,7 +38,9 @@ select t.ok(t.err('authenticated', $q$
   select public.book_meeting((select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b'), date_trunc('day', now()) + interval '3 days 10 hours')
 $q$) is null, 'the refunded credit books the next meeting');
 reset role;
-update public.meetings set starts_at = now() - interval '1 hour', ends_at = now() where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled';
+update public.meetings set starts_at = now() - interval '1 hour', ends_at = now(), video_room_name = 'bh-room-b2' where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled';
+select public.record_meeting_join('bh-room-b2', '00000000-0000-0000-0000-000000000001', now() - interval '1 hour');
+select public.record_meeting_join('bh-room-b2', '00000000-0000-0000-0000-00000000000b', now() - interval '1 hour');
 select t.as_user('00000000-0000-0000-0000-00000000000b');
 select t.ok(t.err('authenticated', $q$ select public.cancel_meeting((select id from public.meetings where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled')) $q$) like '%meeting_started%',
-  'a started meeting cannot be cancelled, so it always counts as met');
+  'a call both joined cannot be cancelled, so it counts as met');
