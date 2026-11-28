@@ -14,3 +14,5 @@
 2026-11-28 QA PR #6 @bed1f88: CI 4/4, DB 7/13 cases passed (4 failed, 2 partly failed), API blocked, WEB 37/38 checks passed, SIM blocked; bugs B9, B10, B11, B13, B14, B15 (T6), B12 (T1)
 2026-11-28 QA PR #7 @8a3b9cf: CI 4/4, DB 203/215 (repo suite 111/111, exploratory 51/52, races 40/40 plus grant-vs-revoke 0/10, upgrade 1/1), API 25/27 (Node use cases and adapters vs local store stub and real Postgres ledger; local stack and Edge runtime blocked), WEB blocked, SIM blocked; bugs B16, B17, B18, B19 (T4)
 2026-11-28 E8 Architecture epic added: T9 interaction guard, T10 credit ledger API, T11 single source for meeting rules, T12 stack hygiene, T13 testable backend and E2E
+2026-11-28 PR #2 merged (squash ec71834): filters, booking, paid repeat meetings, suspension and pause rules
+2026-11-28 Assigned T9-T13 to the five workstreams; D1, D2 wait for Iryna
