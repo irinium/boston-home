@@ -9,6 +9,7 @@ import RootLayout from '@/app/_layout';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
 jest.mock('@/features/notifications', () => ({ usePushRegistration: jest.fn() }));
+jest.mock('@/features/retention/api', () => ({ touchActivity: jest.fn(async () => null) }));
 
 // The router mock renders a Stack.Screen's `headerRight`; here we only check that the
 // layout renders for both auth states and both color schemes without crashing.
