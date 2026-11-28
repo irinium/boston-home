@@ -90,9 +90,10 @@ and in the SQL editor store the two Vault secrets the cron job reads: `select va
 
 Moderators use the separate web panel in `admin/`, with staff accounts (rows in `admin_users`), an emailed code and a TOTP second factor. Each `admin_*` RPC requires an unsuspended admin with an `aal2` session, refuses self-moderation, and writes the action with its reason to the append-only `moderation_log`. Unsuspending never removes blocks, and a hidden listing cannot be deleted by its owner. See `admin/README.md`.
 
+New photos wait in a review queue before other members see them, and duplicates across accounts are flagged by perceptual hash. Deploy the hasher with `supabase functions deploy photo-hash --no-verify-jwt`, set its secret with `supabase secrets set PHOTO_HASH_SECRET=<random>`, and store the same value in Vault: `select vault.create_secret('<same random>', 'photo_hash_secret');`. Monitor `select count(*) from photo_reviews where status = 'pending' and phash is null and hash_attempts = 0 and created_at < now() - interval '10 minutes'`: above 0 means the hasher is not running.
+
 ## Next
 
 - Selfie verification (Didit: liveness + face match) through an Edge Function and webhook, then turn on `selfie_verification_required`.
 - Credit purchases (StoreKit / Google Play Billing, receipts verified on the server).
 - Map view of listings (approximate points), push notifications without names.
-- Moderation admin panel.

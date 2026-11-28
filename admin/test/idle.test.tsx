@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthService } from '../src/application/authService';
 import { ModerationService } from '../src/application/moderationService';
+import { PhotoModerationService } from '../src/application/photoModerationService';
 import { App, IDLE_SIGN_OUT_MS } from '../src/ui/App';
-import { FakeAuthGateway, FakeModerationGateway } from './fakes';
+import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway } from './fakes';
 
 describe('idle sign-out', () => {
   beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
@@ -14,7 +15,11 @@ describe('idle sign-out', () => {
     const auth = new FakeAuthGateway();
     auth.session = { userId: 'admin', email: 'admin@example.org' };
     auth.mfaVerified = true;
-    const services = { moderation: new ModerationService(new FakeModerationGateway()), auth: new AuthService(auth) };
+    const services = {
+      moderation: new ModerationService(new FakeModerationGateway()),
+      photos: new PhotoModerationService(new FakePhotoGateway()),
+      auth: new AuthService(auth),
+    };
     render(<App services={services} initialLanguage="en" />);
     expect(await screen.findByRole('heading', { name: 'Report queue' })).toBeInTheDocument();
 

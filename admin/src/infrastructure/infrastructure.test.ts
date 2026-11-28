@@ -6,6 +6,7 @@ import { callRpc, toErrorCode } from './rpc';
 import { voidSchema } from './schemas';
 import { SupabaseAuthGateway, type AuthClient } from './supabaseAuthGateway';
 import { SupabaseModerationGateway } from './supabaseModerationGateway';
+import { PHOTO_URL_SECONDS, SupabasePhotoGateway, type SignedUrlClient } from './supabasePhotoGateway';
 
 const client = (response: RpcResponse | Error) => {
   const rpc = vi.fn((): PromiseLike<RpcResponse> =>
@@ -242,5 +243,57 @@ describe('SupabaseAuthGateway', () => {
     const auth = authClient();
     await new SupabaseAuthGateway(auth, client({ data: null, error: null })).signOut();
     expect(auth.signOut).toHaveBeenCalled();
+  });
+});
+
+describe('SupabasePhotoGateway', () => {
+  const storage = (answer: Awaited<ReturnType<SignedUrlClient['createSignedUrl']>> | Error): SignedUrlClient => ({
+    createSignedUrl: vi.fn(async () => {
+      if (answer instanceof Error) throw answer;
+      return answer;
+    }),
+  });
+  const photoRow = {
+    id: 'p1', bucket_id: 'listing-photos', path: 'u2/copy.jpg', owner_id: 'u2', owner_display_name: 'Maryna',
+    owner_is_suspended: false, priority: 0, created_at: '2026-11-02T10:00:00.000001Z',
+    cursor_created_at: '2026-11-02T10:00:00.000001Z', hashed: true, hash_failed: false,
+    duplicate_id: 'p0', duplicate_bucket_id: 'profile-photos', duplicate_path: 'u1/face.jpg', duplicate_owner_id: 'u1',
+    duplicate_owner_display_name: null, duplicate_status: 'approved', duplicate_distance: 2,
+  };
+
+  it('maps the queue and its cursor', async () => {
+    const rpc = client({ data: [photoRow, { ...photoRow, id: 'p2', priority: 1, duplicate_id: null, duplicate_bucket_id: null,
+      duplicate_path: null, duplicate_owner_id: null, duplicate_status: null, duplicate_distance: null }], error: null });
+    const gateway = new SupabasePhotoGateway(rpc, storage({ data: null, error: null }));
+    const result = await gateway.photoQueue({ priority: 0, createdAt: '2026-11-01T00:00:00.000001Z', id: 'p0' }, 10);
+    expect(rpc.rpc).toHaveBeenCalledWith('admin_photo_queue', {
+      p_after_priority: 0, p_after_created_at: '2026-11-01T00:00:00.000001Z', p_after_id: 'p0', p_limit: 10,
+    });
+    expect(result.ok && result.value[0]).toMatchObject({
+      id: 'p1', bucket: 'listing-photos', ownerDisplayName: 'Maryna', cursorCreatedAt: '2026-11-02T10:00:00.000001Z',
+      duplicate: { id: 'p0', bucket: 'profile-photos', path: 'u1/face.jpg', ownerId: 'u1', ownerDisplayName: null, status: 'approved', distance: 2 },
+    });
+    expect(result.ok && result.value[1]?.duplicate).toBeNull();
+    await gateway.photoQueue(null, 5);
+    expect(rpc.rpc).toHaveBeenLastCalledWith('admin_photo_queue', { p_after_priority: null, p_after_created_at: null, p_after_id: null, p_limit: 5 });
+  });
+
+  it('decides a photo', async () => {
+    const rpc = client({ data: null, error: null });
+    await new SupabasePhotoGateway(rpc, storage({ data: null, error: null })).decidePhoto('p1', false, 'stolen');
+    expect(rpc.rpc).toHaveBeenCalledWith('admin_decide_photo', { p_review_id: 'p1', p_approve: false, p_reason: 'stolen' });
+  });
+
+  it('creates short-lived signed links and maps failures', async () => {
+    const ok = storage({ data: { signedUrl: 'https://x/signed' }, error: null });
+    expect(await new SupabasePhotoGateway(client({ data: null, error: null }), ok).photoUrl('profile-photos', 'u/a.jpg'))
+      .toEqual({ ok: true, value: 'https://x/signed' });
+    expect(ok.createSignedUrl).toHaveBeenCalledWith('profile-photos', 'u/a.jpg', PHOTO_URL_SECONDS);
+    const none = new SupabasePhotoGateway(client({ data: null, error: null }), storage({ data: null, error: null }));
+    expect(await none.photoUrl('profile-photos', 'u/a.jpg')).toEqual({ ok: false, error: 'unexpected' });
+    const denied = new SupabasePhotoGateway(client({ data: null, error: null }), storage({ data: null, error: { message: 'Object not found' } }));
+    expect(await denied.photoUrl('profile-photos', 'u/a.jpg')).toEqual({ ok: false, error: 'unexpected' });
+    const offline = new SupabasePhotoGateway(client({ data: null, error: null }), storage(new Error('Failed to fetch')));
+    expect(await offline.photoUrl('profile-photos', 'u/a.jpg')).toEqual({ ok: false, error: 'network' });
   });
 });
