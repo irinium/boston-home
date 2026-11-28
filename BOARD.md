@@ -37,6 +37,21 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T12] task | in_progress | main | - | Stack hygiene and merge order — merge #2 then #3, rebase #4 to #8 on main (they carry stale #2 and #3 snapshots), and agree a rule that a migration is never edited once another branch depends on it
 - [T13] task | todo | - | - | Testable backend and E2E — dev-only email and password sign-in for local builds, supabase/config.toml for a local stack, third-party base URLs (Daily, Expo push, App Store, Play) from env, and CI coverage for pg_cron and Vault jobs; unblocks QA API, WEB and SIM layers (B4, B19)
 
+## Epic E10 — Next features (from the product plan; any idle agent claims, one PR per task)
+- [T14] task | todo | - | - | Sign-up gate — confirm 18+ and accept the community rules (women only, no commerce, no insults, no photos of children's faces) before publishing or sending requests; store the accepted rules version server-side and ask again when it changes. Check #4 (legal pages) first and link to its pages
+- [T15] task | todo | - | - | Selfie verification with Didit — liveness and face match against the profile photo via an Edge Function and a signed webhook, only the result is stored (no images), disputed cases go to the moderation queue; then `selfie_verification_required` can be switched on. Base URL from env (see T13)
+- [T16] task | todo | - | - | Who may send me requests — owner settings: verified only, only within N km, only accounts with the met-in-video badge; enforced in the DB when a request is sent, hidden listings stay invisible to those who do not qualify
+- [T17] task | todo | - | - | After the meeting — an "Is everything OK?" card with Report and Block, and a "Met in video" trust badge plus a trust filter in search; badge rule follows D1
+- [T18] task | todo | - | - | Suspicious behaviour signals — many requests in a short time, the same text sent to different women, requests to everyone in a radius; flag the account into the moderation queue with the signal, tighten her limits, never auto-ban
+- [T19] task | todo | - | - | Hard-to-evade bans and bot protection — App Attest / Play Integrity check and rate limits on Edge Functions, device ban through Apple DeviceCheck and Play Integrity device signals (no personal data stored)
+- [T20] task | todo | - | - | Best match sort and saved filters — percentage of the owner's conditions the searcher matches, sort by it, save a filter set and reopen it; computed server-side from the existing filter fields
+- [T21] task | todo | - | - | Hide my listing in my country — an option to hide the listing from searchers located in chosen countries (risk where such households are persecuted)
+- [T22] task | todo | - | - | Safety section and first-meeting checklist — tips screen (public place, no money, no address) and a short checklist shown before the first video meeting with a person
+- [T23] task | todo | - | - | Data retention jobs — pg_cron deletes declined and expired requests after 30 days and inactive accounts after 12 months (push and in-app warning 30 days before); covered by DB tests
+- [T24] task | todo | - | - | Photo moderation — new photos enter a review queue before guests or members see them, duplicate photo detection by perceptual hash across accounts, flagged items in the admin panel (#6)
+- [T25] task | todo | - | - | More sign-in options — Google and one-time email code next to Sign in with Apple, with OTP rate limits
+- [T26] task | todo | - | - | Waitlist landing page — neutral static page with an email waitlist stored in Supabase, no ad trackers, UA and EN
+
 ## Epic E9 — Product decisions waiting for Iryna
 - [D1] decision | blocked | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings
 - [D2] decision | blocked | Iryna | - | Is a 60-minute reserved window enough between meetings when calls have no limit?
