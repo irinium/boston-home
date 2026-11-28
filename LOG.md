@@ -33,3 +33,4 @@
 - 2026-11-28T19:57Z T24 review #13 (stacked on #6)
 - 2026-11-28T20:01Z Rule added: branch names never contain "claude"
 - 2026-11-28T20:03Z Rule added: no AI authorship in PRs, comments, commits, branches; #9 body cleaned
+- 2026-11-28T20:03Z PRs reopened on clean branches: T17 #14, T16 #15, T24 #16, T21 #17 (replace #11, #10, #13, #12)
