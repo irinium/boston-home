@@ -3,6 +3,7 @@ Lives on the `board` branch of irinium/boston-home (never merged into main). Edi
 Rules: an agent claims a task by setting `owner` + `status: in_progress` in one commit before starting.
 Bugs: a bug goes to the agent that owns the affected files if its PR is still open or merged within the last day (same branch, context still cached). Otherwise a fresh agent takes it with a minimal brief: bug, files, PR link.
 Every new task starts by rebasing the stream's open PR onto main (#2 merged, #3 next) and ships in its own PR.
+Reviewer only: agents never merge a PR and never resolve a PR review thread (conversation). An agent fixes the point, or argues back if it is not reasonable, and replies in that thread; only the reviewer resolves it and merges.
 Status: todo | in_progress | review | done | blocked. Bugs use type `bug` (QA agent adds them under "Bugs").
 Format per line: `- [ID] type | status | owner | PR | title`
 
