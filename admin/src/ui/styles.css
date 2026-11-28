@@ -44,3 +44,7 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--bor
 .log li { margin-bottom: 8px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .qr { display: block; margin: 12px auto; background: #fff; padding: 8px; border-radius: 8px; }
+.photos { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
+.photo { margin: 0; flex: 1 1 200px; max-width: 320px; }
+.photo img, .photo-placeholder { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--border); display: block; }
+.photo figcaption { font-size: 0.85em; color: var(--muted); margin-top: 4px; }

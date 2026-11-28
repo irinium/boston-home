@@ -56,6 +56,20 @@ Supabase settings the panel needs:
   automatic suspension.
 - The panel never sees who filed a report, contact details or coordinates.
 
+## Photo review
+
+- Every new or replaced photo in `listing-photos` and `profile-photos` gets a `photo_reviews` row with
+  status `pending`. Until a moderator approves it, only its owner and moderators (with an `aal2`
+  session) can read the file; everyone else gets "not found", so the app shows it as unloadable.
+  Photos that existed before this migration count as approved.
+- The `photo-hash` Edge Function runs every minute (pg_cron) and stores a 64-bit difference hash
+  (dHash) of each pending photo. A photo whose hash is within 6 bits of a non-rejected photo of
+  **another** account is flagged as a duplicate and comes first in the Photos tab, shown next to
+  the match. A file that cannot be decoded is retried three times, then shown as unreadable.
+- Approving needs no reason; rejecting needs one. A rejected photo is removed from the profile or
+  listing that used it. Both decisions go to `moderation_log`.
+- The panel loads photos through signed links that expire after 2 minutes.
+
 ## Sign-in privacy and session
 
 - The sign-in form gives the same answer for every address ("If this belongs to a moderator, a code is

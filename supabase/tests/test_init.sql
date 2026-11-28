@@ -737,4 +737,138 @@ select t.ok((select count(*) from public.moderation_log where admin_id is null) 
   'the audit log survives the admin''s account being deleted');
 select set_config('request.jwt.claims', '', false);
 
+-- ---------------------------------------------------------------- photo moderation
+reset role;
+insert into auth.users (id) values ('00000000-0000-0000-0000-000000000010'); -- gina: moderator
+insert into public.admin_users (user_id) values ('00000000-0000-0000-0000-000000000010');
+select set_config('request.jwt.claims', '{"aal": "aal2"}', false);
+
+select t.as_user('00000000-0000-0000-0000-000000000001');
+select t.ok(t.err('authenticated', $q$ insert into storage.objects (bucket_id, name, version)
+  values ('listing-photos', '00000000-0000-0000-0000-000000000001/new.jpg', 'v1') $q$) is null, 'a member uploads a listing photo');
+reset role;
+select t.ok((select status from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/new.jpg') = 'pending',
+  'a new photo waits for review');
+update public.listings set photo_paths = array['00000000-0000-0000-0000-000000000001/new.jpg']
+  where owner_id = '00000000-0000-0000-0000-000000000001';
+create temp table pr as select id, path from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/new.jpg';
+grant select on pr to authenticated, service_role;
+create temp table seen_photos (n int);
+grant all on seen_photos to authenticated;
+
+select t.as_user('00000000-0000-0000-0000-000000000001');
+set role authenticated;
+select t.ok((select count(*) from storage.objects where name = '00000000-0000-0000-0000-000000000001/new.jpg') = 1,
+  'the owner sees her own pending photo');
+select t.ok((select status from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/new.jpg') = 'pending',
+  'and can see that it is under review');
+reset role;
+select t.as_user('00000000-0000-0000-0000-000000000003');
+set role authenticated;
+select t.ok((select count(*) from storage.objects where name = '00000000-0000-0000-0000-000000000001/new.jpg') = 0,
+  'other members cannot load a pending photo');
+select t.ok((select count(*) from public.photo_reviews) = 0, 'members cannot see other people''s reviews');
+reset role;
+
+select t.ok(t.err('authenticated', $q$ select public.record_photo_hash((select id from pr), 1) $q$) like '%permission denied%',
+  'clients cannot record hashes');
+select t.ok(t.err('authenticated', $q$ select * from public.admin_photo_queue() $q$) like '%not_admin%',
+  'members cannot read the photo queue');
+
+-- hashes and duplicates
+select t.as_user('00000000-0000-0000-0000-000000000002');
+select t.err('authenticated', $q$ insert into storage.objects (bucket_id, name) values ('listing-photos', '00000000-0000-0000-0000-000000000002/copy.jpg') $q$);
+select t.as_user('00000000-0000-0000-0000-000000000001');
+select t.err('authenticated', $q$ insert into storage.objects (bucket_id, name) values ('profile-photos', '00000000-0000-0000-0000-000000000001/same.jpg') $q$);
+select t.as_user('00000000-0000-0000-0000-000000000003');
+select t.err('authenticated', $q$ insert into storage.objects (bucket_id, name) values ('profile-photos', '00000000-0000-0000-0000-000000000003/other.jpg') $q$);
+reset role;
+update public.listings set photo_paths = array['00000000-0000-0000-0000-000000000002/copy.jpg']
+  where owner_id = '00000000-0000-0000-0000-000000000002';
+select t.ok(t.err('service_role', $q$ select public.record_photo_hash((select id from pr), 81985529216486895) $q$) is null,
+  'the hash function records a hash');
+select t.ok(t.err('service_role', $q$ select public.record_photo_hash(
+    (select id from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/same.jpg'), 81985529216486895) $q$) is null
+  and t.err('service_role', $q$ select public.record_photo_hash(
+    (select id from public.photo_reviews where path = '00000000-0000-0000-0000-000000000002/copy.jpg'), 81985529216486895 # 7) $q$) is null
+
+  and t.err('service_role', $q$ select public.record_photo_hash(
+    (select id from public.photo_reviews where path = '00000000-0000-0000-0000-000000000003/other.jpg'), -81985529216486896) $q$) is null,
+  'hashes for the other photos are recorded');
+select t.ok((select duplicate_of = (select id from pr) and duplicate_distance = 3 from public.photo_reviews
+  where path = '00000000-0000-0000-0000-000000000002/copy.jpg'), 'a near-identical photo of another account is flagged');
+select t.ok((select duplicate_of is null from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/same.jpg'),
+  'her own copies are not flagged');
+select t.ok((select duplicate_of is null from public.photo_reviews where path = '00000000-0000-0000-0000-000000000003/other.jpg'),
+  'an unrelated photo is not flagged');
+select t.ok(public.photo_hash_distance(0, -1) = 64 and public.photo_hash_distance(5, 5) = 0, 'hash distance counts differing bits');
+select t.ok(t.err('service_role', $q$ select public.record_photo_hash_failure((select id from pr)) $q$) is null,
+  'the hash function records a failed attempt');
+select t.ok((select hash_attempts from public.photo_reviews where id = (select id from pr)) = 1, 'failed attempts are counted');
+
+-- the admin queue and decisions
+create temp table prx as select id, path from public.photo_reviews;
+grant select on prx to authenticated;
+select t.as_user('00000000-0000-0000-0000-000000000010');
+select set_config('request.jwt.claims', '{"aal": "aal1"}', false);
+set role authenticated;
+select t.ok((select count(*) from storage.objects where name = '00000000-0000-0000-0000-000000000001/new.jpg') = 0,
+  'a moderator without MFA cannot load pending photos');
+reset role;
+select set_config('request.jwt.claims', '{"aal": "aal2"}', false);
+set role authenticated;
+select t.ok((select count(*) from storage.objects where name = '00000000-0000-0000-0000-000000000001/new.jpg') = 1,
+  'a moderator can load a pending photo to review it');
+select t.ok((select path from public.admin_photo_queue() limit 1) = '00000000-0000-0000-0000-000000000002/copy.jpg',
+  'flagged duplicates come first in the queue');
+select t.ok((select duplicate_path = '00000000-0000-0000-0000-000000000001/new.jpg' and duplicate_distance = 3 and hashed
+  from public.admin_photo_queue() where path = '00000000-0000-0000-0000-000000000002/copy.jpg'),
+  'the queue shows which photo it duplicates');
+select t.ok((select count(*) from public.admin_photo_queue(p_limit := 1)) = 1, 'the photo queue honours the page size');
+reset role;
+
+select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo(
+    (select id from prx where path = '00000000-0000-0000-0000-000000000002/copy.jpg'), false, '') $q$)
+  like '%reason_required%', 'rejecting a photo needs a reason');
+select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo(
+    (select id from prx where path = '00000000-0000-0000-0000-000000000002/copy.jpg'), false, 'stolen photo') $q$) is null,
+  'a moderator rejects a duplicate');
+
+select t.ok((select photo_paths = '{}' from public.listings where owner_id = '00000000-0000-0000-0000-000000000002'),
+  'a rejected photo is removed from her listing');
+select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo((select id from pr), true) $q$) is null,
+  'a moderator approves a photo');
+select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo((select id from pr), false, 'changed my mind') $q$)
+  like '%photo_not_pending%', 'a decided photo cannot be decided again');
+select t.ok(exists (select 1 from public.moderation_log where action = 'reject_photo' and reason = 'stolen photo'
+  and target_user_id = '00000000-0000-0000-0000-000000000002')
+  and exists (select 1 from public.moderation_log where action = 'approve_photo' and target_user_id = '00000000-0000-0000-0000-000000000001'),
+  'photo decisions are in the audit log');
+insert into public.photo_reviews (bucket_id, path, owner_id) values
+  ('profile-photos', '00000000-0000-0000-0000-000000000010/me.jpg', '00000000-0000-0000-0000-000000000010');
+insert into prx select id, path from public.photo_reviews where path = '00000000-0000-0000-0000-000000000010/me.jpg';
+select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo(
+    (select id from prx where path = '00000000-0000-0000-0000-000000000010/me.jpg'), true) $q$)
+  like '%self_moderation%', 'a moderator cannot approve her own photo');
+
+select t.as_user('00000000-0000-0000-0000-000000000003');
+set role authenticated;
+select t.ok((select count(*) from storage.objects where name = '00000000-0000-0000-0000-000000000001/new.jpg') = 1,
+  'other members see the photo once it is approved');
+reset role;
+
+-- overwrites and deletes
+update storage.objects set version = 'v2' where name = '00000000-0000-0000-0000-000000000001/new.jpg';
+select t.ok((select status from public.photo_reviews where id = (select id from pr)) = 'pending'
+  and (select phash is null from public.photo_reviews where id = (select id from pr)),
+  'overwriting a photo sends it back to review');
+update public.photo_reviews set status = 'approved' where id = (select id from pr);
+update storage.objects set version = 'v2' where name = '00000000-0000-0000-0000-000000000001/new.jpg';
+select t.ok((select status from public.photo_reviews where id = (select id from pr)) = 'approved',
+  'other updates keep the decision');
+delete from storage.objects where name = '00000000-0000-0000-0000-000000000001/same.jpg';
+select t.ok(not exists (select 1 from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/same.jpg'),
+  'deleting a photo removes its review');
+select set_config('request.jwt.claims', '', false);
+
 \echo 'all database tests passed'

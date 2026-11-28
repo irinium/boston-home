@@ -9,6 +9,8 @@ export const MODERATION_ERROR_CODES = [
   'account_not_found',
   'listing_not_found',
   'report_not_found',
+  'photo_not_found',
+  'photo_not_pending',
   'self_moderation',
   'already_suspended',
   'not_suspended',

@@ -10,11 +10,13 @@ import { defineConfig } from 'vitest/config';
 function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
   const api = supabaseUrl ? new URL(supabaseUrl) : null;
   const connect = api ? `'self' ${api.origin} wss://${api.host}` : "'self'";
+  // Photos under review load from short-lived signed Storage URLs.
+  const images = api ? `'self' data: ${api.origin}` : "'self' data:";
   const policy = [
     "default-src 'none'",
     "script-src 'self'",
     "style-src 'self'",
-    "img-src 'self' data:",
+    `img-src ${images}`,
     `connect-src ${connect}`,
     "base-uri 'none'",
     "form-action 'none'",
