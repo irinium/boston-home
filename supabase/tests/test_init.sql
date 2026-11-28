@@ -259,6 +259,141 @@ select t.ok(public.contains_contact_info('мій тг anna'), 'filter: тг');
 select t.ok(public.contains_contact_info('@anna_kyiv'), 'filter: handle');
 select t.ok(not public.contains_contact_info('У мене двоє дітей, 4 і 7 років, і кіт.'), 'filter: no false positive on ordinary text');
 select t.ok(not public.contains_contact_info('Працюю в стартапі, люблю театр.'), 'filter: no false positive on "стартапі"');
+-- ---------------------------------------------------------------- my_account
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.err('authenticated', $q$ insert into seen select 1 from public.my_account() a
+  where a ->> 'age_band' = '35_44' and a -> 'languages' = '["uk", "en"]'::jsonb and (a ->> 'trusted')::boolean $q$);
+select t.ok((select count(*) from seen) = 1, 'my_account returns age band, languages and trust');
+truncate seen;
+
+-- ---------------------------------------------------------------- free times, overlaps, completion
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.err('authenticated', $q$ insert into seen select count(*) from public.bookable_starts(
+  (select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001')) $q$);
+select t.ok((select n from seen) = 0, 'times overlapping a scheduled meeting are not offered');
+truncate seen;
+
+select t.as_user('00000000-0000-0000-0000-000000000001');
+select t.ok(t.err('authenticated', $q$
+  insert into public.availability_slots (owner_id, starts_at, ends_at)
+  values (auth.uid(), date_trunc('day', now()) + interval '2 days 11 hours', date_trunc('day', now()) + interval '2 days 13 hours')
+$q$) like '%slot_overlaps%', 'overlapping free-time slots are rejected');
+select t.ok(t.err('authenticated', $q$
+  insert into public.availability_slots (owner_id, starts_at, ends_at)
+  values (auth.uid(), date_trunc('day', now()) + interval '3 days 10 hours', date_trunc('day', now()) + interval '3 days 12 hours')
+$q$) is null, 'a separate slot is accepted');
+
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.err('authenticated', $q$ insert into seen select count(*) from public.bookable_starts(
+  (select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001')) $q$);
+select t.ok((select n from seen) = 3, 'a free 2-hour slot offers three 60-minute starts');
+truncate seen;
+
+select t.as_user('00000000-0000-0000-0000-000000000002');
+select t.ok(t.err('authenticated', $q$ select * from public.bookable_starts(
+  (select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001'
+     and requester_id = '00000000-0000-0000-0000-00000000000b')) $q$) like '%request_not_found%',
+  'only the requester can list bookable times');
+
+select t.ok(t.err('authenticated', 'select public.complete_past_meetings()') like '%permission denied%',
+  'clients cannot run the completion job');
+reset role;
+update public.meetings set starts_at = now() - interval '13 hours', ends_at = now() - interval '12 hours'
+where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled';
+select t.ok(public.complete_past_meetings() = 1, 'meetings older than 12 hours are completed');
+
+-- After the pair has met, each further meeting costs the booker a credit (when credits are on).
+update public.app_settings set paid_requests_enabled = true;
+delete from public.credit_ledger where user_id = '00000000-0000-0000-0000-00000000000b';
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.err('authenticated', $q$ insert into seen select public.meeting_price((select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b')) $q$);
+select t.ok((select n from seen) = 1, 'the price shows 1 credit once the pair has met');
+truncate seen;
+select t.ok(t.err('authenticated', $q$
+  select public.book_meeting((select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b'), date_trunc('day', now()) + interval '3 days 10 hours')
+$q$) like '%insufficient_credits%', 'after a meeting took place, another one needs a credit');
+select t.ok(t.err('authenticated', $q$
+  select public.book_meeting((select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b'), date_trunc('day', now()) + interval '3 days 10 hours', 15)
+$q$) is not null, 'the client cannot choose the length of the reserved window');
+reset role;
+insert into public.credit_ledger (user_id, delta, reason) values ('00000000-0000-0000-0000-00000000000b', 1, 'purchase');
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.ok(t.err('authenticated', $q$
+  select public.book_meeting((select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b'), date_trunc('day', now()) + interval '3 days 10 hours')
+$q$) is null, 'with a credit the pair can meet again');
+reset role;
+select t.ok(public.credit_balance('00000000-0000-0000-0000-00000000000b') = 0, 'the second meeting spent the credit');
+select t.ok((select ends_at - starts_at from public.meetings where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled') = interval '60 minutes',
+  'the database reserves 60 minutes');
+
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.ok(t.err('authenticated', $q$ select public.cancel_meeting((select id from public.meetings where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled')) $q$) is null, 'a meeting can be cancelled before the start');
+reset role;
+select t.ok(public.credit_balance('00000000-0000-0000-0000-00000000000b') = 1, 'cancelling a paid meeting before the start refunds it');
+update public.meetings set status = 'scheduled' where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'cancelled' and starts_at > now();
+update public.meetings set status = 'cancelled' where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled';
+select t.ok(public.credit_balance('00000000-0000-0000-0000-00000000000b') = 1, 'the refund happens only once');
+
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.ok(t.err('authenticated', $q$
+  select public.book_meeting((select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b'), date_trunc('day', now()) + interval '3 days 10 hours')
+$q$) is null, 'the refunded credit books the next meeting');
+reset role;
+update public.meetings set starts_at = now() - interval '1 hour', ends_at = now() where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled';
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.ok(t.err('authenticated', $q$ select public.cancel_meeting((select id from public.meetings where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled')) $q$) like '%meeting_started%',
+  'a started meeting cannot be cancelled, so it always counts as met');
+
+-- A suspension (through the trigger) ends everything: meetings, requests; the other woman is refunded.
+reset role;
+update public.profiles set is_suspended = true where id = '00000000-0000-0000-0000-000000000001';
+select t.ok((select count(*) from public.meetings where requester_id = '00000000-0000-0000-0000-00000000000b' and status = 'scheduled') = 0,
+  'suspending the owner cancels the meeting');
+select t.ok(public.credit_balance('00000000-0000-0000-0000-00000000000b') = 1, 'and refunds the requester even after the start');
+select t.ok((select status from public.connection_requests where id = (select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b')) = 'declined', 'and declines requests to her listing');
+select t.ok(not public.can_meet('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b'), 'a suspended account cannot meet');
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.ok(t.err('authenticated', $q$
+  select public.book_meeting((select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b'), date_trunc('day', now()) + interval '4 days 10 hours')
+$q$) is not null, 'nobody can book with a suspended owner');
+reset role;
+update public.profiles set is_suspended = false where id = '00000000-0000-0000-0000-000000000001';
+update public.profiles set is_suspended = true where id = '00000000-0000-0000-0000-00000000000b';
+select t.ok(not public.can_meet('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b'), 'a suspended requester cannot meet either');
+update public.profiles set is_suspended = false where id = '00000000-0000-0000-0000-00000000000b';
+update public.app_settings set paid_requests_enabled = false;
+
+-- Test fixture: reopen the request so later sections have a scheduled meeting to work with.
+update public.connection_requests set status = 'accepted' where id = (select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b');
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.ok(t.err('authenticated', $q$
+  select public.book_meeting((select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-000000000001' and requester_id = '00000000-0000-0000-0000-00000000000b'), date_trunc('day', now()) + interval '3 days 10 hours')
+$q$) is null, 'after the suspension is lifted and the request reopened, the pair can book again');
+reset role;
+
+-- Pausing a listing ends its requests: declined, senders refunded, meetings cancelled.
+reset role;
+insert into public.connection_requests (listing_id, owner_id, requester_id, message)
+  select l.id, l.owner_id, '00000000-0000-0000-0000-00000000000d', ''
+  from public.listings l where l.owner_id = '00000000-0000-0000-0000-00000000000a';
+create temp table pause_req as
+  select r.id, r.requester_id from public.connection_requests r
+  join public.listings l on l.id = r.listing_id
+  where l.status = 'active' and r.status in ('pending', 'accepted') and r.requester_id <> '00000000-0000-0000-0000-00000000000b'
+  limit 1;
+select t.ok((select count(*) from pause_req) = 1, 'a listing with an open request to pause');
+insert into public.credit_ledger (user_id, delta, reason, ref_id)
+  select requester_id, -1, 'request_sent', id from pause_req;
+create temp table pause_bal as select public.credit_balance((select requester_id from pause_req)) as before;
+update public.listings set status = 'paused'
+  where id = (select listing_id from public.connection_requests where id = (select id from pause_req));
+select t.ok((select status from public.connection_requests where id = (select id from pause_req)) = 'declined',
+  'pausing a listing declines its open requests');
+select t.ok(public.credit_balance((select requester_id from pause_req)) = (select before from pause_bal) + 1,
+  'and refunds the senders');
+update public.listings set status = 'active'
+  where id = (select listing_id from public.connection_requests where id = (select id from pause_req));
+
 -- ---------------------------------------------------------------- selfie check switch
 -- Launch phase (default): a profile photo is enough. With the switch on, only verified members count.
 reset role;

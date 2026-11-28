@@ -12,7 +12,7 @@ import { useAuth } from '@/providers/auth';
 const REASONS: ReportReason[] = ['is_man', 'threat', 'harassment', 'stalking', 'fake', 'inappropriate', 'underage', 'scam', 'other'];
 
 export default function ReportScreen() {
-  const params = useLocalSearchParams<{ reportedId: string; listingId?: string; requestId?: string }>();
+  const params = useLocalSearchParams<{ reportedId: string; listingId?: string; requestId?: string; meetingId?: string }>();
   const { t } = useTranslation();
   const router = useRouter();
   const { session } = useAuth();
@@ -30,6 +30,7 @@ export default function ReportScreen() {
         details,
         listingId: params.listingId,
         requestId: params.requestId,
+        meetingId: params.meetingId,
       });
       router.dismissTo('/');
     } catch {
