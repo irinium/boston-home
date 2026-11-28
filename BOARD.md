@@ -8,7 +8,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 
 ## Epic E1 — Core & merge order (owner: main thread)
 - [T1] task | done | main | #2 | Filters, profile, meeting booking
-- [T2] task | review | main | #3 | Video meetings
+- [T2] task | done | main | #3 | Video meetings
 
 ## Epic E2 — Map
 - [T3] task | review | map-agent | #5 | Map of listings (approx. location)
