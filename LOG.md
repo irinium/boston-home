@@ -16,3 +16,4 @@
 2026-11-28 E8 Architecture epic added: T9 interaction guard, T10 credit ledger API, T11 single source for meeting rules, T12 stack hygiene, T13 testable backend and E2E
 2026-11-28 PR #2 merged (squash ec71834): filters, booking, paid repeat meetings, suspension and pause rules
 2026-11-28 Assigned T9-T13 to the five workstreams; D1, D2 wait for Iryna
+2026-11-28 Fixed duplicate T9-T13/E8 (kept the architecture epic). Bugs assigned to owning agents; B12 done in #2 (can_meet); B11 partly done in #2 (suspension ends requests), respond_to_request check left to main
