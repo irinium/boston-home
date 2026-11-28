@@ -17,6 +17,7 @@ function RootStack() {
       <Stack.Screen name="index" options={{ title: t('showcase.title') }} />
       <Stack.Screen name="listing/[id]" options={{ title: '' }} />
       <Stack.Screen name="filters" options={{ title: t('filters.title'), presentation: 'modal' }} />
+      <Stack.Screen name="safety" options={{ title: t('safety.title') }} />
 
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" options={{ title: t('auth.title'), presentation: 'modal' }} />
