@@ -19,3 +19,4 @@
 2026-11-28 Fixed duplicate T9-T13/E8 (kept the architecture epic). Bugs assigned to owning agents; B12 done in #2 (can_meet); B11 partly done in #2 (suspension ends requests), respond_to_request check left to main
 2026-11-28 PR #3 merged (squash): video meetings, room closure, can_meet in join
 2026-11-28 PR #9 opened: respond_to_request refuses accepting when can_meet is false (B11)
+- 2026-11-28T19:39Z B1-B4 fixed on #8 (41be874), B5-B6 on #4 (360dcd1), status review
