@@ -4,25 +4,32 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { AuthService } from '../src/application/authService';
 import { ModerationService } from '../src/application/moderationService';
+import { PhotoModerationService } from '../src/application/photoModerationService';
 import type { Language } from '../src/i18n/i18n';
 import { App } from '../src/ui/App';
-import { FakeAuthGateway, FakeModerationGateway, makeAccount, makeReport } from './fakes';
+import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, makeAccount, makePhoto, makeReport } from './fakes';
 
 let moderation: FakeModerationGateway;
 let auth: FakeAuthGateway;
+let photoGateway: FakePhotoGateway;
 
 function renderApp({ signedIn = true, language = 'en' as Language, pageSize = 50 } = {}) {
   if (signedIn) {
     auth.session = { userId: 'admin', email: 'admin@example.org' };
     auth.mfaVerified = true;
   }
-  const services = { moderation: new ModerationService(moderation, pageSize), auth: new AuthService(auth) };
+  const services = {
+    moderation: new ModerationService(moderation, pageSize),
+    photos: new PhotoModerationService(photoGateway, pageSize),
+    auth: new AuthService(auth),
+  };
   return { user: userEvent.setup(), ...render(<App services={services} initialLanguage={language} />) };
 }
 
 beforeEach(() => {
   moderation = new FakeModerationGateway();
   auth = new FakeAuthGateway();
+  photoGateway = new FakePhotoGateway();
   moderation.accounts.set('user-1', makeAccount());
 });
 
@@ -269,5 +276,80 @@ describe('audit log and language', () => {
     expect(await screen.findByRole('heading', { name: 'Черга скарг' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'English' }));
     expect(await screen.findByRole('heading', { name: 'Report queue' })).toBeInTheDocument();
+  });
+});
+
+describe('photo review', () => {
+  it('shows flagged duplicates first, side by side, and rejects with a reason', async () => {
+    photoGateway.photos = [
+      makePhoto({ id: 'p1', path: 'user-1/plain.jpg', createdAt: new Date('2026-11-01') }),
+      makePhoto({
+        id: 'p2', path: 'user-2/copy.jpg', ownerId: 'user-2', ownerDisplayName: 'Maryna', ownerIsSuspended: true,
+        createdAt: new Date('2026-11-03'),
+        duplicate: { id: 'p0', bucket: 'profile-photos', path: 'user-1/face.jpg', ownerId: 'user-1', ownerDisplayName: 'Olena', status: 'approved', distance: 2 },
+      }),
+    ];
+    const { user } = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Photos' }));
+    const cards = await screen.findAllByRole('article');
+    expect(within(cards[0]!).getByText('Near-identical photo')).toBeInTheDocument();
+    expect(within(cards[0]!).getByRole('img', { name: 'Uploaded by Maryna' })).toHaveAttribute('src', 'https://storage.test/listing-photos/user-2/copy.jpg?token=x');
+    expect(within(cards[0]!).getByRole('img', { name: 'Matches a photo of Olena (approved)' })).toBeInTheDocument();
+    expect(within(cards[0]!).getByText('Suspended')).toBeInTheDocument();
+
+    await user.click(within(cards[0]!).getByRole('button', { name: 'Reject' }));
+    expect(await within(cards[0]!).findByRole('alert')).toHaveTextContent('Give a reason (at least 3 characters).');
+    await user.type(within(cards[0]!).getByPlaceholderText('Reason (required to reject)'), 'stolen photo');
+    await user.click(within(cards[0]!).getByRole('button', { name: 'Reject' }));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1));
+    expect(photoGateway.decisions).toEqual([{ id: 'p2', approve: false, reason: 'stolen photo' }]);
+  });
+
+  it('approves a photo and shows when the queue is empty', async () => {
+    photoGateway.photos = [makePhoto({ id: 'p1', bucket: 'profile-photos', hashed: false })];
+    const { user } = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Photos' }));
+    expect(await screen.findByText('Profile photo')).toBeInTheDocument();
+    expect(screen.getByText('Checking for duplicates')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(await screen.findByText('No photos waiting.')).toBeInTheDocument();
+    expect(photoGateway.decisions).toEqual([{ id: 'p1', approve: true, reason: '' }]);
+  });
+
+  it('shows unreadable files, missing links, errors and opens the owner\'s account', async () => {
+    photoGateway.photos = [makePhoto({ id: 'p1', hashed: false, hashFailed: true, ownerDisplayName: null })];
+    photoGateway.urlFails.add('user-1/a.jpg');
+    const { user } = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Photos' }));
+    expect(await screen.findByText('The file could not be read')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Account' }));
+    expect(await screen.findByRole('heading', { name: 'Account Olena' })).toBeInTheDocument();
+    photoGateway.failWith = 'not_admin';
+    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(await screen.findByText('This account has no access to moderation.')).toBeInTheDocument();
+  });
+
+  it('opens the other account of a duplicate and pages the queue', async () => {
+    photoGateway.photos = [1, 2, 3].map((d) => makePhoto({ id: `p${d}`, path: `user-1/${d}.jpg`, createdAt: new Date(`2026-11-0${d}`) }));
+    photoGateway.photos.push(makePhoto({
+      id: 'p9', path: 'user-2/x.jpg', ownerId: 'user-2',
+      duplicate: { id: 'p8', bucket: 'listing-photos', path: 'user-1/y.jpg', ownerId: 'user-1', ownerDisplayName: null, status: 'pending', distance: 0 },
+    }));
+    const { user } = renderApp({ pageSize: 2 });
+    await user.click(await screen.findByRole('button', { name: 'Photos' }));
+    expect(await screen.findByText('Same photo on another account')).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(4));
+    await user.click(screen.getByRole('button', { name: 'Other account' }));
+    expect(await screen.findByRole('heading', { name: 'Account Olena' })).toBeInTheDocument();
+  });
+
+  it('shows a queue error', async () => {
+    photoGateway.failWith = 'network';
+    const { user } = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Photos' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server.');
   });
 });

@@ -5,6 +5,7 @@ import type { AdminSession } from '../application/ports';
 import { createTranslator, otherLanguage, type Language } from '../i18n/i18n';
 import { AppContext, type AppContextValue, type Services } from './AppContext';
 import { AuditLog } from './AuditLog';
+import { PhotoQueue } from './PhotoQueue';
 import { ReportQueue } from './ReportQueue';
 import { SignIn } from './SignIn';
 import { useIdleTimeout } from './useIdleTimeout';
@@ -12,7 +13,7 @@ import { useIdleTimeout } from './useIdleTimeout';
 /** Moderators are signed out after this long without touching the panel. */
 export const IDLE_SIGN_OUT_MS = 30 * 60 * 1000;
 
-type View = 'queue' | 'log';
+type View = 'queue' | 'photos' | 'log';
 type MfaStep = Exclude<SignInStep, { kind: 'ready' }>;
 type SessionState =
   | { readonly status: 'restoring' }
@@ -74,6 +75,7 @@ export function App({ services, initialLanguage }: Props) {
         {state.status === 'signed_in' ? (
           <nav>
             <button type="button" aria-pressed={view === 'queue'} onClick={() => setView('queue')}>{t('moderation.nav.queue')}</button>
+            <button type="button" aria-pressed={view === 'photos'} onClick={() => setView('photos')}>{t('moderation.nav.photos')}</button>
             <button type="button" aria-pressed={view === 'log'} onClick={() => setView('log')}>{t('moderation.nav.log')}</button>
             <button type="button" className="link" onClick={() => void signOut(false)}>{t('moderation.signIn.signOut')}</button>
           </nav>
@@ -81,7 +83,7 @@ export function App({ services, initialLanguage }: Props) {
         <button type="button" className="link" onClick={toggleLanguage}>{t('moderation.language')}</button>
       </header>
       {state.status === 'signed_in' ? (
-        <main>{view === 'queue' ? <ReportQueue /> : <AuditLog />}</main>
+        <main>{view === 'queue' ? <ReportQueue /> : view === 'photos' ? <PhotoQueue /> : <AuditLog />}</main>
       ) : null}
       {state.status === 'signed_out' ? (
         <SignIn

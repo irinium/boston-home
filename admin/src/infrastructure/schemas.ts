@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { AdminAccess } from '../domain/access';
 import type { AccountSummary } from '../domain/account';
 import { MODERATION_ACTIONS, type AuditEntry } from '../domain/auditLog';
+import { PHOTO_BUCKETS, type QueuedPhoto } from '../domain/photo';
 import { REPORT_REASONS, REPORT_STATUSES, type QueuedReport } from '../domain/report';
 
 const timestamp = z.string().transform((value, ctx) => {
@@ -123,6 +124,55 @@ const auditRow = z
   }));
 
 export const auditLogSchema = z.array(auditRow);
+
+const photoRow = z
+  .object({
+    id: z.string(),
+    bucket_id: z.enum(PHOTO_BUCKETS),
+    path: z.string(),
+    owner_id: z.string(),
+    owner_display_name: text,
+    owner_is_suspended: z.boolean(),
+    priority: z.number().int(),
+    created_at: timestamp,
+    cursor_created_at: z.string(),
+    hashed: z.boolean(),
+    hash_failed: z.boolean(),
+    duplicate_id: z.string().nullable(),
+    duplicate_bucket_id: z.enum(PHOTO_BUCKETS).nullable(),
+    duplicate_path: z.string().nullable(),
+    duplicate_owner_id: z.string().nullable(),
+    duplicate_owner_display_name: text,
+    duplicate_status: z.enum(['pending', 'approved', 'rejected']).nullable(),
+    duplicate_distance: z.number().int().nullable(),
+  })
+  .transform((p): QueuedPhoto => ({
+    id: p.id,
+    bucket: p.bucket_id,
+    path: p.path,
+    ownerId: p.owner_id,
+    ownerDisplayName: p.owner_display_name,
+    ownerIsSuspended: p.owner_is_suspended,
+    priority: p.priority,
+    createdAt: p.created_at,
+    cursorCreatedAt: p.cursor_created_at,
+    hashed: p.hashed,
+    hashFailed: p.hash_failed,
+    duplicate:
+      p.duplicate_id && p.duplicate_bucket_id && p.duplicate_path && p.duplicate_owner_id && p.duplicate_status
+        ? {
+          id: p.duplicate_id,
+          bucket: p.duplicate_bucket_id,
+          path: p.duplicate_path,
+          ownerId: p.duplicate_owner_id,
+          ownerDisplayName: p.duplicate_owner_display_name,
+          status: p.duplicate_status,
+          distance: p.duplicate_distance ?? 0,
+        }
+        : null,
+  }));
+
+export const photoQueueSchema = z.array(photoRow);
 
 export const whoamiSchema = z
   .object({ is_admin: z.boolean(), mfa_verified: z.boolean() })

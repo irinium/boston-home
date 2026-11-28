@@ -1,4 +1,5 @@
-import type { AdminSession, AuditQuery, AuthGateway, GatewayResult, ModerationGateway, QueueQuery } from '../src/application/ports';
+import type { AdminSession, AuditQuery, AuthGateway, GatewayResult, ModerationGateway, PhotoGateway, QueueCursor, QueueQuery } from '../src/application/ports';
+import type { PhotoBucket, QueuedPhoto } from '../src/domain/photo';
 import type { AdminAccess, TotpEnrollment } from '../src/domain/access';
 import type { AccountSummary } from '../src/domain/account';
 import type { AuditEntry, ModerationAction } from '../src/domain/auditLog';
@@ -232,5 +233,52 @@ export class FakeAuthGateway implements AuthGateway {
     this.signOuts += 1;
     this.session = null;
     this.mfaVerified = false;
+  }
+}
+
+export function makePhoto(overrides: Partial<QueuedPhoto> = {}): QueuedPhoto {
+  const createdAt = overrides.createdAt ?? new Date('2026-11-02T10:00:00Z');
+  return {
+    id: uuid(),
+    bucket: 'listing-photos',
+    path: 'user-1/a.jpg',
+    ownerId: 'user-1',
+    ownerDisplayName: 'Olena',
+    ownerIsSuspended: false,
+    priority: overrides.duplicate ? 0 : 1,
+    createdAt,
+    cursorCreatedAt: createdAt.toISOString(),
+    hashed: true,
+    hashFailed: false,
+    duplicate: null,
+    ...overrides,
+  };
+}
+
+/** In-memory photo queue with the database's ordering and decision rules. */
+export class FakePhotoGateway implements PhotoGateway {
+  photos: QueuedPhoto[] = [];
+  decisions: { id: string; approve: boolean; reason: string }[] = [];
+  failWith: ModerationErrorCode | null = null;
+  urlFails = new Set<string>();
+
+  async photoQueue(after: QueueCursor | null, limit: number): GatewayResult<QueuedPhoto[]> {
+    if (this.failWith) return fail(this.failWith);
+    const key = (p: { priority: number; cursorCreatedAt: string; id: string }) => `${p.priority}|${p.cursorCreatedAt}|${p.id}`;
+    const sorted = [...this.photos].sort((a, b) => key(a).localeCompare(key(b)));
+    const start = after ? sorted.findIndex((p) => key(p) > `${after.priority}|${after.createdAt}|${after.id}`) : 0;
+    return ok(start < 0 ? [] : sorted.slice(start, start + limit));
+  }
+
+  async decidePhoto(reviewId: string, approve: boolean, reason: string): GatewayResult<void> {
+    if (this.failWith) return fail(this.failWith);
+    if (!this.photos.some((p) => p.id === reviewId)) return fail('photo_not_pending');
+    this.decisions.push({ id: reviewId, approve, reason });
+    this.photos = this.photos.filter((p) => p.id !== reviewId);
+    return ok(undefined);
+  }
+
+  async photoUrl(bucket: PhotoBucket, path: string): GatewayResult<string> {
+    return this.urlFails.has(path) ? fail('network') : ok(`https://storage.test/${bucket}/${path}?token=x`);
   }
 }
