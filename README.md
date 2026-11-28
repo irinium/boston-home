@@ -26,6 +26,7 @@ Each feature is documented in its own file in `docs/`:
 |---|---|
 | Data export and legal pages (privacy policy, terms) | [docs/data-export.md](docs/data-export.md) |
 | Listings, search and the guest showcase | [docs/listings.md](docs/listings.md) |
+| Map of listings | [docs/map.md](docs/map.md) |
 | Meeting scheduling and repeat meetings | [docs/meetings.md](docs/meetings.md) |
 | Moderation and photo moderation | [docs/moderation.md](docs/moderation.md) |
 | Push notifications without names | [docs/push-notifications.md](docs/push-notifications.md) |
