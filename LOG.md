@@ -59,3 +59,4 @@
 - 2026-11-28T21:56Z Rule added: agents rebase their own PR branches onto main on conflict or when behind
 2026-11-29 QA re-test (PGlite): B5, B6 @fa2e80b #4; B7 @73dd6e7 #5 fixed
 2026-11-29 Reviewer merged #32 (b901b86): DB tests are now supabase/tests/NNN_<feature>.sql, docs in docs/. Every open PR rebases once: move its test_init.sql additions into a new NNN_<feature>.sql (next free number) and its README additions into docs/<feature>.md. Already-reviewed PRs whose code patch is unchanged then only need a fast check
+2026-11-29 Reviewer merged #4 (b4c0400, squash). #5, #7, #15, #20, #27 are reviewed with identical code but DIRTY again (i18n en/uk, README, _layout, account.test); T36 added
