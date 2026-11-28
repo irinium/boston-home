@@ -280,4 +280,19 @@ export const en: Translation = {
     saved: 'Saved.',
     noListing: 'Create your listing first.',
   },
+  hideCountries: {
+    title: 'Hide in countries',
+    open: 'Hide my listing in countries',
+    intro: 'Searchers located in the countries you choose will not see your listing.',
+    howItWorks:
+      'We tell where a searcher is from her own listing and from her network. When we cannot tell (guests, members without a listing), the listing is hidden too. A VPN can get around this, so it lowers the risk but does not remove it.',
+    addMine: 'Add my country ({{code}})',
+    field: 'Country codes, e.g. RU, BY',
+    add: 'Add',
+    invalid: 'Not a country code: {{codes}}',
+    hiddenIn: 'Hidden in (tap to remove):',
+    none: 'Your listing is visible in every country.',
+    saved: 'Saved.',
+    noListing: 'Create your listing first.',
+  },
 };

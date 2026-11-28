@@ -751,4 +751,72 @@ select t.ok(t.err('authenticated', $q$ select public.request_policy_allows('0000
 select t.ok(t.err('authenticated', $q$ select public.has_met_in_video('00000000-0000-0000-0000-0000000000f3') $q$)
   like '%permission denied%', 'clients cannot look up another member''s meetings');
 
+-- ---------------------------------------------------------------- hide my listing in my country (T21)
+reset role;
+insert into auth.users (id, created_at) values
+  ('00000000-0000-0000-0000-0000000000a1', now() - interval '30 days'), -- owner in Warsaw, hides RU and BY
+  ('00000000-0000-0000-0000-0000000000a2', now() - interval '30 days'), -- searcher whose listing is in RU
+  ('00000000-0000-0000-0000-0000000000a3', now() - interval '30 days'); -- searcher whose listing is in PL
+update public.profiles set display_name = 'Cty ' || right(id::text, 1), age_band = '35_44',
+  photo_path = id || '/face.jpg', languages = '{uk}', verification_status = 'verified'
+where id::text like '00000000-0000-0000-0000-0000000000a_';
+insert into public.listings (owner_id, status, title, country_code, city, approx_lat, approx_lng, has_children, children_count)
+values
+  ('00000000-0000-0000-0000-0000000000a1', 'active', 'Warsaw home', 'PL', 'Warszawa', 52.23, 21.01, false, 0),
+  ('00000000-0000-0000-0000-0000000000a2', 'draft', 'Draft in Moscow', 'RU', 'Moskva', 55.75, 37.62, false, 0),
+  ('00000000-0000-0000-0000-0000000000a3', 'draft', 'Draft in Krakow', 'PL', 'Krakow', 50.06, 19.94, false, 0);
+create temp table warsaw as select id from public.listings where owner_id = '00000000-0000-0000-0000-0000000000a1';
+grant select on warsaw to anon, authenticated;
+create function t.sees_warsaw() returns boolean language sql as
+  $$ select exists (select 1 from public.search_listings(p_country => 'PL', p_limit => 30) s where s.id = (select id from warsaw)) $$;
+grant execute on function t.sees_warsaw() to anon, authenticated;
+create temp table cty (label text, v boolean);
+grant all on cty to anon, authenticated;
+
+-- a2 sends a request before the owner hides the listing.
+select t.as_user('00000000-0000-0000-0000-0000000000a2');
+select t.ok(t.err('authenticated', $q$ select public.send_connection_request((select id from warsaw), 'Hello') $q$) is null,
+  'before hiding, anyone may send a request');
+
+select t.as_user('00000000-0000-0000-0000-0000000000a1');
+select t.ok(t.err('authenticated', $q$ update public.listings set hidden_in_countries = '{ru}'
+  where owner_id = '00000000-0000-0000-0000-0000000000a1' $q$) like '%check%', 'country codes must be two capital letters');
+select t.ok(t.err('authenticated', $q$ update public.listings set hidden_in_countries = '{RU,BY}'
+  where owner_id = '00000000-0000-0000-0000-0000000000a1' $q$) is null, 'an owner can hide her listing in chosen countries');
+
+select t.as_user('00000000-0000-0000-0000-0000000000a2');
+select t.err('authenticated', $q$ insert into cty select 'ru-search', t.sees_warsaw() $q$);
+select t.err('authenticated', $q$ insert into cty select 'ru-row', exists (select 1 from public.listings where id = (select id from warsaw)) $q$);
+select t.ok(not (select v from cty where label = 'ru-search') and not (select v from cty where label = 'ru-row'),
+  'a searcher located in a hidden country sees it neither in search nor in the table, even with an earlier request');
+select t.err('authenticated', $q$ insert into cty select 'ru-map', exists (select 1 from public.map_listings(50, 19, 54, 23) m where m.id = (select id from warsaw)) $q$);
+select t.ok((select v from cty where label = 'ru-map') is false, 'and the map does not show it');
+
+select t.as_user('00000000-0000-0000-0000-0000000000a3');
+select t.err('authenticated', $q$ insert into cty select 'pl', t.sees_warsaw() $q$);
+select t.ok((select v from cty where label = 'pl'), 'a searcher located elsewhere sees it');
+select set_config('request.headers', '{"cf-ipcountry": "BY"}', false);
+select t.err('authenticated', $q$ insert into cty select 'pl-from-by', t.sees_warsaw() $q$);
+select t.ok(not (select v from cty where label = 'pl-from-by'), 'a request from a hidden country''s network hides it too');
+select t.ok(t.err('authenticated', $q$ select public.send_connection_request((select id from warsaw), 'Hello') $q$)
+  like '%listing_unavailable%', 'and she cannot send a request from there');
+select set_config('request.headers', '', false);
+
+select t.as_user('00000000-0000-0000-0000-0000000000f5');
+select t.err('authenticated', $q$ insert into cty select 'unknown', t.sees_warsaw() $q$);
+select t.ok(not (select v from cty where label = 'unknown'), 'a member whose location is unknown does not see it');
+select t.as_user(null);
+select t.err('anon', $q$ insert into cty select 'guest', t.sees_warsaw() $q$);
+select t.ok(not (select v from cty where label = 'guest'), 'guests do not see it');
+select set_config('request.headers', '{"cf-ipcountry": "DE"}', false);
+truncate cty;
+select t.err('anon', $q$ insert into cty select 'guest-de', t.sees_warsaw() $q$);
+select t.ok((select v from cty where label = 'guest-de'), 'a guest whose network is in another country sees it');
+select set_config('request.headers', '', false);
+
+select t.as_user('00000000-0000-0000-0000-0000000000a3');
+select t.ok(t.err('authenticated', $q$ select public.viewer_countries('00000000-0000-0000-0000-0000000000a2') $q$)
+  like '%permission denied%', 'clients cannot look up where another member is');
+reset role;
+
 \echo 'all database tests passed'

@@ -30,6 +30,7 @@ function RootStack() {
         <Stack.Screen name="editor" options={{ title: t('editor.title') }} />
         <Stack.Screen name="availability" options={{ title: t('availability.title') }} />
         <Stack.Screen name="request-settings" options={{ title: t('requestControls.title') }} />
+        <Stack.Screen name="hide-countries" options={{ title: t('hideCountries.title') }} />
         <Stack.Screen name="book/[requestId]" options={{ title: t('meetings.title'), presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>

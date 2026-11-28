@@ -96,6 +96,9 @@ export default function AccountScreen() {
       {account?.has_listing && (
         <Button label={t('requestControls.open')} variant="secondary" onPress={() => router.push('/request-settings')} />
       )}
+      {account?.has_listing && (
+        <Button label={t('hideCountries.open')} variant="secondary" onPress={() => router.push('/hide-countries')} />
+      )}
       <Button label={t('availability.open')} variant="secondary" onPress={() => router.push('/availability')} />
       <Button label={t('common.signOut')} variant="secondary" onPress={signOut} />
       <Button label={t('account.delete')} variant="danger" onPress={onDelete} />

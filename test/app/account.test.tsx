@@ -143,3 +143,10 @@ it('opens the request settings only for members who have a listing', async () =>
   await fireEvent.press(screen.getByText('Who may send me requests'));
   expect(mockRouter.push).toHaveBeenCalledWith('/request-settings');
 });
+
+it('opens the country hiding settings for members who have a listing', async () => {
+  signIn({ has_listing: true });
+  await render(<AccountScreen />);
+  await fireEvent.press(screen.getByText('Hide my listing in countries'));
+  expect(mockRouter.push).toHaveBeenCalledWith('/hide-countries');
+});
