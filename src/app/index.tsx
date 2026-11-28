@@ -7,6 +7,7 @@ import { ListingCard } from '@/components/listing-card';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { mapAvailable } from '@/features/map/availability';
 import { searchListings } from '@/lib/api';
 import { activeFilterCount, useFilters } from '@/lib/filter-store';
 import { listingCache } from '@/lib/listing-cache';
@@ -50,6 +51,13 @@ export default function ShowcaseScreen() {
         options={{
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: Spacing.three }}>
+              {mapAvailable() && (
+                <Link href="/map" asChild>
+                  <Pressable accessibilityRole="link">
+                    <ThemedText type="linkPrimary">{t('map.open')}</ThemedText>
+                  </Pressable>
+                </Link>
+              )}
               {session ? (
                 <>
                   <Link href="/inbox" asChild>
