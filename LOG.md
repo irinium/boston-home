@@ -43,3 +43,4 @@
 - 2026-11-28T20:17Z T27 added (listings_select bulk read), map-agent
 - 2026-11-28T20:19Z Rule added: agent GitHub comments start with [Dev]
 2026-11-28 PR #9 merged as e3fc618 after review; B11 verified fixed on PGlite (main + #9); B24 not filed, listings_select bulk read is already tracked as T27 (repro evidence: ~/.claude/pr-reviews/boston-home/pr-5-bd018de/verify.md)
+- 2026-11-28T20:22Z BA: open reviewer questions collected as D3-D14 with recommendations; #7 refund reconciliation needs none (no release yet)

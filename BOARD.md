@@ -59,6 +59,18 @@ Format per line: `- [ID] type | status | owner | PR | title`
 ## Epic E9 — Product decisions waiting for Iryna
 - [D1] decision | blocked | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings
 - [D2] decision | blocked | Iryna | - | Is a 60-minute reserved window enough between meetings when calls have no limit?
+- [D3] decision | blocked | Iryna | #18 | Listings that exist when the rules change: keep visible, or hide until she accepts? Rec: keep visible, block publish/send/accept until she accepts
+- [D4] decision | blocked | Iryna | #19 | Apple sign-in is never linked to Google or email, so one woman can hold several accounts. Rec: accept for launch, device ban in T19
+- [D5] decision | blocked | Iryna | #20 | Retention: purchased credits of an inactive account, deleting suspended accounts. Rec: never auto-delete with a purchased balance or while suspended / open report
+- [D6] decision | blocked | Iryna | #7 | Sandbox and TestFlight purchases in production. Rec: production only, sandbox for an allow-list (App Review demo account)
+- [D7] decision | blocked | Iryna | #7 | Apple REFUND_REVERSED: give credits back. Rec: yes
+- [D8] decision | blocked | Iryna | #7 | Purchase records after account deletion. Rec: keep pseudonymised (no account link) for the accounting period, then delete
+- [D9] decision | blocked | Iryna | #6 | Moderators on separate staff accounts. Rec: yes (already built)
+- [D10] decision | blocked | Iryna | #5 | Map budget per day. Rec: 2000 points and 100 cards (current defaults)
+- [D11] decision | blocked | Iryna | #5 #4 | Map tiles go to Apple (iOS) and Google (Android). Rec: Apple Maps at launch (iOS only in MVP), name Apple in the privacy policy, decide Android later
+- [D12] decision | blocked | Iryna | #4 #18 | GDPR art. 9 explicit consent. Rec: unticked checkbox when publishing, stored with policy version and time, can be withdrawn
+- [D13] decision | blocked | Iryna | #2 | Pausing refunds pairs that already met. Rec: no refund once the pair has met; only future meetings are cancelled
+- [D14] decision | blocked | Iryna | #2 | Paid meeting cancelled after the start by the other woman (no-show). Rec: refund the payer; with D1 a no-show is not "met"
 
 ## Bugs
 (QA agent appends here: `- [B1] bug | in_progress | push-agent | - | title — repro steps`)
