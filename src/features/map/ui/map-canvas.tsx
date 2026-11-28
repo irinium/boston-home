@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 
 import type { MapCanvasProps } from './map-canvas.types';
 
-/** Native map (Apple Maps on iOS, Google Maps on Android). Only draws what it is given. */
+/** Native Google map on both platforms. Only draws what it is given. */
 export function MapCanvas({ initialRegion, focus, clusters, onRegionChange, onPressCluster, markerLabel }: MapCanvasProps) {
   const theme = useTheme();
   const map = useRef<MapView>(null);
@@ -20,6 +20,7 @@ export function MapCanvas({ initialRegion, focus, clusters, onRegionChange, onPr
     <MapView
       ref={map}
       testID="map"
+      provider={PROVIDER_GOOGLE}
       style={StyleSheet.absoluteFill}
       initialRegion={initialRegion}
       onRegionChangeComplete={(region) => onRegionChange(region)}

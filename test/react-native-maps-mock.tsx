@@ -3,6 +3,7 @@ import { type ReactNode, type Ref, useImperativeHandle } from 'react';
 import { Pressable, View } from 'react-native';
 
 export const animateToRegion = jest.fn();
+export const PROVIDER_GOOGLE = 'google';
 
 type MapProps = { children?: ReactNode; testID?: string; ref?: Ref<unknown>; [key: string]: unknown };
 
