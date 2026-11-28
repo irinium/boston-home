@@ -56,6 +56,8 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T26] task | review | push-agent | #22 | Waitlist landing page — neutral static page with an email waitlist stored in Supabase, no ad trackers, UA and EN
 
 - [T27] task | review | map-agent | #25 | Security: bulk read through listings_select — any trusted member can select every active listing with photo_paths and coordinates straight from the table, bypassing the map budget (B7). Forward migration: a single-listing RPC under the same budget replaces the direct read in src/app/listing/[id].tsx:31, listings_select is restricted to the owner, storage photo policies re-checked; DB tests for a member reading others' rows
+- [T28] task | blocked | - | - | CAPTCHA on email sign-in (from #19 review) — hCaptcha or Turnstile in a WebView, captchaToken passed to signInWithOtp, Supabase Auth captcha protection on; blocked on a provider account from Iryna; email sign-in stays off in production until this ships
+
 ## Epic E9 — Product decisions waiting for Iryna
 - [D1] decision | blocked | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings
 - [D2] decision | blocked | Iryna | - | Is a 60-minute reserved window enough between meetings when calls have no limit?
