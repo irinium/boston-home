@@ -51,3 +51,4 @@
 - 2026-11-28T20:34Z T29 push, T30 moderation, T31 map in progress
 - 2026-11-28T20:39Z T33 review #29 (main), T31 review #27 (stacked on #5)
 - 2026-11-28T20:39Z T30 review #28 (stacked on #23)
+- 2026-11-28 QA re-test PR #6 @8c20366 (PGlite): B9, B10, B13 (DB side), B14, B15 fixed; test_init 180/180
