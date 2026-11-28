@@ -1,0 +1,191 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { FakeAuthGateway, FakeModerationGateway, makeAccount, makeReport } from '../../test/fakes';
+import { AuthService } from './authService';
+import { ModerationService, PAGE_SIZE } from './moderationService';
+
+describe('ModerationService', () => {
+  let gateway: FakeModerationGateway;
+  let service: ModerationService;
+
+  beforeEach(() => {
+    gateway = new FakeModerationGateway();
+    gateway.accounts.set('user-1', makeAccount());
+    service = new ModerationService(gateway, 2);
+  });
+
+  it('uses 50 rows per page by default', () => {
+    expect(PAGE_SIZE).toBe(50);
+  });
+
+  it('pages through the queue with a cursor and stops at the last page', async () => {
+    gateway.reports = [1, 2, 3].map((day) => makeReport({ id: `r${day}`, createdAt: new Date(`2026-11-0${day}`) }));
+    const first = await service.loadQueue(['open']);
+    expect(first.ok && first.value.rows.map((r) => r.id)).toEqual(['r1', 'r2']);
+    const cursor = first.ok ? first.value.next : null;
+    expect(cursor).toEqual({ priority: 1, createdAt: '2026-11-02T00:00:00.000Z', id: 'r2' });
+    const second = await service.loadQueue(['open'], cursor);
+    expect(second.ok && second.value.rows.map((r) => r.id)).toEqual(['r3']);
+    expect(second.ok && second.value.next).toBeNull();
+  });
+
+  it('passes gateway errors through', async () => {
+    gateway.failWith = 'not_admin';
+    expect(await service.loadQueue(['open'])).toEqual({ ok: false, error: 'not_admin' });
+    expect(await service.loadAuditLog()).toEqual({ ok: false, error: 'not_admin' });
+  });
+
+  it('validates the reason before calling the backend', async () => {
+    expect(await service.suspendAccount('user-1', ' x ')).toEqual({ ok: false, error: 'reason_required' });
+    expect(gateway.calls).toEqual([]);
+  });
+
+  it('suspends and unsuspends with a trimmed reason', async () => {
+    expect((await service.suspendAccount('user-1', '  fake photos  ')).ok).toBe(true);
+    expect(gateway.accounts.get('user-1')?.suspendedReason).toBe('fake photos');
+    expect(await service.suspendAccount('user-1', 'again')).toEqual({ ok: false, error: 'already_suspended' });
+    expect((await service.unsuspendAccount('user-1', 'appeal accepted')).ok).toBe(true);
+    expect(gateway.accounts.get('user-1')?.isSuspended).toBe(false);
+  });
+
+  it('hides and unhides a listing', async () => {
+    expect((await service.hideListing('listing-1', 'contact details')).ok).toBe(true);
+    expect(gateway.accounts.get('user-1')?.listing?.status).toBe('hidden');
+    expect((await service.unhideListing('listing-1', 'fixed now')).ok).toBe(true);
+    expect(gateway.accounts.get('user-1')?.listing?.status).toBe('paused');
+  });
+
+  it('decides reports with an optional note', async () => {
+    const report = makeReport();
+    gateway.reports = [report];
+    expect((await service.decideReport(report.id, 'resolved')).ok).toBe(true);
+    expect(await service.decideReport(report.id, 'dismissed', 'x'.repeat(501))).toEqual({ ok: false, error: 'reason_too_long' });
+    expect(gateway.reports[0]?.status).toBe('resolved');
+  });
+
+  it('pages the audit log by id', async () => {
+    await service.suspendAccount('user-1', 'one');
+    await service.unsuspendAccount('user-1', 'two');
+    await service.suspendAccount('user-1', 'three');
+    const first = await service.loadAuditLog();
+    expect(first.ok && first.value.rows.map((e) => e.reason)).toEqual(['three', 'two']);
+    const next = first.ok ? first.value.next : null;
+    expect(next).toBe(2);
+    const second = await service.loadAuditLog(next, 'user-1');
+    expect(second.ok && second.value.rows.map((e) => e.reason)).toEqual(['one']);
+    expect(second.ok && second.value.next).toBeNull();
+  });
+
+  it('loads an account', async () => {
+    expect(await service.loadAccount('nobody')).toEqual({ ok: false, error: 'account_not_found' });
+    expect((await service.loadAccount('user-1')).ok).toBe(true);
+  });
+});
+
+describe('AuthService', () => {
+  let gateway: FakeAuthGateway;
+  let auth: AuthService;
+
+  beforeEach(() => {
+    gateway = new FakeAuthGateway();
+    auth = new AuthService(gateway);
+  });
+
+  it('sends a code to a normalised email', async () => {
+    expect(await auth.sendCode(' Admin@Example.org ')).toEqual({ ok: true, value: 'admin@example.org' });
+    expect(gateway.sent).toEqual(['admin@example.org']);
+  });
+
+  it('rejects an invalid email without calling the backend', async () => {
+    expect(await auth.sendCode('nope')).toEqual({ ok: false, error: 'invalid_email' });
+    expect(gateway.sent).toEqual([]);
+  });
+
+  it('answers the same for unknown accounts, so nobody learns who is a member', async () => {
+    gateway.sendError = 'unexpected';
+    expect(await auth.sendCode('stranger@example.org')).toEqual({ ok: true, value: 'stranger@example.org' });
+  });
+
+  it('reports only a network failure when sending', async () => {
+    gateway.sendError = 'network';
+    expect(await auth.sendCode('admin@example.org')).toEqual({ ok: false, error: 'network' });
+  });
+
+  it('asks a new admin to set up an authenticator, then admits her', async () => {
+    const step = await auth.verifyCode('admin@example.org', '123 456');
+    expect(step.ok && step.value.kind).toBe('mfa_enroll');
+    if (!step.ok || step.value.kind === 'ready') throw new Error('expected an MFA step');
+    expect(await auth.verifyTotp(step.value, '000000')).toEqual({ ok: false, error: 'invalid_code' });
+    expect(await auth.verifyTotp(step.value, 'abc')).toEqual({ ok: false, error: 'invalid_code' });
+    expect(await auth.verifyTotp(step.value, '654321')).toEqual({ ok: true, value: { userId: 'id-admin@example.org', email: 'admin@example.org' } });
+    expect(gateway.totpFactors.get('admin@example.org')).toBe('factor-1');
+  });
+
+  it('challenges an admin who already has an authenticator', async () => {
+    gateway.totpFactors.set('admin@example.org', 'factor-9');
+    const step = await auth.verifyCode('admin@example.org', '123456');
+    expect(step).toEqual({ ok: true, value: { kind: 'mfa_challenge', session: { userId: 'id-admin@example.org', email: 'admin@example.org' }, factorId: 'factor-9' } });
+    expect(gateway.enrolled).toEqual([]);
+  });
+
+  it('admits an aal2 session at once', async () => {
+    gateway.session = { userId: 'a', email: 'admin@example.org' };
+    gateway.mfaVerified = true;
+    expect(await auth.restore()).toEqual({ kind: 'ready', session: { userId: 'a', email: 'admin@example.org' } });
+  });
+
+  it('refuses the session when the database still does not grant access after MFA', async () => {
+    const step = await auth.verifyCode('admin@example.org', '123456');
+    if (!step.ok || step.value.kind === 'ready') throw new Error('expected an MFA step');
+    gateway.admins.clear();
+    expect(await auth.verifyTotp(step.value, '654321')).toEqual({ ok: false, error: 'not_admin' });
+    expect(gateway.signOuts).toBe(1);
+  });
+
+  it('passes on a failed access check after MFA', async () => {
+    const step = await auth.verifyCode('admin@example.org', '123456');
+    if (!step.ok || step.value.kind === 'ready') throw new Error('expected an MFA step');
+    gateway.whoamiError = 'network';
+    expect(await auth.verifyTotp(step.value, '654321')).toEqual({ ok: false, error: 'network' });
+  });
+
+  it('signs out when listing or enrolling factors fails', async () => {
+    gateway.factorError = 'network';
+    expect(await auth.verifyCode('admin@example.org', '123456')).toEqual({ ok: false, error: 'network' });
+    gateway.factorError = null;
+    gateway.enrollError = 'unexpected';
+    expect(await auth.verifyCode('admin@example.org', '123456')).toEqual({ ok: false, error: 'unexpected' });
+    expect(gateway.signOuts).toBe(2);
+  });
+
+  it('rejects a malformed or wrong code', async () => {
+    expect(await auth.verifyCode('admin@example.org', 'abc')).toEqual({ ok: false, error: 'invalid_code' });
+    expect(await auth.verifyCode('admin@example.org', '654321')).toEqual({ ok: false, error: 'invalid_code' });
+  });
+
+  it('signs a member who is not an admin straight out', async () => {
+    expect(await auth.verifyCode('member@example.org', '123456')).toEqual({ ok: false, error: 'not_admin' });
+    expect(gateway.signOuts).toBe(1);
+    expect(gateway.session).toBeNull();
+  });
+
+  it('signs out when the admin check itself fails', async () => {
+    gateway.whoamiError = 'network';
+    expect(await auth.verifyCode('admin@example.org', '123456')).toEqual({ ok: false, error: 'network' });
+    expect(gateway.signOuts).toBe(1);
+  });
+
+  it('restores a pending MFA step and drops non-admins', async () => {
+    expect(await auth.restore()).toBeNull();
+    gateway.session = { userId: 'a', email: 'admin@example.org' };
+    expect((await auth.restore())?.kind).toBe('mfa_enroll');
+    gateway.session = { userId: 'm', email: 'member@example.org' };
+    expect(await auth.restore()).toBeNull();
+    expect(gateway.signOuts).toBe(1);
+  });
+
+  it('signs out', async () => {
+    await auth.signOut();
+    expect(gateway.signOuts).toBe(1);
+  });
+});
