@@ -133,3 +133,10 @@ it('compares with the saved values, so a field can be changed back after a save'
   await fireEvent.press(screen.getByText('Save'));
   expect(updateProfile).toHaveBeenLastCalledWith(ME, { display_name: 'Anna' });
 });
+
+it('opens the safety tips', async () => {
+  signIn();
+  await render(<AccountScreen />);
+  await fireEvent.press(screen.getByText('Safety tips'));
+  expect(mockRouter.push).toHaveBeenCalledWith('/safety');
+});

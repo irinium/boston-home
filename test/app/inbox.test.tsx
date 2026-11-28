@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 
 import { ApiError, cancelMeeting, displayNames, joinMeeting, myMeetings, myRequests, respondToRequest } from '@/lib/api';
 import type { ConnectionRequest } from '@/lib/types';
+import { hasMetBefore } from '@/features/safety/api';
 
 import { ME, signIn } from '../auth-mock';
 import { mockRouter } from '../expo-router-mock';
@@ -17,6 +18,7 @@ jest.mock('@/lib/api', () => {
 });
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
+jest.mock('@/features/safety/api', () => ({ hasMetBefore: jest.fn() }));
 
 const req = (over: Partial<ConnectionRequest>): ConnectionRequest => ({
   id: 'r1',
@@ -37,6 +39,8 @@ beforeEach(() => {
     req({ id: 'r2', owner_id: 'owner-2', requester_id: ME, message: '', status: 'accepted' }),
   ]);
   (myMeetings as jest.Mock).mockResolvedValue([]);
+  // Most tests are about a pair that met before; the first-meeting checklist has its own test.
+  (hasMetBefore as jest.Mock).mockResolvedValue(true);
   (displayNames as jest.Mock).mockResolvedValue({ 'owner-2': 'Olena' });
 });
 
@@ -168,6 +172,45 @@ describe('joining a video meeting', () => {
     await pressJoinAndConfirm(alert);
     expect(joinMeeting).toHaveBeenCalledWith('m9');
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith('https://x.daily.co/bh?t=1');
+  });
+
+  it('shows the safety checklist before the first meeting with a person', async () => {
+    (hasMetBefore as jest.Mock).mockResolvedValue(false);
+    (myMeetings as jest.Mock).mockResolvedValue([soon()]);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await render(<InboxScreen />);
+    await fireEvent.press(await screen.findByText('Join'));
+    expect(hasMetBefore).toHaveBeenCalledWith('owner-2', expect.any(String));
+    expect(await screen.findByText('Before your first call with her')).toBeOnTheScreen();
+    const go = screen.getByRole('button', { name: 'Continue to the call' });
+    expect(go).toBeDisabled();
+    for (const label of [
+      'I will not send money or share bank details',
+      'I will not show my address, documents or car plates',
+      'If we meet in person, the first time is in a public place',
+      'Someone I trust knows about this call',
+    ]) {
+      await fireEvent(screen.getByLabelText(label), 'valueChange', true);
+    }
+    await fireEvent.press(go);
+    expect(alert.mock.calls[0][0]).toBe('Before the call');
+    // Confirmed once: joining the same meeting again skips the checklist.
+    await fireEvent.press(screen.getByText('Join'));
+    expect(alert).toHaveBeenCalledTimes(2);
+  });
+
+  it('can leave the checklist without joining, or open the safety tips', async () => {
+    (hasMetBefore as jest.Mock).mockResolvedValue(false);
+    (myMeetings as jest.Mock).mockResolvedValue([soon()]);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await render(<InboxScreen />);
+    await fireEvent.press(await screen.findByText('Join'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(alert).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText('Join'));
+    await fireEvent.press(await screen.findByText('Safety tips'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/safety');
+    expect(alert).not.toHaveBeenCalled();
   });
 
   it.each([
