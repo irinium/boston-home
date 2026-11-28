@@ -339,4 +339,21 @@ export const en: Translation = {
     keptTitle: 'Welcome back',
     kept: 'Your account had no activity for over a year and was due to be deleted on {{date}}, together with any unused credits, purchased ones included. Because you are back, it is kept. After 12 months without activity we send a warning email, and the account is deleted 6 months later.',
   },
+  requestControls: {
+    title: 'Who may send requests',
+    open: 'Who may send me requests',
+    intro: 'Choose who may send you requests. Anyone who does not qualify does not see your listing.',
+    verifiedOnly: 'Verified only',
+    verifiedOnlyHint: 'Members who passed the selfie check, not only added a photo.',
+    metOnly: 'Only with the “Met in video” badge',
+    metOnlyHint: 'Members who have already had a video meeting in the app.',
+    distance: 'Distance',
+    distanceHint:
+      'From the approximate place in her published listing to yours. She sets that place herself, so it is not proof of where she lives. A place changed in the last 7 days does not count, and members without a published listing do not qualify.',
+    anywhere: 'Anywhere',
+    withinKm: 'Within {{km}} km',
+    hiddenNote: 'With these settings, guests and members who do not qualify do not see your listing. Existing requests stay.',
+    saved: 'Saved.',
+    noListing: 'Create your listing first.',
+  },
 };
