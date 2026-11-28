@@ -1,6 +1,7 @@
 // Every feature keeps its texts in its own file, src/i18n/<feature>.ts, under one namespace.
 // A new feature adds its file, one import and one entry below, each in alphabetical order.
 import { account } from './account';
+import { afterMeeting } from './after-meeting';
 import { app } from './app';
 import { auth } from './auth';
 import { availability } from './availability';
@@ -35,6 +36,7 @@ import { support } from './support';
 
 export const namespaces = {
   account,
+  afterMeeting,
   app,
   auth,
   availability,

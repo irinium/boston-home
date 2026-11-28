@@ -40,6 +40,7 @@ export async function searchListings(f: SearchFilters): Promise<ListingSummary[]
     p_sort: f.sort ?? 'newest',
     p_limit: 20,
     p_offset: f.offset ?? 0,
+    p_met_in_video: f.metInVideo ?? null,
   });
   fail(error);
   return (data ?? []) as ListingSummary[];

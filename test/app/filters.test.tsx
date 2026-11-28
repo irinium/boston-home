@@ -117,3 +117,13 @@ it('opens saved filters for members, applying the draft first', async () => {
   expect(filterStore.get()).toEqual({ noPets: true, country: undefined });
   expect(mockRouter.push).toHaveBeenCalledWith('/saved-filters');
 });
+
+it('offers the "met in video" filter to trusted members only', async () => {
+  const view = await render(<FiltersScreen />);
+  expect(screen.queryByLabelText('Only women who have met someone in video')).toBeNull();
+  signIn({ trusted: true });
+  await view.rerender(<FiltersScreen />);
+  await fireEvent(screen.getByLabelText('Only women who have met someone in video'), 'valueChange', true);
+  await fireEvent.press(screen.getByText('Show'));
+  expect(filterStore.get().metInVideo).toBe(true);
+});
