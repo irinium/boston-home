@@ -55,3 +55,4 @@
 - 2026-11-28T20:43Z T29 review #30 (stacked on #20)
 2026-11-28 Reviewer merged #9 (e3fc618), #21 (1c4f2cc), #6 (db73b4d); T6 and T22 done
 - 2026-11-28T21:33Z #16 merged by the reviewer (T24 done); #29 rebased on main after the money fix
+2026-11-28 Reviewer merged #16 (415e67f); #8, #7, #20 passed review but turned DIRTY (README.md, test_init.sql) and need a rebase; T34 added to stop the conflict loop
