@@ -310,4 +310,8 @@ export const en: Translation = {
     unavailable: 'The map is available in the iPhone app. The Android version is coming later.',
     webUnavailable: 'The map is available in the iOS and Android app.',
   },
+  retention: {
+    keptTitle: 'Welcome back',
+    kept: 'Your account had no activity for over a year and was due to be deleted on {{date}}, together with any unused credits, purchased ones included. Because you are back, it is kept. After 12 months without activity we send a warning email, and the account is deleted 6 months later.',
+  },
 };
