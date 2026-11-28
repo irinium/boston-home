@@ -31,6 +31,7 @@ Each feature is documented in its own file in `docs/`:
 | Data retention (ended requests, inactive accounts) | [docs/data-retention.md](docs/data-retention.md) |
 | Device integrity, rate limits and device bans | [docs/device-integrity.md](docs/device-integrity.md) |
 | Google Maps keys and billing | [docs/google-maps.md](docs/google-maps.md) |
+| Landing page and waitlist (T26) | [docs/landing-page.md](docs/landing-page.md) |
 | Listings, search and the guest showcase | [docs/listings.md](docs/listings.md) |
 | Map of listings | [docs/map.md](docs/map.md) |
 | Meeting scheduling and repeat meetings | [docs/meetings.md](docs/meetings.md) |

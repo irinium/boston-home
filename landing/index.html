@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Only our own files and the Supabase API. No fonts, analytics or pixels from anyone else. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="index, follow" />
+    <meta name="description" content="Застосунок для жінок, які шукають партнерку для спільного дому, побуту й дітей." />
+    <title>Boston Home: спільний дім</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <span class="brand">Boston Home</span>
+      <button id="lang" type="button" class="lang" lang="en">English</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1 data-text="heading">Знайди партнерку для спільного дому</h1>
+        <p class="lead" data-text="lead">
+          Boston Home допомагає жінкам знайти одна одну, щоб разом вести дім, господарство й виховувати дітей. Спершу
+          відеозустріч, контакти лише після неї.
+        </p>
+        <ul class="points">
+          <li data-text="point1">Тільки жінки. Відеодзвінок перед будь-яким обміном контактами.</li>
+          <li data-text="point2">Мінімум даних: псевдонім, приблизне місто, жодних телефонів і документів.</li>
+          <li data-text="point3">Фото й місце видно лише перевіреним учасницям.</li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="form-heading">
+        <h2 id="form-heading" data-text="formHeading">Напишемо, коли відкриємося</h2>
+        <form id="waitlist" novalidate>
+          <label for="email" data-text="emailLabel">Електронна пошта</label>
+          <div class="row">
+            <input
+              id="email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              maxlength="254"
+              required
+              placeholder="name@example.com"
+              aria-describedby="status privacy"
+            />
+            <button type="submit" data-text="submit">Записатися</button>
+          </div>
+          <!-- Left empty by people; bots that fill every field are quietly ignored. -->
+          <div class="trap" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+          <p id="privacy" class="privacy" data-text="privacy">
+            Адресу обробляє {controller} ({contact}) лише для одного листа про запуск.
+          </p>
+          <p class="privacy"><a id="privacy-link" data-text="privacyLink" hidden>Політика конфіденційності</a></p>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

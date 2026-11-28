@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Only our own files and the Supabase API. No fonts, analytics or pixels from anyone else. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co; form-action 'none'; base-uri 'none'"
+    />
+    <!-- The link carries a secret in its fragment: never pass the address on, never index it. -->
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Застосунок для жінок, які шукають партнерку для спільного дому, побуту й дітей." />
+    <title>Boston Home: ваша адреса</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="manage-main.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="./">Boston Home</a>
+      <button id="lang" type="button" class="lang" lang="en">English</button>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="manage-heading">
+        <h1 id="manage-heading" data-text="manageHeading">Ваша адреса в списку очікування</h1>
+        <p id="status" class="status" role="status" aria-live="polite">Перевіряємо посилання…</p>
+        <div class="row">
+          <button id="remove" type="button" class="secondary" data-text="remove" hidden>Видалити мою адресу</button>
+        </div>
+        <p class="privacy"><a href="./" data-text="back">На головну</a></p>
+      </section>
+    </main>
+  </body>
+</html>

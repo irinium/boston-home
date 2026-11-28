@@ -6,7 +6,7 @@ export const RESEND_EMAILS_URL = 'https://api.resend.com/emails';
 export const EMAIL_TIMEOUT_MS = 15000;
 
 export function resendSender({ apiKey, from, replyTo, url = RESEND_EMAILS_URL }: { apiKey: string; from: string; replyTo?: string; url?: string }) {
-  if (!apiKey || !from) throw new Error('RESEND_API_KEY and EMAIL_FROM must be set');
+  if (!apiKey || !from) throw new Error('RESEND_API_KEY and the sender address must be set');
   return async (email: OutgoingEmail) => {
     const res = await fetch(url, {
       method: 'POST',

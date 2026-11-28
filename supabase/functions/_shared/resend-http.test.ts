@@ -26,5 +26,5 @@ it('leaves out optional fields', async () => {
 it('throws on a refusal and when not configured', async () => {
   global.fetch = jest.fn(async () => new Response('no', { status: 403 })) as unknown as typeof fetch;
   await expect(resendSender({ apiKey: 'k', from: 'f' })({ to: 'b@y.io', subject: 's', text: 't' })).rejects.toThrow('403');
-  expect(() => resendSender({ apiKey: '', from: 'f' })).toThrow('EMAIL_FROM');
+  expect(() => resendSender({ apiKey: '', from: 'f' })).toThrow('RESEND_API_KEY');
 });
