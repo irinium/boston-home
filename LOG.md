@@ -54,3 +54,4 @@
 - 2026-11-28 QA re-test PR #6 @8c20366 (PGlite): B9, B10, B13 (DB side), B14, B15 fixed; test_init 180/180
 - 2026-11-28T20:43Z T29 review #30 (stacked on #20)
 2026-11-28 Reviewer merged #9 (e3fc618), #21 (1c4f2cc), #6 (db73b4d); T6 and T22 done
+- 2026-11-28T21:33Z #16 merged by the reviewer (T24 done); #29 rebased on main after the money fix
