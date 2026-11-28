@@ -35,3 +35,4 @@
 - 2026-11-28T20:03Z Rule added: no AI authorship in PRs, comments, commits, branches; #9 body cleaned
 - 2026-11-28T20:03Z PRs reopened on clean branches: T17 #14, T16 #15, T24 #16, T21 #17 (replace #11, #10, #13, #12)
 - 2026-11-28T20:05Z T14 review #18 (stacked on #4), T23 in progress
+- 2026-11-28T20:07Z T25 review #19
