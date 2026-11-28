@@ -15,6 +15,7 @@ Product plan: [Boston: product and architecture plan (MVP)](https://claude.ai/ar
 | Database schema, RLS, server functions | `supabase/migrations/` |
 | Database tests | `supabase/tests/`, `scripts/test-db.sh` |
 | Edge Functions | `supabase/functions/` |
+| Moderation panel (web, Vite + React) | `admin/` (see `admin/README.md`) |
 
 ### Security principles
 
@@ -84,6 +85,10 @@ supabase functions deploy video-cleanup --no-verify-jwt
 ```
 
 and in the SQL editor store the two Vault secrets the cron job reads: `select vault.create_secret('https://<project>.supabase.co', 'project_url'); select vault.create_secret('<same random>', 'video_cleanup_secret');`
+
+## Moderation
+
+Moderators use the separate web panel in `admin/`, with staff accounts (rows in `admin_users`), an emailed code and a TOTP second factor. Each `admin_*` RPC requires an unsuspended admin with an `aal2` session, refuses self-moderation, and writes the action with its reason to the append-only `moderation_log`. Unsuspending never removes blocks, and a hidden listing cannot be deleted by its owner. See `admin/README.md`.
 
 ## Next
 
