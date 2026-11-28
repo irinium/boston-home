@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Field, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { pushService, PushToggle } from '@/features/notifications';
+import { PrivacyCard } from '@/features/legal/components/privacy-card';
 import { deleteAccount, setProfilePhoto, signedPhotoUrls, updateProfile, uploadPhoto } from '@/lib/api';
 import { AGE_BANDS, LANGUAGES } from '@/lib/options';
 import { changedFields, fromAccount } from '@/lib/profile';
@@ -103,6 +104,7 @@ export default function AccountScreen() {
       <Button label={t('availability.open')} variant="secondary" onPress={() => router.push('/availability')} />
       <Button label={t('safety.open')} variant="secondary" onPress={() => router.push('/safety')} />
       <PushToggle />
+      <PrivacyCard />
       <Button label={t('common.signOut')} variant="secondary" onPress={onSignOut} />
       <Button label={t('account.delete')} variant="danger" onPress={onDelete} />
       </ScrollView>
