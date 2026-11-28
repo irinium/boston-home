@@ -24,3 +24,4 @@
 - 2026-11-28T19:40Z B7-B8 fixed on #5 (bd018de), status review
 - 2026-11-28T19:44Z B9, B10, B13-B15 fixed on #6 (3d82199), status review; all QA bugs have fixes in PRs
 - 2026-11-28T19:45Z Rule added: only the reviewer merges PRs and resolves review threads
+2026-11-28 Rule: only the reviewer resolves review threads; reviewer replies carry the **Reviewer:** marker, threads resolved without it are reopened
