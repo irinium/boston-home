@@ -51,7 +51,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T21] task | review | map-agent | #17 | Hide my listing in my country — an option to hide the listing from searchers located in chosen countries (risk where such households are persecuted)
 - [T22] task | done | legal-agent | #21 | Safety section and first-meeting checklist — tips screen (public place, no money, no address) and a short checklist shown before the first video meeting with a person
 - [T23] task | review | legal-agent | #20 | Data retention jobs — pg_cron deletes declined and expired requests after 30 days and inactive accounts after 12 months (push and in-app warning 30 days before); covered by DB tests
-- [T24] task | review | moderation-agent | #16 | Photo moderation — new photos enter a review queue before guests or members see them, duplicate photo detection by perceptual hash across accounts, flagged items in the admin panel (#6)
+- [T24] task | done | moderation-agent | #16 | Photo moderation — new photos enter a review queue before guests or members see them, duplicate photo detection by perceptual hash across accounts, flagged items in the admin panel (#6)
 - [T25] task | review | credits-agent | #19 | More sign-in options — Google and one-time email code next to Sign in with Apple, with OTP rate limits
 - [T26] task | review | push-agent | #22 | Waitlist landing page — neutral static page with an email waitlist stored in Supabase, no ad trackers, UA and EN
 
