@@ -1,6 +1,7 @@
 import type { AdminAccess, TotpEnrollment } from '../domain/access';
 import type { AccountSummary } from '../domain/account';
 import type { AuditEntry } from '../domain/auditLog';
+import type { PhotoBucket, QueuedPhoto } from '../domain/photo';
 import type { ModerationErrorCode } from '../domain/errors';
 import type { Reason } from '../domain/reason';
 import type { QueuedReport, ReportDecision, ReportStatus } from '../domain/report';
@@ -38,6 +39,14 @@ export interface ModerationGateway {
   unhideListing(listingId: string, reason: Reason): GatewayResult<void>;
   setReportStatus(reportId: string, status: ReportDecision, note: string): GatewayResult<void>;
   auditLog(query: AuditQuery): GatewayResult<AuditEntry[]>;
+}
+
+/** Driven port: the photo review queue and signed links to look at a photo. */
+export interface PhotoGateway {
+  photoQueue(after: QueueCursor | null, limit: number): GatewayResult<QueuedPhoto[]>;
+  decidePhoto(reviewId: string, approve: boolean, reason: string): GatewayResult<void>;
+  /** A short-lived signed URL; only moderators (aal2) may create one for other people's photos. */
+  photoUrl(bucket: PhotoBucket, path: string): GatewayResult<string>;
 }
 
 export interface AdminSession {

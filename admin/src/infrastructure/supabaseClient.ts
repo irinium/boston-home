@@ -2,10 +2,12 @@ import { createClient } from '@supabase/supabase-js';
 
 import type { RpcClient } from './rpc';
 import type { AuthClient } from './supabaseAuthGateway';
+import type { SignedUrlClient } from './supabasePhotoGateway';
 
 export interface SupabasePorts {
   readonly rpc: RpcClient;
   readonly auth: AuthClient;
+  readonly storage: SignedUrlClient;
 }
 
 export function createSupabasePorts(url: string | undefined, anonKey: string | undefined): SupabasePorts {
@@ -24,6 +26,7 @@ export function createSupabasePorts(url: string | undefined, anonKey: string | u
   const { auth } = client;
   return {
     rpc: { rpc: (fn, args) => client.rpc(fn, args) },
+    storage: { createSignedUrl: (bucket, path, seconds) => client.storage.from(bucket).createSignedUrl(path, seconds) },
     auth: {
       getSession: () => auth.getSession(),
       signInWithOtp: (credentials) => auth.signInWithOtp(credentials),

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { FakeAuthGateway, FakeModerationGateway, makeAccount, makeReport } from '../../test/fakes';
+import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, makeAccount, makePhoto, makeReport } from '../../test/fakes';
+import { PhotoModerationService } from './photoModerationService';
 import { AuthService } from './authService';
 import { ModerationService, PAGE_SIZE } from './moderationService';
 
@@ -187,5 +188,43 @@ describe('AuthService', () => {
   it('signs out', async () => {
     await auth.signOut();
     expect(gateway.signOuts).toBe(1);
+  });
+});
+
+describe('PhotoModerationService', () => {
+  let gateway: FakePhotoGateway;
+  let service: PhotoModerationService;
+
+  beforeEach(() => {
+    gateway = new FakePhotoGateway();
+    service = new PhotoModerationService(gateway, 2);
+  });
+
+  it('pages with an exact cursor', async () => {
+    gateway.photos = [1, 2, 3].map((d) => makePhoto({ id: `p${d}`, createdAt: new Date(`2026-11-0${d}`) }));
+    const first = await service.loadQueue();
+    expect(first.ok && first.value.next).toEqual({ priority: 1, createdAt: '2026-11-02T00:00:00.000Z', id: 'p2' });
+    const second = await service.loadQueue(first.ok ? first.value.next : null);
+    expect(second.ok && second.value.rows.map((p) => p.id)).toEqual(['p3']);
+    expect(second.ok && second.value.next).toBeNull();
+    gateway.failWith = 'not_admin';
+    expect(await service.loadQueue()).toEqual({ ok: false, error: 'not_admin' });
+  });
+
+  it('needs a reason to reject but not to approve', async () => {
+    gateway.photos = [makePhoto({ id: 'p1' }), makePhoto({ id: 'p2' })];
+    expect(await service.reject('p1', ' x ')).toEqual({ ok: false, error: 'reason_required' });
+    expect(await service.approve('p1', 'x'.repeat(501))).toEqual({ ok: false, error: 'reason_too_long' });
+    expect((await service.reject('p1', '  stolen photo ')).ok).toBe(true);
+    expect((await service.approve('p2')).ok).toBe(true);
+    expect(gateway.decisions).toEqual([
+      { id: 'p1', approve: false, reason: 'stolen photo' },
+      { id: 'p2', approve: true, reason: '' },
+    ]);
+  });
+
+  it('gets a signed link', async () => {
+    expect(await service.photoUrl({ bucket: 'profile-photos', path: 'u/a.jpg' }))
+      .toEqual({ ok: true, value: 'https://storage.test/profile-photos/u/a.jpg?token=x' });
   });
 });

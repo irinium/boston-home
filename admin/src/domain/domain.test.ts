@@ -4,6 +4,7 @@ import { makeAccount } from '../../test/fakes';
 import { availableAccountActions, isAutomaticSuspension } from './account';
 import { parseEmail, parseOtp } from './email';
 import { errorCodeFromMessage } from './errors';
+import { similarity } from './photo';
 import { parseNote, parseReason } from './reason';
 import { parseTotp } from './email';
 import { availableDecisions, isClosed, mergePage } from './report';
@@ -117,5 +118,13 @@ describe('account actions', () => {
     expect(isAutomaticSuspension('auto: report 123')).toBe(true);
     expect(isAutomaticSuspension('fake photos')).toBe(false);
     expect(isAutomaticSuspension(null)).toBe(false);
+  });
+});
+
+describe('photo similarity', () => {
+  it('names the closeness of a duplicate', () => {
+    expect(similarity(0)).toBe('identical');
+    expect(similarity(3)).toBe('near');
+    expect(similarity(6)).toBe('similar');
   });
 });
