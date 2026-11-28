@@ -1,0 +1,240 @@
+<title>Boston Home Office</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: a night-shift office floor. Header with shift totals, a grid of desks (one per agent),
+   a backlog wall for unclaimed tasks and bugs, and the work log as a ticker at the bottom. */
+:root {
+  --ground: #26223b;     /* office wall at night */
+  --panel: #312c4b;      /* desk card */
+  --line: #48416a;
+  --ink: #efe7d6;        /* warm paper text */
+  --muted: #a89fc0;
+  --lamp: #f2c14e;       /* desk lamp accent */
+  --work: #7fd1a8;       /* in progress */
+  --review: #f2a65a;     /* in review */
+  --done: #8f88a8;       /* done */
+  --blocked: #ee6b6e;    /* blocked / bug */
+  --font-display: "Press Start 2P", "Courier New", monospace;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--ground); color: var(--ink); }
+body { font-family: var(--font-body); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.3; margin: 0; letter-spacing: .5px; text-wrap: balance; }
+h1 span { color: var(--lamp); }
+.sub { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat { font-family: var(--font-body); font-size: 13px; padding: 6px 10px; border: 2px solid var(--line); background: var(--panel);
+  display: flex; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.stat b { font-family: var(--font-mono); font-size: 16px; }
+.dot { width: 10px; height: 10px; display: inline-block; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 13px; line-height: 1.6; margin: 0 0 14px; color: var(--lamp); letter-spacing: .5px; }
+.floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.desk { background: var(--panel); border: 2px solid var(--line); display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.desk canvas { width: 100%; aspect-ratio: 64 / 40; image-rendering: pixelated; display: block; border-bottom: 2px solid var(--line); background: #2b2744; }
+.info { padding: 10px 12px 12px; display: grid; gap: 6px; min-width: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.name { font-family: var(--font-display); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.chip { font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border: 1px solid currentColor; white-space: nowrap; text-transform: uppercase; letter-spacing: .6px; }
+.s-in_progress { color: var(--work); } .s-review { color: var(--review); } .s-done { color: var(--done); }
+.s-blocked { color: var(--blocked); } .s-todo { color: var(--ink); }
+.task { font-size: 13px; overflow-wrap: anywhere; }
+.task .id { font-family: var(--font-mono); color: var(--muted); font-size: 12px; margin-right: 4px; }
+.meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.more { font-size: 12px; color: var(--muted); display: grid; gap: 2px; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.note { background: #f3e6a8; color: #3a3220; padding: 10px 12px; font-size: 13px; box-shadow: 3px 3px 0 #1b182b; transform: rotate(var(--r, 0deg)); min-width: 0; overflow-wrap: anywhere; }
+.note.bug { background: #f4b3b0; color: #3d1d1e; }
+.note .id { font-family: var(--font-mono); font-size: 11px; display: block; opacity: .75; }
+.empty { color: var(--muted); font-size: 13px; grid-column: 1 / -1; margin: 0; }
+.log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border: 2px solid var(--line); background: var(--panel); }
+.log li { font-family: var(--font-mono); font-size: 12px; padding: 7px 12px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.log li:first-child { border-top: 0; }
+.log time { color: var(--lamp); margin-right: 8px; }
+footer { color: var(--muted); font-size: 12px; }
+footer code { font-family: var(--font-mono); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Boston Home <span>Office</span></h1>
+      <p class="sub" id="updated"></p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <section><h2>Робочі місця агентів</h2><div class="floor" id="floor"></div></section>
+  <section><h2>Дошка: вільні задачі й баги</h2><div class="wall" id="wall"></div></section>
+  <section><h2>Журнал роботи</h2><ul class="log" id="log"></ul></section>
+  <footer>Дані з <code>board/BOARD.md</code> і <code>board/LOG.md</code>. Оновлення: <code>python3 board/office/build.py</code>, потім повторна публікація.</footer>
+</div>
+
+<!--BOARD-->
+<script type="text/plain" id="board-data">
+- [T1] task | review | main | #2 | Filters, profile, meeting booking
+- [T3] task | in_progress | map-agent | - | Map of listings
+- [B1] bug | todo | - | - | Example bug
+</script>
+<!--/BOARD-->
+<!--LOG-->
+<script type="text/plain" id="log-data">
+2026-11-28 Example log line
+</script>
+<!--/LOG-->
+<!--STAMP--><script>window.BOARD_STAMP = "";</script><!--/STAMP-->
+
+<script>
+(() => {
+  const RANK = { in_progress: 0, blocked: 1, review: 2, todo: 3, done: 4 };
+  const LABEL = { in_progress: "працює", review: "на рев'ю", done: "готово", blocked: "заблоковано", todo: "todo" };
+  const COLOR = { in_progress: "--work", review: "--review", done: "--done", blocked: "--blocked", todo: "--ink" };
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const unwrap = s => s.replace(/<\\\/script/gi, "</script");
+
+  // Parse "- [ID] type | status | owner | PR | title" lines, tracking the current "## Epic" heading.
+  function parseBoard(text) {
+    const items = []; let epic = "";
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim();
+      const h = line.match(/^##\s+(.+)$/);
+      if (h) { epic = h[1].replace(/\s*\(.*\)\s*$/, ""); continue; }
+      const m = line.match(/^[-*]\s*\[([^\]]+)\]\s*(.+)$/);
+      if (!m) continue;
+      const f = m[2].split("|").map(s => s.trim());
+      if (f.length < 5) continue;
+      const status = f[1].toLowerCase().replace(/[\s-]+/g, "_");
+      items.push({ id: m[1], type: f[0].toLowerCase(), status: status in RANK ? status : "todo",
+        owner: f[2] === "-" ? "" : f[2], pr: f[3] === "-" ? "" : f[3], title: f.slice(4).join(" | "), epic });
+    }
+    return items;
+  }
+
+  // Stable per-agent look: shirt + hair colors picked from a name hash.
+  function look(name) {
+    let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const shirts = ["#5b8def", "#d96c9a", "#4fb39a", "#c9853f", "#8b6fd6", "#d1574f", "#3e9fc4", "#9bb347"];
+    const hairs = ["#2b1d14", "#6b3f1f", "#c48a3a", "#1f1f2e", "#8a2f2f", "#e0c06a"];
+    const skins = ["#f1c9a5", "#d9a37c", "#a86e48", "#7a4b2e", "#f6dcc3"];
+    return { shirt: shirts[h % shirts.length], hair: hairs[(h >> 3) % hairs.length], skin: skins[(h >> 6) % skins.length] };
+  }
+
+  // Draw one desk scene on a 64x40 pixel canvas. frame toggles the typing animation.
+  function drawDesk(ctx, agent, frame) {
+    const R = (x, y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, hh); };
+    const st = agent.status, L = agent.look;
+    R(0, 0, 64, 26, "#2b2744");                       // wall
+    R(46, 4, 12, 9, "#1b182b"); R(47, 5, 10, 7, "#3c5a8a"); R(51, 5, 1, 7, "#1b182b"); // window
+    R(52, 6, 1, 1, "#efe7d6"); R(48, 7, 1, 1, "#efe7d6");                                // stars
+    for (let x = 0; x < 64; x += 4) R(x, 26, 4, 14, (x / 4) % 2 ? "#3a3456" : "#352f50"); // floor
+    // desk
+    R(4, 24, 36, 3, "#8a5a3c"); R(4, 27, 36, 1, "#6a412a"); R(6, 28, 2, 10, "#6a412a"); R(36, 28, 2, 10, "#6a412a");
+    // monitor
+    const screen = { in_progress: "#7fd1a8", review: "#f2a65a", blocked: "#ee6b6e", done: "#4a4466", todo: "#4a4466" }[st];
+    R(9, 11, 16, 11, "#1b182b"); R(10, 12, 14, 9, screen); R(16, 22, 2, 2, "#1b182b"); R(13, 23, 8, 1, "#1b182b");
+    if (st === "in_progress") { for (let i = 0; i < 4; i++) R(11, 13 + i * 2, (frame + i * 3) % 4 * 2 + 4, 1, "#2b6b4f"); }
+    if (st === "review") { R(14, 14, 5, 5, "#7a4a1c"); R(15, 15, 3, 3, screen); R(19, 19, 2, 2, "#7a4a1c"); }
+    if (st === "blocked") { R(16, 13, 2, 4, "#5a1f22"); R(16, 18, 2, 2, "#5a1f22"); }
+    R(22, 23, 9, 1, "#cfc6e0");                        // keyboard
+    // lamp
+    R(31, 16, 6, 2, "#f2c14e"); R(33, 18, 1, 6, "#8a7d55"); R(31, 23, 5, 1, "#8a7d55");
+    ctx.globalAlpha = .18; R(29, 18, 10, 6, "#f2c14e"); ctx.globalAlpha = 1;
+    // chair
+    R(42, 18, 3, 12, "#1f1c30"); R(38, 28, 9, 2, "#1f1c30"); R(41, 30, 2, 6, "#1f1c30"); R(38, 36, 8, 1, "#1f1c30");
+    // agent (profile, facing the monitor)
+    const away = st === "done";
+    const ax = away ? 48 : 36, ay = away ? 14 : 12;
+    const bob = st === "in_progress" && frame % 2 ? 1 : 0;
+    R(ax, ay + bob, 6, 6, L.skin); R(ax, ay - 1 + bob, 7, 3, L.hair); R(ax + 5, ay + 1 + bob, 2, 4, L.hair); // head
+    R(ax, ay + 2 + bob, 1, 1, "#1b182b");                                                            // eye
+    R(ax, ay + 6, 7, 9, L.shirt);                                                                    // body
+    if (away) {                                       // standing with a mug, off shift
+      R(ax + 1, ay + 15, 2, 8, "#2d2a44"); R(ax + 4, ay + 15, 2, 8, "#2d2a44");
+      R(ax - 3, ay + 9, 3, 2, L.skin); R(ax - 5, ay + 8, 3, 4, "#efe7d6"); R(ax - 6, ay + 9, 1, 2, "#efe7d6");
+      if (frame % 2) R(ax - 5, ay + 5, 1, 2, "#a89fc0"); else R(ax - 4, ay + 4, 1, 2, "#a89fc0");
+    } else {
+      R(ax + 1, ay + 15, 7, 2, "#2d2a44"); R(ax - 1, ay + 15, 2, 9, "#2d2a44");                    // seated legs
+      const reach = st === "in_progress" ? (frame % 2 ? 6 : 5) : 3;
+      R(ax - reach, ay + 9 + (st === "in_progress" && frame % 2 ? 1 : 0), reach, 2, L.skin);        // arm
+      R(ax - reach - 1, ay + 10, 2, 1, L.shirt);
+    }
+    if (agent.isLead) { R(ax + 2, ay - 3 + bob, 3, 2, "#f2c14e"); R(ax + 1, ay - 2 + bob, 5, 1, "#f2c14e"); } // lead's crown
+    if (st === "blocked") { R(ax + 2, ay - 8, 2, 4, "#ee6b6e"); R(ax + 2, ay - 3, 2, 1, "#ee6b6e"); }
+    if (st === "review") {                            // speech bubble "PR"
+      R(ax - 2, ay - 11, 13, 7, "#efe7d6"); R(ax + 1, ay - 4, 2, 2, "#efe7d6");
+      const P = [[0,0],[1,0],[0,1],[2,1],[0,2],[1,2],[0,3],[0,4]], Q = [[0,0],[1,0],[0,1],[2,1],[0,2],[1,2],[0,3],[2,3],[0,4],[2,4]];
+      P.forEach(([x, y]) => R(ax + x, ay - 10 + y, 1, 1, "#26223b")); Q.forEach(([x, y]) => R(ax + 5 + x, ay - 10 + y, 1, 1, "#26223b"));
+    }
+    if (st === "in_progress" && frame % 4 < 2) { R(ax + 9, ay - 4, 1, 1, "#efe7d6"); R(ax + 11, ay - 6, 1, 1, "#efe7d6"); } // thinking dots
+  }
+
+  const items = parseBoard(unwrap(document.getElementById("board-data").textContent));
+  const logLines = unwrap(document.getElementById("log-data").textContent).split(/\r?\n/).map(s => s.trim())
+    .filter(s => s && !s.startsWith("#"));
+
+  // Agents: everyone who owns at least one item; the headline task is the most active one.
+  const byOwner = new Map();
+  for (const it of items) if (it.owner) (byOwner.get(it.owner) || byOwner.set(it.owner, []).get(it.owner)).push(it);
+  const agents = [...byOwner].map(([name, list]) => {
+    list.sort((a, b) => RANK[a.status] - RANK[b.status]);
+    return { name, list, status: list[0].status, look: look(name), isLead: /^(main|orchestrator|coordinator)$/i.test(name) };
+  }).sort((a, b) => RANK[a.status] - RANK[b.status] || a.name.localeCompare(b.name));
+
+  // Header
+  const count = s => items.filter(i => i.status === s).length;
+  const bugsOpen = items.filter(i => i.type === "bug" && i.status !== "done").length;
+  document.getElementById("stats").innerHTML = [
+    ["in_progress", count("in_progress")], ["review", count("review")], ["done", count("done")],
+    ["todo", count("todo")], ["blocked", bugsOpen, "відкриті баги"]
+  ].map(([s, n, label]) => `<div class="stat"><span class="dot" style="background:var(${COLOR[s]})"></span><b>${n}</b>${esc(label || LABEL[s])}</div>`).join("");
+  const stamp = window.BOARD_STAMP;
+  document.getElementById("updated").textContent = `${agents.length} агентів на зміні · ${items.length} записів на дошці` + (stamp ? ` · знімок ${stamp}` : "");
+
+  // Floor
+  const floor = document.getElementById("floor");
+  if (!agents.length) floor.innerHTML = `<p class="empty">Поки ніхто не взяв задачу. Агент займає місце, коли ставить себе owner у BOARD.md.</p>`;
+  const canvases = [];
+  for (const a of agents) {
+    const t = a.list[0];
+    const rest = a.list.slice(1).map(i => `<div><span class="s-${i.status}">■</span> ${esc(i.id)} ${esc(i.title)}</div>`).join("");
+    const el = document.createElement("article");
+    el.className = "desk";
+    el.innerHTML = `<canvas width="64" height="40" role="img" aria-label="${esc(a.name)}: ${esc(LABEL[a.status])}"></canvas>
+      <div class="info">
+        <div class="row"><span class="name">${esc(a.name)}</span><span class="chip s-${a.status}">${esc(LABEL[a.status])}</span></div>
+        <div class="task"><span class="id">${esc(t.id)}</span>${esc(t.title)}</div>
+        <div class="meta">${esc(t.epic || t.type)}${t.pr ? " · PR " + esc(t.pr) : ""}</div>
+        ${rest ? `<div class="more">${rest}</div>` : ""}
+      </div>`;
+    floor.appendChild(el);
+    canvases.push([el.querySelector("canvas").getContext("2d"), a]);
+  }
+
+  // Wall: unowned todo/blocked items and every open bug
+  const wall = document.getElementById("wall");
+  const notes = items.filter(i => (i.type === "bug" && i.status !== "done") || (!i.owner && i.status !== "done"));
+  wall.innerHTML = notes.length ? notes.map((i, n) =>
+    `<div class="note${i.type === "bug" ? " bug" : ""}" style="--r:${(n % 3 - 1) * 1.2}deg"><span class="id">${esc(i.id)} · ${esc(i.type)} · ${esc(LABEL[i.status])}${i.owner ? " · " + esc(i.owner) : ""}</span>${esc(i.title)}</div>`
+  ).join("") : `<p class="empty">Вільних задач і відкритих багів немає.</p>`;
+
+  // Log, newest first
+  document.getElementById("log").innerHTML = logLines.length ? logLines.slice().reverse().slice(0, 40).map(l => {
+    const m = l.match(/^(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)\s+(.*)$/);
+    return m ? `<li><time>${esc(m[1])}</time>${esc(m[2])}</li>` : `<li>${esc(l)}</li>`;
+  }).join("") : `<li>Журнал порожній.</li>`;
+
+  // Animate
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let frame = 0;
+  const tick = () => { for (const [ctx, a] of canvases) drawDesk(ctx, a, frame); frame++; };
+  tick();
+  if (!still) setInterval(tick, 420);
+})();
+</script>
