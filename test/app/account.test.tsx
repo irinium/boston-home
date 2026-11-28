@@ -169,3 +169,10 @@ it('offers the data export and the legal pages', async () => {
   await fireEvent.press(screen.getByText('Privacy Policy'));
   expect(mockRouter.push).toHaveBeenCalledWith('/legal/privacy');
 });
+
+it('links to the credits screen', async () => {
+  signIn();
+  await render(<AccountScreen />);
+  await fireEvent.press(screen.getByText('Buy credits'));
+  expect(mockRouter.push).toHaveBeenCalledWith('/credits');
+});
