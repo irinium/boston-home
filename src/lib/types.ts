@@ -40,7 +40,7 @@ export type MoveIn = 'asap' | '3_6_months' | '1_year_plus';
 export type Expenses = 'equal' | 'proportional' | 'discuss';
 export type Pet = 'cat' | 'dog' | 'other';
 export type ChildAgeBand = '0_3' | '4_11' | '12_17';
-export type MeetingStatus = 'scheduled' | 'completed' | 'cancelled';
+export type MeetingStatus = 'scheduled' | 'completed' | 'missed' | 'cancelled';
 
 /** Household conditions shared by a listing row, the editor draft and search results. */
 export type Conditions = {

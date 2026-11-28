@@ -33,11 +33,13 @@ export function roomRequest(name: string, startsAt: Date) {
 /**
  * A personal token that must be used within 15 minutes of issue. It never ejects from a
  * running call; ending access is done by deleting the room (see video.ts closeQueuedRooms).
+ * `user_id` comes back in Daily's participant.joined webhook, which records attendance.
  */
-export function tokenRequest(roomName: string, issuedAt: Date, userName: string) {
+export function tokenRequest(roomName: string, issuedAt: Date, userName: string, userId: string) {
   return {
     properties: {
       room_name: roomName,
+      user_id: userId,
       exp: epoch(issuedAt.getTime() + TOKEN_TTL_MS),
       eject_at_token_exp: false,
       is_owner: false,

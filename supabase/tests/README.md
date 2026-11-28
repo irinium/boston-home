@@ -10,7 +10,7 @@ line. Helpers (`t.as_user`, `t.ok`, `t.err`), the fixture users and listings, an
 
 - **Changing an existing feature:** add checks to that feature's file.
 - **New feature:** add a new file `NNN_<feature>.sql`, with `NNN` ten more than the
-  last file on main (today `180`), and a two-line header comment like the others. Two pull requests
+  last file on main (today `190`), and a two-line header comment like the others. Two pull requests
   that pick the same number do not conflict: the files have different names and run in name order.
 - Start the file from a known state (`reset role;`) and undo the settings you change (for example
   `app_settings` switches, suspensions) at the end, so the order of new files does not matter.

@@ -22,6 +22,9 @@ Setup: create a Daily account (10,000 participant minutes a month are free), the
 supabase secrets set DAILY_API_KEY=... VIDEO_CLEANUP_SECRET=<random>
 supabase functions deploy meeting-join
 supabase functions deploy video-cleanup --no-verify-jwt
+supabase functions deploy daily-webhook --no-verify-jwt
 ```
+
+Register the attendance webhook at Daily (`POST https://api.daily.co/v1/webhooks` with `url` = `https://<project>.supabase.co/functions/v1/daily-webhook` and `eventTypes: ["participant.joined"]`), then `supabase secrets set DAILY_WEBHOOK_SECRET=<hmac from the answer>`. Without it no pair ever counts as met, so repeat meetings stay free and every meeting ends as missed.
 
 and in the SQL editor store the two Vault secrets the cron job reads: `select vault.create_secret('https://<project>.supabase.co', 'project_url'); select vault.create_secret('<same random>', 'video_cleanup_secret');`
