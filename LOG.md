@@ -47,3 +47,4 @@
 - 2026-11-28T20:22Z T27 review #25 (stacked on #24)
 - 2026-11-28T20:22Z #9 merged by the reviewer, B11 done
 - 2026-11-28T20:29Z T28 added (CAPTCHA on email sign-in), blocked on provider account
+- 2026-11-28T20:33Z Iryna decided D1-D3, D5, D7-D9, D11-D14; open: D4 (duplicates), D6 (sandbox), D10 (map limit); new T29 emails, T30 duplicates, T31 Google Maps, T33 meeting rules

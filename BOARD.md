@@ -57,22 +57,26 @@ Format per line: `- [ID] type | status | owner | PR | title`
 
 - [T27] task | review | map-agent | #25 | Security: bulk read through listings_select — any trusted member can select every active listing with photo_paths and coordinates straight from the table, bypassing the map budget (B7). Forward migration: a single-listing RPC under the same budget replaces the direct read in src/app/listing/[id].tsx:31, listings_select is restricted to the owner, storage photo policies re-checked; DB tests for a member reading others' rows
 - [T28] task | blocked | - | - | CAPTCHA on email sign-in (from #19 review) — hCaptcha or Turnstile in a WebView, captchaToken passed to signInWithOtp, Supabase Auth captcha protection on; blocked on a provider account from Iryna; email sign-in stays off in production until this ships
+- [T29] task | todo | - | - | Transactional emails — provider with an EU DPA (needs an account from Iryna), neutral subject and text (no "Boston" wording, like pushes), works with Apple private relay (register the sending domain with Apple); emails on: sign-up, a new request to her listing, credit purchase receipt, account deletion warning (D5, 6 months before), deletion, suspension, listing paused; unsubscribe for non-essential ones
+- [T30] task | todo | - | - | Duplicate account detection (D4) — device signals (DeviceCheck / Play Integrity, see T19) and the photo hash from T24 link accounts into a moderation flag; face de-duplication arrives with Didit (T15); never auto-ban on a link alone
+- [T31] task | todo | map-agent | - | Google Maps on iOS and Android (D11) — PROVIDER_GOOGLE, iOS and Android API keys from env, Google named in the privacy policy (#4); needs a Google Cloud billing account from Iryna
+- [T33] task | todo | main | - | Meeting rules from D1, D13, D14 — met means both joined (Daily webhook meeting.participant-joined for both), pausing does not refund pairs that already met, a paid meeting cancelled after the start or missed by the other woman refunds the payer
 
 ## Epic E9 — Product decisions waiting for Iryna
-- [D1] decision | blocked | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings
-- [D2] decision | blocked | Iryna | - | Is a 60-minute reserved window enough between meetings when calls have no limit?
-- [D3] decision | blocked | Iryna | #18 | Listings that exist when the rules change: keep visible, or hide until she accepts? Rec: keep visible, block publish/send/accept until she accepts
+- [D1] decision | done | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings — decided: met = both joined the call (Daily webhooks) -> T33
+- [D2] decision | done | Iryna | - | Is a 60-minute reserved window enough between meetings when calls have no limit? — decided: 60 min, fixed server-side
+- [D3] decision | done | Iryna | #18 | Listings that exist when the rules change: keep visible, or hide until she accepts? Rec: keep visible, block publish/send/accept until she accepts — decided: yes, plus a disclaimer at app entry; without acceptance no publish, send or accept -> #18
 - [D4] decision | blocked | Iryna | #19 | Apple sign-in is never linked to Google or email, so one woman can hold several accounts. Rec: accept for launch, device ban in T19
-- [D5] decision | blocked | Iryna | #20 | Retention: purchased credits of an inactive account, deleting suspended accounts. Rec: never auto-delete with a purchased balance or while suspended / open report
+- [D5] decision | done | Iryna | #20 | Retention: purchased credits of an inactive account, deleting suspended accounts. Rec: never auto-delete with a purchased balance or while suspended / open report — decided: inactive accounts get an email warning and a 6-month grace period with a disclaimer, then deletion -> #20, T29
 - [D6] decision | blocked | Iryna | #7 | Sandbox and TestFlight purchases in production. Rec: production only, sandbox for an allow-list (App Review demo account)
-- [D7] decision | blocked | Iryna | #7 | Apple REFUND_REVERSED: give credits back. Rec: yes
-- [D8] decision | blocked | Iryna | #7 | Purchase records after account deletion. Rec: keep pseudonymised (no account link) for the accounting period, then delete
-- [D9] decision | blocked | Iryna | #6 | Moderators on separate staff accounts. Rec: yes (already built)
+- [D7] decision | done | Iryna | #7 | Apple REFUND_REVERSED: give credits back. Rec: yes — decided: yes -> #7
+- [D8] decision | done | Iryna | #7 | Purchase records after account deletion. Rec: keep pseudonymised (no account link) for the accounting period, then delete — decided: yes -> #7
+- [D9] decision | done | Iryna | #6 | Moderators on separate staff accounts. Rec: yes (already built) — decided: yes -> #6
 - [D10] decision | blocked | Iryna | #5 | Map budget per day. Rec: 2000 points and 100 cards (current defaults)
-- [D11] decision | blocked | Iryna | #5 #4 | Map tiles go to Apple (iOS) and Google (Android). Rec: Apple Maps at launch (iOS only in MVP), name Apple in the privacy policy, decide Android later
-- [D12] decision | blocked | Iryna | #4 #18 | GDPR art. 9 explicit consent. Rec: unticked checkbox when publishing, stored with policy version and time, can be withdrawn
-- [D13] decision | blocked | Iryna | #2 | Pausing refunds pairs that already met. Rec: no refund once the pair has met; only future meetings are cancelled
-- [D14] decision | blocked | Iryna | #2 | Paid meeting cancelled after the start by the other woman (no-show). Rec: refund the payer; with D1 a no-show is not "met"
+- [D11] decision | done | Iryna | #5 #4 | Map tiles go to Apple (iOS) and Google (Android). Rec: Apple Maps at launch (iOS only in MVP), name Apple in the privacy policy, decide Android later — decided: Google Maps on iOS and Android, Google named in the privacy policy -> T31
+- [D12] decision | done | Iryna | #4 #18 | GDPR art. 9 explicit consent. Rec: unticked checkbox when publishing, stored with policy version and time, can be withdrawn — decided: yes -> #18, #4
+- [D13] decision | done | Iryna | #2 | Pausing refunds pairs that already met. Rec: no refund once the pair has met; only future meetings are cancelled — decided: yes -> T33
+- [D14] decision | done | Iryna | #2 | Paid meeting cancelled after the start by the other woman (no-show). Rec: refund the payer; with D1 a no-show is not "met" — decided: yes -> T33
 
 ## Bugs
 (QA agent appends here: `- [B1] bug | in_progress | push-agent | - | title — repro steps`)
