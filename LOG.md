@@ -46,3 +46,4 @@
 - 2026-11-28T20:22Z BA: open reviewer questions collected as D3-D14 with recommendations; #7 refund reconciliation needs none (no release yet)
 - 2026-11-28T20:22Z T27 review #25 (stacked on #24)
 - 2026-11-28T20:22Z #9 merged by the reviewer, B11 done
+- 2026-11-28T20:29Z T28 added (CAPTCHA on email sign-in), blocked on provider account
