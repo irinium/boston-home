@@ -12,7 +12,7 @@ export const mockAuth = {
   refreshAccount: jest.fn(async () => {}),
   signInWithApple: jest.fn(async () => {}),
   signInWithGoogle: jest.fn(async () => {}),
-  sendEmailCode: jest.fn(async (_email: string) => {}),
+  sendEmailCode: jest.fn(async (_email: string, _captchaToken: string) => {}),
   verifyEmailCode: jest.fn(async (_email: string, _code: string) => {}),
   signOut: jest.fn(async () => {}),
 };

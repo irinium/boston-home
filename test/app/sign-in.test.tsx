@@ -3,9 +3,11 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 
 import { mockAuth } from '../auth-mock';
 import { mockRouter } from '../expo-router-mock';
+import { resetCaptchaTokens } from '../webview-mock';
 import SignInScreen from '@/app/sign-in';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
+jest.mock('react-native-webview', () => require('../webview-mock'));
 jest.mock('expo-apple-authentication', () => {
   const { Pressable, Text } = require('react-native');
   return {
@@ -90,7 +92,7 @@ describe('Google', () => {
   });
 });
 
-it('hides email codes unless they are switched on', async () => {
+it('hides email codes in builds without CAPTCHA', async () => {
   available.mockResolvedValue(false);
   await render(<SignInScreen />);
   expect(screen.getByText('Continue with Google')).toBeOnTheScreen();
@@ -99,24 +101,28 @@ it('hides email codes unless they are switched on', async () => {
 
 describe('email code', () => {
   beforeEach(() => {
-    process.env.EXPO_PUBLIC_EMAIL_SIGN_IN = 'true';
+    process.env.EXPO_PUBLIC_CAPTCHA_SITE_KEY = '0x4AAAAAAA-test_key';
+    process.env.EXPO_PUBLIC_CAPTCHA_ORIGIN = 'https://bostonhome.app';
+    resetCaptchaTokens();
     available.mockResolvedValue(false);
     jest.useFakeTimers({ now: 0 });
   });
   afterEach(() => {
-    delete process.env.EXPO_PUBLIC_EMAIL_SIGN_IN;
+    delete process.env.EXPO_PUBLIC_CAPTCHA_SITE_KEY;
+    delete process.env.EXPO_PUBLIC_CAPTCHA_ORIGIN;
     jest.useRealTimers();
   });
 
   async function requestCode(email = 'Anna@Example.com') {
     await render(<SignInScreen />);
     await fireEvent.changeText(screen.getByLabelText(/^Email/), email);
+    await fireEvent.press(screen.getByText('captcha: solve'));
     await fireEvent.press(screen.getByText('Send code'));
   }
 
   it('sends a code, then signs in with it and closes the modal', async () => {
     await requestCode();
-    expect(mockAuth.sendEmailCode).toHaveBeenCalledWith('Anna@Example.com');
+    expect(mockAuth.sendEmailCode).toHaveBeenCalledWith('Anna@Example.com', 'tok-1');
     expect(screen.getByText(/We sent an 8-digit code to Anna@Example.com/)).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText(/^Code/), '12345678');
     await fireEvent.press(screen.getByText('Sign in'));
@@ -145,8 +151,11 @@ describe('email code', () => {
     await act(async () => {
       jest.advanceTimersByTime(60_000);
     });
+    // Every new code needs a new CAPTCHA token.
+    await fireEvent.press(screen.getByText('captcha: solve'));
     await fireEvent.press(screen.getByText('Send the code again'));
     expect(mockAuth.sendEmailCode).toHaveBeenCalledTimes(2);
+    expect(mockAuth.sendEmailCode).toHaveBeenLastCalledWith('Anna@Example.com', 'tok-2');
   });
 
   it('explains a wrong code and stops after five attempts', async () => {
@@ -167,7 +176,33 @@ describe('email code', () => {
     // The same address still waits for its cooldown; a corrected one is sent at once.
     expect(screen.getByText(/You can ask for a new code in \d+ s/)).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText(/^Email/), 'anna@example.org');
+    await fireEvent.press(screen.getByText('captcha: solve'));
     await fireEvent.press(screen.getByText('Send code'));
-    expect(mockAuth.sendEmailCode).toHaveBeenLastCalledWith('anna@example.org');
+    expect(mockAuth.sendEmailCode).toHaveBeenLastCalledWith('anna@example.org', 'tok-2');
+  });
+
+  it('sends nothing until the CAPTCHA is solved, and again after it expires', async () => {
+    await render(<SignInScreen />);
+    await fireEvent.changeText(screen.getByLabelText(/^Email/), 'anna@example.com');
+    await fireEvent.press(screen.getByText('Send code'));
+    await fireEvent.press(screen.getByText('captcha: solve'));
+    await fireEvent.press(screen.getByText('captcha: expire'));
+    await fireEvent.press(screen.getByText('Send code'));
+    expect(mockAuth.sendEmailCode).not.toHaveBeenCalled();
+  });
+
+  it('says when the CAPTCHA cannot load, and when the server refuses its token', async () => {
+    await render(<SignInScreen />);
+    await fireEvent.press(screen.getByText('captcha: fail'));
+    expect(screen.getByText('The check could not load. Please check the connection and try again.')).toBeOnTheScreen();
+    mockAuth.sendEmailCode.mockRejectedValueOnce({ code: 'captcha_failed', status: 400 });
+    await fireEvent.changeText(screen.getByLabelText(/^Email/), 'anna@example.com');
+    await fireEvent.press(screen.getByText('captcha: solve'));
+    expect(screen.queryByText(/The check could not load/)).toBeNull();
+    await fireEvent.press(screen.getByText('Send code'));
+    expect(screen.getByText('The check did not pass. Please try it again.')).toBeOnTheScreen();
+    // The used token is gone: the next try needs a new one.
+    await fireEvent.press(screen.getByText('Send code'));
+    expect(mockAuth.sendEmailCode).toHaveBeenCalledTimes(1);
   });
 });

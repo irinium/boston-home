@@ -32,9 +32,15 @@ export const googlePorts: OAuthPorts = {
 
 export const signInWithGoogle = () => signInWithOAuth(googlePorts, authRedirectUrl());
 
-/** Sends a one-time sign-in code. New accounts are created on first verification. */
-export async function sendEmailCode(email: string): Promise<void> {
-  const { error } = await supabase.auth.signInWithOtp({ email: normalizeEmail(email), options: { shouldCreateUser: true } });
+/**
+ * Sends a one-time sign-in code. New accounts are created on first verification. Supabase Auth
+ * checks the CAPTCHA token (Attack Protection) before it sends anything.
+ */
+export async function sendEmailCode(email: string, captchaToken: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithOtp({
+    email: normalizeEmail(email),
+    options: { shouldCreateUser: true, captchaToken },
+  });
   if (error) throw error;
 }
 

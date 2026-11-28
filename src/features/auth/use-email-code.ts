@@ -1,4 +1,4 @@
-// State of the email code form: send, cooldown, verify, wrong-guess cap.
+// State of the email code form: CAPTCHA, send, cooldown, verify, wrong-guess cap.
 import { useEffect, useState } from 'react';
 
 import {
@@ -12,10 +12,12 @@ import {
 } from './domain/email-code';
 
 export type EmailCodeDeps = {
-  send(email: string): Promise<void>;
+  send(email: string, captchaToken: string): Promise<void>;
   verify(email: string, code: string): Promise<void>;
   now?: () => number;
 };
+
+export type EmailCodeError = AuthErrorCode | 'too_many_attempts' | 'captcha_required';
 
 export function useEmailCode({ send, verify, now = Date.now }: EmailCodeDeps) {
   const [email, setEmail] = useState('');
@@ -26,7 +28,10 @@ export function useEmailCode({ send, verify, now = Date.now }: EmailCodeDeps) {
   const [sentAtByEmail, setSentAtByEmail] = useState<Record<string, number>>({});
   const [attempts, setAttempts] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<AuthErrorCode | 'too_many_attempts' | null>(null);
+  const [error, setError] = useState<EmailCodeError | null>(null);
+  // A CAPTCHA token is good for one request: after each send the widget starts a new round.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaRound, setCaptchaRound] = useState(0);
   const [, setTick] = useState(0);
 
   const target = normalizeEmail(sentTo ?? email);
@@ -58,7 +63,11 @@ export function useEmailCode({ send, verify, now = Date.now }: EmailCodeDeps) {
     if (!isValidEmail(email)) return setError('email_invalid');
     const address = sentTo ?? email;
     if (secondsUntilResend(cooldownStart, now()) > 0) return;
-    if (await run(() => send(address))) {
+    if (captchaToken === null) return setError('captcha_required');
+    const token = captchaToken;
+    setCaptchaToken(null);
+    setCaptchaRound((n) => n + 1);
+    if (await run(() => send(address, token))) {
       setSentTo(address);
       setSentAtByEmail((sent) => ({ ...sent, [normalizeEmail(address)]: now() }));
       setAttempts(0);
@@ -94,6 +103,10 @@ export function useEmailCode({ send, verify, now = Date.now }: EmailCodeDeps) {
     busy,
     error,
     resendIn,
+    captchaToken,
+    setCaptchaToken,
+    captchaRound,
+    canSend: captchaToken !== null && resendIn === 0 && !busy,
     canVerify: sentTo !== null && isValidCode(code) && attempts < MAX_ATTEMPTS_PER_CODE && !busy,
     sendCode,
     verifyCode,

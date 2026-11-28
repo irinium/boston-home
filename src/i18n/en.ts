@@ -307,10 +307,13 @@ export const en: Translation = {
     resend: 'Send the code again',
     resendIn: 'You can ask for a new code in {{n}} s',
     changeEmail: 'Use another email',
+    captchaUnavailable: 'The check could not load. Please check the connection and try again.',
     errors: {
       email_invalid: 'Please check the email address.',
       code_invalid: 'The code is wrong or has expired. Please try again.',
       too_many_attempts: 'Too many attempts. Ask for a new code.',
+      captcha_required: 'Please complete the check above first.',
+      captcha_failed: 'The check did not pass. Please try it again.',
       rate_limited: 'Too many requests. Please wait a little and try again.',
       cancelled: 'Sign-in was cancelled.',
       failed: 'Something went wrong. Please try again.',

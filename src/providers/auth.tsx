@@ -15,7 +15,7 @@ type AuthState = {
   refreshAccount: () => Promise<void>;
   signInWithApple: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
-  sendEmailCode: (email: string) => Promise<void>;
+  sendEmailCode: (email: string, captchaToken: string) => Promise<void>;
   verifyEmailCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
 };

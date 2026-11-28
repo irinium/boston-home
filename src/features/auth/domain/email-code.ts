@@ -23,7 +23,7 @@ export function secondsUntilResend(sentAt: number | null, now: number): number {
   return Math.max(0, Math.ceil((sentAt + RESEND_COOLDOWN_SECONDS * 1000 - now) / 1000));
 }
 
-export type AuthErrorCode = 'rate_limited' | 'code_invalid' | 'email_invalid' | 'cancelled' | 'failed';
+export type AuthErrorCode = 'rate_limited' | 'code_invalid' | 'email_invalid' | 'captcha_failed' | 'cancelled' | 'failed';
 
 /** Maps a Supabase Auth error (or any thrown value) to a message code. */
 export function authErrorCode(error: unknown): AuthErrorCode {
@@ -31,6 +31,7 @@ export function authErrorCode(error: unknown): AuthErrorCode {
   if (status === 429 || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'rate_limited';
   if (code === 'otp_expired' || code === 'invalid_credentials') return 'code_invalid';
   if (code === 'email_address_invalid' || code === 'validation_failed') return 'email_invalid';
+  if (code === 'captcha_failed') return 'captcha_failed';
   if (code === 'cancelled') return 'cancelled';
   return 'failed';
 }

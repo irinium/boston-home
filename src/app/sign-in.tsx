@@ -7,25 +7,34 @@ import { ScrollView, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Field, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { CaptchaWidget } from '@/features/auth/captcha-widget';
+import { captchaConfig } from '@/features/auth/domain/captcha';
 import { authErrorCode, CODE_LENGTH } from '@/features/auth/domain/email-code';
 import { useEmailCode } from '@/features/auth/use-email-code';
 import { LegalLinks } from '@/features/legal/components/legal-links';
 import { useAuth } from '@/providers/auth';
 
 /**
- * Email codes stay off until sign-in is protected by CAPTCHA (T28): set EXPO_PUBLIC_EMAIL_SIGN_IN=true
- * only in builds that talk to a project with CAPTCHA on. Keep the Email provider off in that
- * project as well, since the flag only hides the form.
+ * Email codes are offered only in builds with a CAPTCHA site key, and Supabase Auth must have
+ * CAPTCHA protection on with the same provider (docs/sign-in.md). Expo inlines each
+ * EXPO_PUBLIC_ variable only where it is read by name, so they are listed one by one.
  */
-const emailSignInEnabled = () => process.env.EXPO_PUBLIC_EMAIL_SIGN_IN === 'true';
+const readCaptchaConfig = () =>
+  captchaConfig({
+    provider: process.env.EXPO_PUBLIC_CAPTCHA_PROVIDER,
+    siteKey: process.env.EXPO_PUBLIC_CAPTCHA_SITE_KEY,
+    origin: process.env.EXPO_PUBLIC_CAPTCHA_ORIGIN,
+  });
 
 export default function SignInScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { signInWithApple, signInWithGoogle, sendEmailCode, verifyEmailCode } = useAuth();
   const [appleAvailable, setAppleAvailable] = useState(false);
   const [error, setError] = useState(false);
   const form = useEmailCode({ send: sendEmailCode, verify: verifyEmailCode });
+  const [captcha] = useState(readCaptchaConfig);
+  const [captchaBroken, setCaptchaBroken] = useState(false);
 
   useEffect(() => {
     AppleAuthentication.isAvailableAsync().then(setAppleAvailable);
@@ -55,6 +64,21 @@ export default function SignInScreen() {
     }
   };
 
+  // Shown whenever a code may be requested; a new round (key) after each send, since a token is used once.
+  const captchaWidget =
+    captcha !== null && form.resendIn === 0 ? (
+      <CaptchaWidget
+        key={form.captchaRound}
+        config={captcha}
+        language={i18n.language}
+        onToken={(token) => {
+          setCaptchaBroken(false);
+          form.setCaptchaToken(token);
+        }}
+        onError={() => setCaptchaBroken(true)}
+      />
+    ) : null;
+
   const onVerify = async () => {
     if (await form.verifyCode()) done();
   };
@@ -77,7 +101,7 @@ export default function SignInScreen() {
         <Button label={t('signIn.google')} variant="secondary" onPress={onGoogle} />
         {error && <ThemedText themeColor="danger">{t('common.error')}</ThemedText>}
 
-        {emailSignInEnabled() && (
+        {captcha !== null && (
           <View style={{ gap: Spacing.two }}>
             <ThemedText type="smallBold">{t('signIn.emailTitle')}</ThemedText>
             {form.sentTo === null ? (
@@ -92,10 +116,11 @@ export default function SignInScreen() {
                   inputMode="email"
                   maxLength={254}
                 />
+                {captchaWidget}
                 <Button
                   label={form.resendIn > 0 ? t('signIn.resendIn', { n: form.resendIn }) : t('signIn.sendCode')}
                   onPress={form.sendCode}
-                  disabled={form.busy || form.email.trim() === '' || form.resendIn > 0}
+                  disabled={!form.canSend || form.email.trim() === ''}
                 />
               </>
             ) : (
@@ -114,15 +139,17 @@ export default function SignInScreen() {
                   maxLength={CODE_LENGTH}
                 />
                 <Button label={t('signIn.verify')} onPress={onVerify} disabled={!form.canVerify} />
+                {captchaWidget}
                 <Button
                   label={form.resendIn > 0 ? t('signIn.resendIn', { n: form.resendIn }) : t('signIn.resend')}
                   variant="secondary"
                   onPress={form.sendCode}
-                  disabled={form.busy || form.resendIn > 0}
+                  disabled={!form.canSend}
                 />
                 <Button label={t('signIn.changeEmail')} variant="secondary" onPress={form.changeEmail} />
               </>
             )}
+            {captchaBroken && <ThemedText themeColor="danger">{t('signIn.captchaUnavailable')}</ThemedText>}
             {form.error && <ThemedText themeColor="danger">{t(`signIn.errors.${form.error}`)}</ThemedText>}
           </View>
         )}

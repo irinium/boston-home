@@ -51,13 +51,16 @@ it('treats a dismissed browser as no result', async () => {
 it('sends and verifies email codes for the normalized address', async () => {
   auth.signInWithOtp.mockResolvedValue({ error: null });
   auth.verifyOtp.mockResolvedValue({ error: null });
-  await sendEmailCode(' Anna@Example.com ');
-  expect(auth.signInWithOtp).toHaveBeenCalledWith({ email: 'anna@example.com', options: { shouldCreateUser: true } });
+  await sendEmailCode(' Anna@Example.com ', 'tok');
+  expect(auth.signInWithOtp).toHaveBeenCalledWith({
+    email: 'anna@example.com',
+    options: { shouldCreateUser: true, captchaToken: 'tok' },
+  });
   await verifyEmailCode('Anna@Example.com', ' 12345678 ');
   expect(auth.verifyOtp).toHaveBeenCalledWith({ email: 'anna@example.com', token: '12345678', type: 'email' });
 
   auth.signInWithOtp.mockResolvedValue({ error: { status: 429 } });
-  await expect(sendEmailCode('a@b.co')).rejects.toEqual({ status: 429 });
+  await expect(sendEmailCode('a@b.co', 'tok')).rejects.toEqual({ status: 429 });
   auth.verifyOtp.mockResolvedValue({ error: { code: 'otp_expired' } });
   await expect(verifyEmailCode('a@b.co', '000000')).rejects.toEqual({ code: 'otp_expired' });
 });
