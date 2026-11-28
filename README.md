@@ -24,6 +24,7 @@ Each feature is documented in its own file in `docs/`:
 
 | Feature | Doc |
 |---|---|
+| Credit packs bought in the app (App Store, Google Play) | [docs/credit-purchases.md](docs/credit-purchases.md) |
 | Data export and legal pages (privacy policy, terms) | [docs/data-export.md](docs/data-export.md) |
 | Listings, search and the guest showcase | [docs/listings.md](docs/listings.md) |
 | Map of listings | [docs/map.md](docs/map.md) |
@@ -64,5 +65,4 @@ CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests with the covera
 ## Next
 
 - Selfie verification (Didit: liveness + face match) through an Edge Function and webhook, then turn on `selfie_verification_required`.
-- Credit purchases (StoreKit / Google Play Billing, receipts verified on the server).
 - Map view of listings (approximate points).
