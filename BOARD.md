@@ -71,7 +71,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [D3] decision | done | Iryna | #18 | Listings that exist when the rules change: keep visible, or hide until she accepts? Rec: keep visible, block publish/send/accept until she accepts — decided: yes, plus a disclaimer at app entry; without acceptance no publish, send or accept -> #18
 - [D4] decision | blocked | Iryna | #19 | Apple sign-in is never linked to Google or email, so one woman can hold several accounts. Rec: accept for launch, device ban in T19
 - [D5] decision | done | Iryna | #20 | Retention: purchased credits of an inactive account, deleting suspended accounts. Rec: never auto-delete with a purchased balance or while suspended / open report — decided: inactive accounts get an email warning and a 6-month grace period with a disclaimer, then deletion -> #20, T29
-- [D6] decision | blocked | Iryna | #7 | Sandbox and TestFlight purchases in production. Rec: production only, sandbox for an allow-list (App Review demo account)
+- [D6] decision | done | Iryna | #7 | Sandbox and TestFlight purchases in production. Decided: production only; SANDBOX_TESTER_IDS (default empty) only for the App Review demo account. Already in #7, no code change
 - [D7] decision | done | Iryna | #7 | Apple REFUND_REVERSED: give credits back. Rec: yes — decided: yes -> #7
 - [D8] decision | done | Iryna | #7 | Purchase records after account deletion. Rec: keep pseudonymised (no account link) for the accounting period, then delete — decided: yes -> #7
 - [D9] decision | done | Iryna | #6 | Moderators on separate staff accounts. Rec: yes (already built) — decided: yes -> #6
