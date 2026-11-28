@@ -7,6 +7,7 @@ import { Alert, FlatList, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Chip, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useFirstMeetingGate } from '@/features/safety/use-first-meeting-gate';
 import { cancelMeeting, displayNames, joinMeeting, myMeetings, myRequests, respondToRequest } from '@/lib/api';
 import { errorCode } from '@/lib/format';
 import { isJoinErrorCode, joinState } from '@/lib/meeting-time';
@@ -23,6 +24,7 @@ export default function InboxScreen() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [now, setNow] = useState(() => Date.now());
+  const safety = useFirstMeetingGate(me);
 
   // Re-evaluate Join buttons every 30 s, so a room opens without leaving the screen.
   useEffect(() => {
@@ -86,6 +88,7 @@ export default function InboxScreen() {
 
   return (
     <Screen>
+      {safety.element}
       {visible.length > 0 && (
         <Card>
           <ThemedText type="smallBold">{t('meetings.upcoming')}</ThemedText>
@@ -95,7 +98,7 @@ export default function InboxScreen() {
                 {[names[other(m)] || t('meetings.with'), when(m.starts_at)].join(' · ')}
               </ThemedText>
               {joinState(m.starts_at, now) === 'open' ? (
-                <Button label={t('meetings.join')} onPress={() => join(m.id)} />
+                <Button label={t('meetings.join')} onPress={() => safety.check(m, () => join(m.id))} />
               ) : (
                 <ThemedText type="small" themeColor="textSecondary">
                   {t('meetings.opensAt')}
