@@ -16,7 +16,7 @@ it('creates a private two-person room that never ejects anyone', () => {
 });
 
 it('issues a personal token valid for 15 minutes after issue that never ejects from a running call', () => {
-  const req = tokenRequest('bh-abc', start, '  Anna  ');
+  const req = tokenRequest('bh-abc', start, '  Anna  ', 'user-1');
   // start doubles as the issue time here
   expect(req.properties).toMatchObject({
     room_name: 'bh-abc',
@@ -24,9 +24,10 @@ it('issues a personal token valid for 15 minutes after issue that never ejects f
     eject_at_token_exp: false,
     is_owner: false,
     user_name: 'Anna',
+    user_id: 'user-1',
   });
-  expect(tokenRequest('bh-abc', start, '').properties.user_name).toBe('Boston Home');
-  expect(tokenRequest('bh-abc', start, 'x'.repeat(60)).properties.user_name).toHaveLength(40);
+  expect(tokenRequest('bh-abc', start, '', 'u').properties.user_name).toBe('Boston Home');
+  expect(tokenRequest('bh-abc', start, 'x'.repeat(60), 'u').properties.user_name).toHaveLength(40);
 });
 
 it('builds the join link and maps database errors', () => {
