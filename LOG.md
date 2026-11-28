@@ -40,3 +40,4 @@
 - 2026-11-28T20:12Z T22 review #21; T18, T19, T20, T26 in progress
 2026-11-28 QA PR #2 (T1) and #3 (T2), merged, main b11fa04: CI green; DB on postgres 16 at the PR heads and PGlite on main; B12 verified fixed; API stack, signed-in WEB and SIM blocked; bugs B20, B21, B22, B23 (T1)
 - 2026-11-28T20:17Z T20 review #24 (stacked on #17), T18 review #23, T26 review #22
+- 2026-11-28T20:17Z T27 added (listings_select bulk read), map-agent
