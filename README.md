@@ -92,8 +92,25 @@ Moderators use the separate web panel in `admin/`, with staff accounts (rows in 
 
 New photos wait in a review queue before other members see them, and duplicates across accounts are flagged by perceptual hash. Deploy the hasher with `supabase functions deploy photo-hash --no-verify-jwt`, set its secret with `supabase secrets set PHOTO_HASH_SECRET=<random>`, and store the same value in Vault: `select vault.create_secret('<same random>', 'photo_hash_secret');`. Monitor `select count(*) from photo_reviews where status = 'pending' and phash is null and hash_attempts = 0 and created_at < now() - interval '10 minutes'`: above 0 means the hasher is not running.
 
+## Push notifications
+
+Pushes never show a name, city, message or time: only a generic line such as "You have a new request". Triggers on requests and meetings add rows to `notification_outbox` (never HTTP); `supabase/functions/notify`, run every minute by pg_cron, sends them through Expo and checks again at send time that the event still matters (no block, nobody suspended, still pending or scheduled, push not switched off). Device tokens are bound to the Supabase Auth session that registered them, so any sign-out stops pushes to that phone.
+
+Setup:
+
+1. `npx eas-cli@latest init` (adds `extra.eas.projectId`), and add APNs and FCM v1 credentials in EAS.
+2. Turn on **enhanced push security** for the Expo project and create an access token. It is required: without it anyone holding a device token could send any text as Boston Home.
+3. Deploy:
+
+```bash
+supabase secrets set NOTIFY_SECRET=<random> EXPO_ACCESS_TOKEN=<expo access token>
+supabase functions deploy notify --no-verify-jwt
+```
+
+and in the SQL editor: `select vault.create_secret('<same random>', 'notify_secret');` (`project_url` is shared with video-cleanup). For local runs, `EXPO_PUSH_URL` points the function at a stub.
+
 ## Next
 
 - Selfie verification (Didit: liveness + face match) through an Edge Function and webhook, then turn on `selfie_verification_required`.
 - Credit purchases (StoreKit / Google Play Billing, receipts verified on the server).
-- Map view of listings (approximate points), push notifications without names.
+- Map view of listings (approximate points).
