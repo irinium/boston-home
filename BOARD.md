@@ -51,7 +51,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T22] task | todo | - | - | Safety section and first-meeting checklist — tips screen (public place, no money, no address) and a short checklist shown before the first video meeting with a person
 - [T23] task | in_progress | legal-agent | - | Data retention jobs — pg_cron deletes declined and expired requests after 30 days and inactive accounts after 12 months (push and in-app warning 30 days before); covered by DB tests
 - [T24] task | review | moderation-agent | #16 | Photo moderation — new photos enter a review queue before guests or members see them, duplicate photo detection by perceptual hash across accounts, flagged items in the admin panel (#6)
-- [T25] task | in_progress | credits-agent | - | More sign-in options — Google and one-time email code next to Sign in with Apple, with OTP rate limits
+- [T25] task | review | credits-agent | #19 | More sign-in options — Google and one-time email code next to Sign in with Apple, with OTP rate limits
 - [T26] task | todo | - | - | Waitlist landing page — neutral static page with an email waitlist stored in Supabase, no ad trackers, UA and EN
 
 ## Epic E9 — Product decisions waiting for Iryna
