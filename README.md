@@ -35,6 +35,7 @@ Each feature is documented in its own file in `docs/`:
 | Reports | [docs/reports.md](docs/reports.md) |
 | Connection requests and credits | [docs/requests.md](docs/requests.md) |
 | Security principles that hold across the app | [docs/security.md](docs/security.md) |
+| Sign-in: Apple, Google and a one-time code by email | [docs/sign-in.md](docs/sign-in.md) |
 | Video meetings (Daily) | [docs/video-meetings.md](docs/video-meetings.md) |
 
 A new feature gets a new `docs/<feature>.md` and one row in this table, kept in file-name order so that parallel pull requests add rows in different places. Changes to an existing feature go into its file.

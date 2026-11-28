@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 
 import { mockAuth } from '../auth-mock';
@@ -25,10 +25,12 @@ const available = AppleAuthentication.isAvailableAsync as jest.Mock;
 beforeEach(() => jest.clearAllMocks());
 
 
-it('explains when Apple sign-in is unavailable', async () => {
+it('hides the Apple button where Apple sign-in is unavailable, and offers Google', async () => {
   available.mockResolvedValue(false);
   await render(<SignInScreen />);
-  expect(await screen.findByText(/works on iPhone/)).toBeOnTheScreen();
+  await act(async () => {});
+  expect(screen.queryByText('Apple')).toBeNull();
+  expect(screen.getByText('Continue with Google')).toBeOnTheScreen();
 });
 
 it('signs in with Apple and closes the modal', async () => {
@@ -64,4 +66,108 @@ it('links to the Terms and the Privacy Policy before sign-in', async () => {
   expect(screen.getByText(/By signing in you accept/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Terms of Use'));
   expect(mockRouter.push).toHaveBeenCalledWith('/legal/terms');
+});
+
+describe('Google', () => {
+  beforeEach(() => available.mockResolvedValue(false));
+
+  it('signs in and closes the modal', async () => {
+    await render(<SignInScreen />);
+    await fireEvent.press(screen.getByText('Continue with Google'));
+    expect(mockAuth.signInWithGoogle).toHaveBeenCalled();
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it('stays quiet when she closes the browser, and shows other errors', async () => {
+    mockAuth.signInWithGoogle.mockRejectedValueOnce({ code: 'cancelled' });
+    await render(<SignInScreen />);
+    await fireEvent.press(screen.getByText('Continue with Google'));
+    expect(screen.queryByText('Something went wrong. Please try again.')).toBeNull();
+    mockAuth.signInWithGoogle.mockRejectedValueOnce(new Error('network'));
+    await fireEvent.press(screen.getByText('Continue with Google'));
+    expect(screen.getByText('Something went wrong. Please try again.')).toBeOnTheScreen();
+    expect(mockRouter.back).not.toHaveBeenCalled();
+  });
+});
+
+it('hides email codes unless they are switched on', async () => {
+  available.mockResolvedValue(false);
+  await render(<SignInScreen />);
+  expect(screen.getByText('Continue with Google')).toBeOnTheScreen();
+  expect(screen.queryByText('Send code')).toBeNull();
+});
+
+describe('email code', () => {
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_EMAIL_SIGN_IN = 'true';
+    available.mockResolvedValue(false);
+    jest.useFakeTimers({ now: 0 });
+  });
+  afterEach(() => {
+    delete process.env.EXPO_PUBLIC_EMAIL_SIGN_IN;
+    jest.useRealTimers();
+  });
+
+  async function requestCode(email = 'Anna@Example.com') {
+    await render(<SignInScreen />);
+    await fireEvent.changeText(screen.getByLabelText(/^Email/), email);
+    await fireEvent.press(screen.getByText('Send code'));
+  }
+
+  it('sends a code, then signs in with it and closes the modal', async () => {
+    await requestCode();
+    expect(mockAuth.sendEmailCode).toHaveBeenCalledWith('Anna@Example.com');
+    expect(screen.getByText(/We sent an 8-digit code to Anna@Example.com/)).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText(/^Code/), '12345678');
+    await fireEvent.press(screen.getByText('Sign in'));
+    expect(mockAuth.verifyEmailCode).toHaveBeenCalledWith('Anna@Example.com', '12345678');
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it('checks the address before sending', async () => {
+    await requestCode('anna@');
+    expect(mockAuth.sendEmailCode).not.toHaveBeenCalled();
+    expect(screen.getByText('Please check the email address.')).toBeOnTheScreen();
+  });
+
+  it('shows the server rate limit', async () => {
+    mockAuth.sendEmailCode.mockRejectedValueOnce({ status: 429 });
+    await requestCode();
+    expect(screen.getByText('Too many requests. Please wait a little and try again.')).toBeOnTheScreen();
+    expect(screen.getByText('Send code')).toBeOnTheScreen();
+  });
+
+  it('allows a new code only after the cooldown', async () => {
+    await requestCode();
+    expect(screen.getByText('You can ask for a new code in 60 s')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('You can ask for a new code in 60 s'));
+    expect(mockAuth.sendEmailCode).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      jest.advanceTimersByTime(60_000);
+    });
+    await fireEvent.press(screen.getByText('Send the code again'));
+    expect(mockAuth.sendEmailCode).toHaveBeenCalledTimes(2);
+  });
+
+  it('explains a wrong code and stops after five attempts', async () => {
+    mockAuth.verifyEmailCode.mockRejectedValue({ code: 'otp_expired' });
+    await requestCode();
+    await fireEvent.changeText(screen.getByLabelText(/^Code/), '00000000');
+    for (let i = 0; i < 5; i++) await fireEvent.press(screen.getByText('Sign in'));
+    expect(mockAuth.verifyEmailCode).toHaveBeenCalledTimes(5);
+    expect(screen.getByText('The code is wrong or has expired. Please try again.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Sign in'));
+    expect(mockAuth.verifyEmailCode).toHaveBeenCalledTimes(5);
+    mockAuth.verifyEmailCode.mockReset();
+  });
+
+  it('lets her go back and use another address', async () => {
+    await requestCode();
+    await fireEvent.press(screen.getByText('Use another email'));
+    // The same address still waits for its cooldown; a corrected one is sent at once.
+    expect(screen.getByText(/You can ask for a new code in \d+ s/)).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText(/^Email/), 'anna@example.org');
+    await fireEvent.press(screen.getByText('Send code'));
+    expect(mockAuth.sendEmailCode).toHaveBeenLastCalledWith('anna@example.org');
+  });
 });

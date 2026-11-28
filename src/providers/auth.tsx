@@ -3,6 +3,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { sendEmailCode, signInWithGoogle, verifyEmailCode } from '@/features/auth/supabase-auth';
 import { myAccount } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import type { MyAccount } from '@/lib/types';
@@ -13,6 +14,9 @@ type AuthState = {
   account: MyAccount | null;
   refreshAccount: () => Promise<void>;
   signInWithApple: () => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  sendEmailCode: (email: string) => Promise<void>;
+  verifyEmailCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -68,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ ready, session, account, refreshAccount, signInWithApple, signOut }),
+    () => ({ ready, session, account, refreshAccount, signInWithApple, signInWithGoogle, sendEmailCode, verifyEmailCode, signOut }),
     [ready, session, account, refreshAccount, signInWithApple, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
