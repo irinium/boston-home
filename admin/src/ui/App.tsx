@@ -5,6 +5,7 @@ import type { AdminSession } from '../application/ports';
 import { createTranslator, otherLanguage, type Language } from '../i18n/i18n';
 import { AppContext, type AppContextValue, type Services } from './AppContext';
 import { AuditLog } from './AuditLog';
+import { LinkQueue } from './LinkQueue';
 import { PhotoQueue } from './PhotoQueue';
 import { ReportQueue } from './ReportQueue';
 import { SignalQueue } from './SignalQueue';
@@ -14,12 +15,13 @@ import { useIdleTimeout } from './useIdleTimeout';
 /** Moderators are signed out after this long without touching the panel. */
 export const IDLE_SIGN_OUT_MS = 30 * 60 * 1000;
 
-type View = 'queue' | 'photos' | 'signals' | 'log';
+type View = 'queue' | 'photos' | 'signals' | 'links' | 'log';
 
 const VIEWS: Record<View, ComponentType> = {
   queue: ReportQueue,
   photos: PhotoQueue,
   signals: SignalQueue,
+  links: LinkQueue,
   log: AuditLog,
 };
 type MfaStep = Exclude<SignInStep, { kind: 'ready' }>;

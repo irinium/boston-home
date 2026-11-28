@@ -6,14 +6,16 @@ import { AuthService } from '../src/application/authService';
 import { ModerationService } from '../src/application/moderationService';
 import { PhotoModerationService } from '../src/application/photoModerationService';
 import { SignalService } from '../src/application/signalService';
+import { AccountLinkService } from '../src/application/accountLinkService';
 import type { Language } from '../src/i18n/i18n';
 import { App } from '../src/ui/App';
-import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, makeAccount, makePhoto, makeReport, makeSignal } from './fakes';
+import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, FakeAccountLinkGateway, makeAccount, makeLink, makePhoto, makeReport, makeSignal } from './fakes';
 
 let moderation: FakeModerationGateway;
 let auth: FakeAuthGateway;
 let photoGateway: FakePhotoGateway;
 let signalGateway: FakeSignalGateway;
+let linkGateway: FakeAccountLinkGateway;
 
 function renderApp({ signedIn = true, language = 'en' as Language, pageSize = 50 } = {}) {
   if (signedIn) {
@@ -24,6 +26,7 @@ function renderApp({ signedIn = true, language = 'en' as Language, pageSize = 50
     moderation: new ModerationService(moderation, pageSize),
     photos: new PhotoModerationService(photoGateway, pageSize),
     signals: new SignalService(signalGateway, pageSize),
+    links: new AccountLinkService(linkGateway, pageSize),
     auth: new AuthService(auth),
   };
   return { user: userEvent.setup(), ...render(<App services={services} initialLanguage={language} />) };
@@ -34,6 +37,7 @@ beforeEach(() => {
   auth = new FakeAuthGateway();
   photoGateway = new FakePhotoGateway();
   signalGateway = new FakeSignalGateway();
+  linkGateway = new FakeAccountLinkGateway();
   moderation.accounts.set('user-1', makeAccount());
 });
 
@@ -363,7 +367,7 @@ describe('navigation', () => {
     renderApp();
     const nav = await screen.findByRole('navigation');
     const names = within(nav).getAllByRole('button').map((b) => b.textContent);
-    expect(names).toEqual(['Reports', 'Photos', 'Signals', 'Audit log', 'Sign out']);
+    expect(names).toEqual(['Reports', 'Photos', 'Signals', 'Linked accounts', 'Audit log', 'Sign out']);
   });
 });
 
@@ -444,5 +448,69 @@ describe('suspicious behaviour', () => {
     await user.click(screen.getByRole('button', { name: 'Photos' }));
     await user.click(screen.getByRole('button', { name: 'Signals' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server.');
+  });
+});
+
+describe('linked accounts', () => {
+  it('shows both accounts and photos, flags possible ban evasion, and confirms with a reason', async () => {
+    linkGateway.links = [
+      makeLink({
+        id: 'l1', occurrences: 2,
+        evidence: {
+          kind: 'same_photo', distance: 2,
+          photo: { bucket: 'profile-photos', path: 'user-2/new.jpg' },
+          otherPhoto: { bucket: 'profile-photos', path: 'user-1/old.jpg' },
+        },
+        accounts: [
+          { id: 'user-1', displayName: 'Olena', isSuspended: true, createdAt: new Date('2026-10-01') },
+          { id: 'user-2', displayName: null, isSuspended: false, createdAt: new Date('2026-11-01') },
+        ],
+      }),
+      makeLink({ id: 'l2', createdAt: new Date('2026-11-03'), evidence: { kind: 'same_listing_text', length: 120 } }),
+      makeLink({ id: 'l3', createdAt: new Date('2026-11-04') }),
+    ];
+    const { user } = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Linked accounts' }));
+    const cards = await screen.findAllByRole('article');
+    expect(within(cards[0]!).getByText('Same photo')).toBeInTheDocument();
+    expect(within(cards[0]!).getByText('One account is suspended')).toBeInTheDocument();
+    expect(within(cards[0]!).getByText('seen 2 times')).toBeInTheDocument();
+    expect(within(cards[0]!).getByText('Near-identical photos (2 of 64 bits differ).')).toBeInTheDocument();
+    expect(within(cards[0]!).getByRole('img', { name: 'Photo of Olena' }))
+      .toHaveAttribute('src', 'https://storage.test/profile-photos/user-1/old.jpg?token=x');
+    expect(within(cards[0]!).getByRole('img', { name: 'Photo of without a name' })).toBeInTheDocument();
+    expect(within(cards[1]!).getByText('Both listings have the same description (120 characters).')).toBeInTheDocument();
+    expect(within(cards[2]!).getByText('Both accounts checked in from the same attested device.')).toBeInTheDocument();
+    expect(within(cards[2]!).queryByText('One account is suspended')).not.toBeInTheDocument();
+
+    await user.click(within(cards[0]!).getByRole('button', { name: 'Same person' }));
+    expect(await within(cards[0]!).findByRole('alert')).toHaveTextContent('Give a reason (at least 3 characters).');
+    await user.type(within(cards[0]!).getByPlaceholderText('Reason (required)'), 'same face, new account');
+    await user.click(within(cards[0]!).getByRole('button', { name: 'Same person' }));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
+    expect(linkGateway.decisions).toEqual([{ id: 'l1', samePerson: true, reason: 'same face, new account' }]);
+  });
+
+  it('dismisses a link, opens an account, pages and shows errors', async () => {
+    linkGateway.links = [1, 2, 3].map((d) => makeLink({ id: `l${d}`, createdAt: new Date(`2026-11-0${d}`) }));
+    const { user } = renderApp({ pageSize: 2 });
+    await user.click(await screen.findByRole('button', { name: 'Linked accounts' }));
+    expect(await screen.findAllByRole('article')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3));
+    const first = screen.getAllByRole('article')[0]!;
+    await user.click(within(first).getByRole('button', { name: /^Olena, joined/ }));
+    expect(await screen.findByRole('heading', { name: 'Account Olena' })).toBeInTheDocument();
+    await user.type(within(first).getByPlaceholderText('Reason (required)'), 'sisters on one phone');
+    linkGateway.failWith = 'not_admin';
+    await user.click(within(first).getByRole('button', { name: 'Not the same person' }));
+    expect(await within(first).findByText('This account has no access to moderation.')).toBeInTheDocument();
+    linkGateway.failWith = null;
+    await user.click(within(first).getByRole('button', { name: 'Not the same person' }));
+    await waitFor(() => expect(linkGateway.decisions).toEqual([{ id: 'l1', samePerson: false, reason: 'sisters on one phone' }]));
+    linkGateway.failWith = 'network';
+    await user.click(screen.getByRole('button', { name: 'Photos' }));
+    await user.click(screen.getByRole('button', { name: 'Linked accounts' }));
+    expect(await screen.findByText('Cannot reach the server. Try again.')).toBeInTheDocument();
   });
 });

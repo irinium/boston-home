@@ -95,6 +95,19 @@ Supabase settings the panel needs:
   requests or who reported. Blocked messages are logged only as who and when. The audit log keeps only
   the counts of a decided signal, never its text, because the log outlives the account.
 
+## Linked accounts
+
+- Two accounts are linked into the Linked accounts tab when they share a near-identical photo
+  (the photo hash, within 6 bits), the same listing description (80 characters or more, ignoring
+  case and punctuation), or the same attested device. The device link is recorded by the device
+  check-in Edge Function (T19) through `record_account_link(user, other, 'same_device')` when an App
+  Attest key is already registered to another account.
+- A link only flags: nobody is limited or suspended because of it. A link between a suspended and an
+  active account is marked as possible ban evasion.
+- **Same person** or **Not the same person** needs a reason and is logged for both accounts. A
+  dismissed link stays dismissed when the same evidence comes again. Suspending stays a separate
+  action in the account panel. Face de-duplication arrives with Didit (T15).
+
 ## Sign-in privacy and session
 
 - The sign-in form gives the same answer for every address ("If this belongs to a moderator, a code is
