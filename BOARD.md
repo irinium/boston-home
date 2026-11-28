@@ -1,6 +1,7 @@
 # Boston Home — Task Board
 Lives on the `board` branch of irinium/boston-home (never merged into main). Edit with: `git fetch origin board && git checkout board`, change one line, commit, `git push origin board`. If the push is rejected, `git pull --rebase origin board` and retry: the first push wins a claim.
 Rules: an agent claims a task by setting `owner` + `status: in_progress` in one commit before starting.
+Bugs: a bug goes to the agent that owns the affected files if its PR is still open or merged within the last day (same branch, context still cached). Otherwise a fresh agent takes it with a minimal brief: bug, files, PR link.
 Status: todo | in_progress | review | done | blocked. Bugs use type `bug` (QA agent adds them under "Bugs").
 Format per line: `- [ID] type | status | owner | PR | title`
 
