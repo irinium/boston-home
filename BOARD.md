@@ -76,7 +76,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [D7] decision | done | Iryna | #7 | Apple REFUND_REVERSED: give credits back. Rec: yes — decided: yes -> #7
 - [D8] decision | done | Iryna | #7 | Purchase records after account deletion. Rec: keep pseudonymised (no account link) for the accounting period, then delete — decided: yes -> #7
 - [D9] decision | done | Iryna | #6 | Moderators on separate staff accounts. Rec: yes (already built) — decided: yes -> #6
-- [D10] decision | blocked | Iryna | #5 | Map budget per day. Rec: 2000 points and 100 cards (current defaults)
+- [D10] decision | done | Iryna | #5 | Map budget per day. Decided: 2000 points and 100 cards per member per rolling 24 hours (current defaults); revisit later from usage metrics
 - [D11] decision | done | Iryna | #5 #4 | Map tiles go to Apple (iOS) and Google (Android). Rec: Apple Maps at launch (iOS only in MVP), name Apple in the privacy policy, decide Android later — decided: Google Maps on iOS and Android, Google named in the privacy policy -> T31
 - [D12] decision | done | Iryna | #4 #18 | GDPR art. 9 explicit consent. Rec: unticked checkbox when publishing, stored with policy version and time, can be withdrawn — decided: yes -> #18, #4
 - [D13] decision | done | Iryna | #2 | Pausing refunds pairs that already met. Rec: no refund once the pair has met; only future meetings are cancelled — decided: yes -> T33
