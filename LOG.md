@@ -1,0 +1,7 @@
+# Work history log (append-only, one line per event)
+2026-11-28 PR #1 merged: scaffold, DB, icon, unit tests
+2026-11-28 PR #2 / #3 review fixes pushed, CI green
+2026-11-28 Started workstreams: map, credits, push, moderation, export+legal; dashboard
+2026-11-28 T8 done: gamified agent office page (board/office/), rebuild with board/office/build.py and republish the artifact
+2026-11-28 PRs opened: #4 export+legal, #5 map, #6 moderation, #7 credits, #8 push
+2026-11-28 Board moved to the `board` branch of the repo
