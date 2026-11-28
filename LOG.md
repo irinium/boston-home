@@ -21,3 +21,4 @@
 2026-11-28 PR #9 opened: respond_to_request refuses accepting when can_meet is false (B11)
 - 2026-11-28T19:39Z B1-B4 fixed on #8 (41be874), B5-B6 on #4 (360dcd1), status review
 - 2026-11-28T19:39Z B16-B19 fixed on #7 (144bcbc), status review
+- 2026-11-28T19:40Z B7-B8 fixed on #5 (bd018de), status review
