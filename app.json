@@ -48,6 +48,7 @@
       ],
       "expo-apple-authentication",
       "react-native-maps",
+      "expo-iap",
       [
         "expo-location",
         {
