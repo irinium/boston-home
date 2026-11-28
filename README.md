@@ -10,6 +10,8 @@ Product plan: [Boston: product and architecture plan (MVP)](https://claude.ai/ar
 | Part | Where |
 |---|---|
 | Screens (Expo Router) | `src/app/` |
+| Features (domain logic + native adapters) | `src/features/` |
+| Local native modules | `modules/` |
 | Supabase client, API, contact filter | `src/lib/` |
 | Translations (uk, en) | `src/i18n/` |
 | Database schema, RLS, server functions | `supabase/migrations/` |
@@ -27,6 +29,7 @@ Each feature is documented in its own file in `docs/`:
 | Credit packs bought in the app (App Store, Google Play) | [docs/credit-purchases.md](docs/credit-purchases.md) |
 | Data export and legal pages (privacy policy, terms) | [docs/data-export.md](docs/data-export.md) |
 | Data retention (ended requests, inactive accounts) | [docs/data-retention.md](docs/data-retention.md) |
+| Device integrity, rate limits and device bans | [docs/device-integrity.md](docs/device-integrity.md) |
 | Google Maps keys and billing | [docs/google-maps.md](docs/google-maps.md) |
 | Listings, search and the guest showcase | [docs/listings.md](docs/listings.md) |
 | Map of listings | [docs/map.md](docs/map.md) |

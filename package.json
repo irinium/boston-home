@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo/app-integrity": "~58.0.2",
     "@expo/ui": "~58.0.30",
     "@supabase/supabase-js": "^2.119.2",
     "eslint-config-expo": "~58.0.4",
@@ -50,6 +51,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
+    "cbor-x": "^1.6.9",
     "eslint": "^9.39.5",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",

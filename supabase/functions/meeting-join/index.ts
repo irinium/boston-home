@@ -4,6 +4,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { dailyApi, json } from '../_shared/daily-http.ts';
+import { deviceDb } from '../_shared/device-db.ts';
+import { guard, integrityMode, LIMITS } from '../_shared/device-guard.ts';
 import { joinMeeting } from '../_shared/video.ts';
 
 Deno.serve(async (req) => {
@@ -16,8 +18,15 @@ Deno.serve(async (req) => {
   const { data: userData, error: userError } = await userClient.auth.getUser();
   if (userError || !userData.user) return json({ error: 'unauthorized' }, 401);
 
-  const { meeting_id: meetingId } = await req.json().catch(() => ({}));
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  const blocked = await guard(
+    { ...deviceDb((fn, args) => admin.rpc(fn, args)), mode: integrityMode(Deno.env.get('INTEGRITY_MODE')), log: console.error },
+    userData.user.id,
+    { limit: LIMITS.meetingJoin, requireDevice: true },
+  );
+  if (blocked) return json(blocked.body, blocked.status);
+
+  const { meeting_id: meetingId } = await req.json().catch(() => ({}));
 
   const reply = await joinMeeting(
     {
