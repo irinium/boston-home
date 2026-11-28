@@ -28,3 +28,4 @@
 - 2026-11-28T19:48Z Epic E10 created: T14-T26 next features from the product plan
 - 2026-11-28T19:48Z E10 owners: T24 moderation, T16 then T21 map, T14 then T23 legal, T17 push; T15 deferred
 - 2026-11-28T19:48Z T25 to credits-agent
+- 2026-11-28T19:53Z T16 review #10 (stacked on #5), T21 in progress
