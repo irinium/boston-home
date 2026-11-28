@@ -12,6 +12,7 @@ import {
   pauseMyListing,
   cancelMeeting,
   deleteSlot,
+  joinMeeting,
   myMeetings,
   updateProfile,
   blockUser,
@@ -327,6 +328,23 @@ describe('availability and meetings', () => {
     expect(rpc).toHaveBeenCalledWith('meeting_price', { p_request_id: 'r1' });
     rpc.mockResolvedValue({ data: null, error: null });
     await expect(meetingPrice('r1')).resolves.toBe(0);
+  });
+});
+
+describe('joinMeeting', () => {
+  it('returns the room link', async () => {
+    invoke.mockResolvedValue({ data: { url: 'https://x.daily.co/bh?t=1' }, error: null });
+    await expect(joinMeeting('m1')).resolves.toBe('https://x.daily.co/bh?t=1');
+    expect(invoke).toHaveBeenCalledWith('meeting-join', { body: { meeting_id: 'm1' } });
+  });
+
+  it('turns the function error body into an ApiError code', async () => {
+    invoke.mockResolvedValue({ data: null, error: { context: { json: async () => ({ error: 'too_early' }) } } });
+    await expect(joinMeeting('m1')).rejects.toEqual(new ApiError('too_early'));
+    invoke.mockResolvedValue({ data: null, error: { context: { json: async () => Promise.reject(new Error('html')) } } });
+    await expect(joinMeeting('m1')).rejects.toEqual(new ApiError('failed'));
+    invoke.mockResolvedValue({ data: null, error: {} });
+    await expect(joinMeeting('m1')).rejects.toEqual(new ApiError('failed'));
   });
 });
 
