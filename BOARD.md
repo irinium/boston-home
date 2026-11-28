@@ -23,13 +23,13 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T4] task | review | credits-agent | #7 | Credit purchases
 
 ## Epic E4 — Push notifications
-- [T5] task | review | push-agent | #8 | Push notifications
+- [T5] task | done | push-agent | #8 | Push notifications
 
 ## Epic E5 — Moderation
 - [T6] task | done | moderation-agent | #6 | Moderation admin panel
 
 ## Epic E6 — Data export & legal
-- [T7] task | review | legal-agent | #4 | Data export + legal pages
+- [T7] task | done | legal-agent | #4 | Data export + legal pages
 
 ## Epic E7 — Agent dashboard
 - [T8] task | done | dashboard-agent | - | Gamified office UI for agents (artifact; data: board/office/build.py)
