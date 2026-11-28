@@ -93,6 +93,9 @@ export default function AccountScreen() {
         />
       </Card>
       <Button label={t('account.myListing')} onPress={() => router.push('/editor')} />
+      {account?.has_listing && (
+        <Button label={t('requestControls.open')} variant="secondary" onPress={() => router.push('/request-settings')} />
+      )}
       <Button label={t('availability.open')} variant="secondary" onPress={() => router.push('/availability')} />
       <Button label={t('common.signOut')} variant="secondary" onPress={signOut} />
       <Button label={t('account.delete')} variant="danger" onPress={onDelete} />
