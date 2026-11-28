@@ -9,6 +9,7 @@ import { usePushRegistration } from '@/features/notifications';
 import { useExportCleanup } from '@/features/legal/deliver';
 import { useActivityHeartbeat } from '@/features/retention/use-activity-heartbeat';
 import { useEmailLocale } from '@/features/emails';
+import { useRulesPrompt } from '@/features/rules/use-rules-prompt';
 import { startCrashReports } from '@/lib/monitoring';
 import { AuthProvider, useAuth } from '@/providers/auth';
 
@@ -23,6 +24,7 @@ function RootStack() {
   useExportCleanup(signedIn);
   useActivityHeartbeat(session?.user.id ?? null);
   useEmailLocale(session?.user.id);
+  useRulesPrompt(signedIn);
 
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
@@ -44,6 +46,7 @@ function RootStack() {
         <Stack.Screen name="availability" options={{ title: t('availability.title') }} />
         <Stack.Screen name="credits" options={{ title: t('credits.title') }} />
         <Stack.Screen name="request-settings" options={{ title: t('requestControls.title') }} />
+        <Stack.Screen name="rules" options={{ title: t('rules.title'), presentation: 'modal' }} />
         <Stack.Screen name="book/[requestId]" options={{ title: t('meetings.title'), presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>

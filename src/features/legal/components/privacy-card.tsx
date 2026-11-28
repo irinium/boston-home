@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card } from '@/components/ui';
 
+import { ConsentWithdraw } from '@/features/consent/components/consent-withdraw';
+
 import { useDataExport } from '../use-data-export';
 
 import { LegalLinks } from './legal-links';
@@ -27,6 +29,7 @@ export function PrivacyCard() {
           {t(status)}
         </ThemedText>
       )}
+      <ConsentWithdraw />
       <LegalLinks />
     </Card>
   );

@@ -3,6 +3,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import * as ImagePicker from 'expo-image-picker';
 
 import EditorScreen from '@/app/editor';
+import { giveListingConsent, myListingConsent } from '@/features/consent/api';
+import { myRulesStatus } from '@/features/rules/api';
 import { getMyListing, pauseMyListing, saveMyListing, uploadPhoto } from '@/lib/api';
 import { roughLocation } from '@/lib/location';
 
@@ -11,14 +13,21 @@ import { mockRouter } from '../expo-router-mock';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
 jest.mock('@/lib/api');
+jest.mock('@/features/rules/api', () => ({ myRulesStatus: jest.fn() }));
+jest.mock('@/features/consent/api', () => ({ myListingConsent: jest.fn(), giveListingConsent: jest.fn(), withdrawListingConsent: jest.fn() }));
 jest.mock('@/lib/location', () => ({ roughLocation: jest.fn() }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 
 const pick = ImagePicker.launchImageLibraryAsync as jest.Mock;
 const locate = roughLocation as jest.Mock;
 
+const rulesStatus = myRulesStatus as jest.Mock;
+
 beforeEach(() => {
   jest.clearAllMocks();
+  rulesStatus.mockResolvedValue({ current_version: 1, accepted: true, accepted_at: '2026-11-28T00:00:00Z' });
+  (myListingConsent as jest.Mock).mockResolvedValue({ current_version: 1, given: true, given_at: '2026-11-28T00:00:00Z', policy_version: 1 });
+  (giveListingConsent as jest.Mock).mockResolvedValue(undefined);
   signIn();
   (getMyListing as jest.Mock).mockResolvedValue(null);
 });
@@ -196,4 +205,70 @@ it('pauses an active listing only after a warning about the requests', async () 
   (pauseMyListing as jest.Mock).mockRejectedValueOnce(new Error('offline'));
   await act(async () => alert.mock.calls[0][2]![1].onPress!());
   expect(screen.getByText(/Something went wrong/)).toBeOnTheScreen();
+});
+
+it('opens the community rules instead of publishing when she has not accepted them', async () => {
+  rulesStatus.mockResolvedValueOnce({ current_version: 1, accepted: false, accepted_at: null });
+  await render(<EditorScreen />);
+  await fireEvent.press(screen.getByText('Publish'));
+  expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/rules', params: { need: 'accept' } });
+  expect(saveMyListing).not.toHaveBeenCalled();
+});
+
+describe('explicit consent (GDPR art. 9)', () => {
+  const CONSENT_LABEL = /I explicitly consent/;
+
+  it('asks for an unticked consent before the first publish and records it', async () => {
+    (myListingConsent as jest.Mock).mockResolvedValue({ current_version: 1, given: false, given_at: null, policy_version: null });
+    await render(<EditorScreen />);
+    const toggle = await screen.findByLabelText(CONSENT_LABEL);
+    expect(toggle.props.value).toBe(false);
+    await fireEvent.press(screen.getByText('Publish'));
+    expect(saveMyListing).not.toHaveBeenCalled();
+    await fireEvent(toggle, 'valueChange', true);
+    await fireEvent.press(screen.getByText('Publish'));
+    expect(giveListingConsent).toHaveBeenCalledWith(1);
+    expect(saveMyListing).toHaveBeenCalledWith(ME, expect.anything(), true);
+    expect((giveListingConsent as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan(
+      (saveMyListing as jest.Mock).mock.invocationCallOrder[0],
+    );
+  });
+
+  it('does not ask again once a consent is in force, nor for a draft', async () => {
+    await render(<EditorScreen />);
+    await waitFor(() => expect(myListingConsent).toHaveBeenCalled());
+    expect(screen.queryByLabelText(CONSENT_LABEL)).toBeNull();
+    await fireEvent.press(screen.getByText('Save draft'));
+    await fireEvent.press(screen.getByText('Publish'));
+    expect(giveListingConsent).not.toHaveBeenCalled();
+    expect(saveMyListing).toHaveBeenCalledTimes(2);
+  });
+
+  it('tells the owner of an older active listing that it is hidden until she consents', async () => {
+    (myListingConsent as jest.Mock).mockResolvedValue({ current_version: 1, given: false, given_at: null, policy_version: null });
+    (getMyListing as jest.Mock).mockResolvedValue({ id: 'l1', title: 'Mine', status: 'active', photo_paths: [] });
+    await render(<EditorScreen />);
+    expect(await screen.findByText(/hidden from search and the map/)).toBeOnTheScreen();
+    await fireEvent(screen.getByLabelText(CONSENT_LABEL), 'valueChange', true);
+    await fireEvent.press(screen.getByText('Save'));
+    expect(giveListingConsent).toHaveBeenCalledWith(1);
+  });
+
+  it('asks to update the app when the policy changed', async () => {
+    (myListingConsent as jest.Mock).mockResolvedValue({ current_version: 2, given: false, given_at: null, policy_version: null });
+    await render(<EditorScreen />);
+    expect(await screen.findByText(/Privacy Policy has changed/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Publish'));
+    expect(saveMyListing).not.toHaveBeenCalled();
+  });
+
+  it('asks when the status cannot be read and shows an error when recording fails', async () => {
+    (myListingConsent as jest.Mock).mockRejectedValue(new Error('offline'));
+    (giveListingConsent as jest.Mock).mockRejectedValue(new Error('policy_outdated'));
+    await render(<EditorScreen />);
+    await fireEvent(await screen.findByLabelText(CONSENT_LABEL), 'valueChange', true);
+    await fireEvent.press(screen.getByText('Publish'));
+    expect(saveMyListing).not.toHaveBeenCalled();
+    expect(await screen.findByText('Something went wrong. Please try again.')).toBeOnTheScreen();
+  });
 });

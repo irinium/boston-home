@@ -7,6 +7,7 @@ import { SingleChoice } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { bookableStarts, bookMeeting, meetingPrice } from '@/lib/api';
 import { errorCode } from '@/lib/format';
 import { useAuth } from '@/providers/auth';
@@ -23,6 +24,7 @@ export default function BookMeetingScreen() {
   const [busy, setBusy] = useState(false);
   const [price, setPrice] = useState(0);
   const { refreshAccount } = useAuth();
+  const rulesGate = useRulesGate();
 
   useEffect(() => {
     let active = true;
@@ -39,6 +41,7 @@ export default function BookMeetingScreen() {
 
   const submit = async () => {
     if (!starts || choice === null) return;
+    if (!(await rulesGate.ensure())) return;
     setBusy(true);
     setStatus(null);
     try {

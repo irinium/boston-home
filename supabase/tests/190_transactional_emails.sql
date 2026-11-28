@@ -14,6 +14,11 @@ where id in ('00000000-0000-0000-0000-000000000061', '00000000-0000-0000-0000-00
 insert into public.photo_reviews (bucket_id, path, owner_id, status, decided_at)
 select 'profile-photos', photo_path, id, 'approved', now() from public.profiles
 where id in ('00000000-0000-0000-0000-000000000061', '00000000-0000-0000-0000-000000000062', '00000000-0000-0000-0000-000000000063');
+-- They passed the sign-up gate and gave the art. 9 consent (190_community_rules.sql).
+insert into public.rules_acceptances (user_id, rules_version, adult_confirmed)
+select id, 1, true from public.profiles where id in ('00000000-0000-0000-0000-000000000061', '00000000-0000-0000-0000-000000000062', '00000000-0000-0000-0000-000000000063');
+insert into public.listing_consents (user_id, policy_version)
+select id, 1 from public.profiles where id in ('00000000-0000-0000-0000-000000000061', '00000000-0000-0000-0000-000000000062', '00000000-0000-0000-0000-000000000063');
 insert into public.listings (owner_id, status, title, country_code, city)
 values ('00000000-0000-0000-0000-000000000061', 'active', 'Listing a1', 'PL', 'Gdansk');
 create function t.queued(p_user uuid, p_kind text) returns bigint language sql as $$
