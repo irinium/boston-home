@@ -32,3 +32,4 @@
 - 2026-11-28T19:56Z T21 review #12 (stacked on #10), T17 review #11
 - 2026-11-28T19:57Z T24 review #13 (stacked on #6)
 - 2026-11-28T20:01Z Rule added: branch names never contain "claude"
+- 2026-11-28T20:03Z Rule added: no AI authorship in PRs, comments, commits, branches; #9 body cleaned

@@ -6,6 +6,7 @@ Every new task starts by rebasing the stream's open PR onto main (#2 merged, #3 
 Reviewer only: agents never merge a PR and never resolve a PR review thread (conversation). An agent fixes the point, or argues back if it is not reasonable, and replies in that thread; only the reviewer resolves it and merges.
 Reviewer marker: author and reviewer share one GitHub account, so every reviewer reply starts with `**Reviewer:**`. A thread counts as resolved only if its last reply starts with `**Reviewer:**`; the reviewer reopens any thread resolved without one (full rule in AGENTS.md, "Pull request review threads").
 Branch names: `<type>/<task-id>-<short-slug>` (e.g. `feat/T20-best-match`, `fix/B11-suspended-accept`); never include "claude".
+No AI authorship anywhere in the project: no "Generated with/by Claude Code" lines in PR bodies or comments, no Co-Authored-By or Claude-Session commit trailers, no "claude" in branch names. Note: `gh api` writes here get a Claude footer appended by the proxy; edit PR bodies and comments with the GitHub MCP tools instead and check the result.
 Status: todo | in_progress | review | done | blocked. Bugs use type `bug` (QA agent adds them under "Bugs").
 Format per line: `- [ID] type | status | owner | PR | title`
 
