@@ -8,6 +8,7 @@ Reviewer marker: author and reviewer share one GitHub account, so every reviewer
 Branch names: `<type>/<task-id>-<short-slug>` (e.g. `feat/T20-best-match`, `fix/B11-suspended-accept`); never include "claude".
 No AI authorship anywhere in the project: no "Generated with/by Claude Code" lines in PR bodies or comments, no Co-Authored-By or Claude-Session commit trailers, no "claude" in branch names. Note: `gh api` writes here get a Claude footer appended by the proxy; edit PR bodies and comments with the GitHub MCP tools instead and check the result.
 GitHub comments by agents (PR replies, review answers, issue comments) start with the prefix `[Dev] `.
+Each developer agent rebases its own PR branch onto main whenever it conflicts with main or falls behind it, reruns the checks and force-pushes with lease (still one squashed commit).
 Status: todo | in_progress | review | done | blocked. Bugs use type `bug` (QA agent adds them under "Bugs").
 Format per line: `- [ID] type | status | owner | PR | title`
 
