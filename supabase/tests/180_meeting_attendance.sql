@@ -83,6 +83,29 @@ select public.record_meeting_join('bh-att-5c', '00000000-0000-0000-0000-00000000
 update public.meetings set status = 'cancelled' where video_room_name = 'bh-att-5c';
 select t.ok(t.refunds('bh-att-5c') = 1, 'a meeting ended by a block or a suspension after the other woman joined refunds the late payer');
 
+-- Earlier files leave blocks between owner 2 and requester 3; set them aside for the block cases.
+create temp table att_saved_blocks as select * from public.blocks
+  where (blocker_id, blocked_id) in (('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003'),
+                                     ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002'));
+delete from public.blocks b using att_saved_blocks s where b.blocker_id = s.blocker_id and b.blocked_id = s.blocked_id;
+
+-- The owner joined, then the late payer blocks her: no refund (a block by the payer counts as her cancel).
+select t.paid_meeting('bh-att-5d', now() - interval '1 minute');
+select public.record_meeting_join('bh-att-5d', '00000000-0000-0000-0000-000000000002', now() - interval '2 minutes');
+insert into public.blocks (blocker_id, blocked_id) values ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002');
+select t.ok((select status from public.meetings where video_room_name = 'bh-att-5d') = 'cancelled'
+  and t.refunds('bh-att-5d') = 0, 'a late payer who blocks the woman who came is not refunded');
+delete from public.blocks where blocker_id = '00000000-0000-0000-0000-000000000003' and blocked_id = '00000000-0000-0000-0000-000000000002';
+update public.connection_requests set status = 'accepted', responded_at = null where id = (select id from att_req);
+
+-- The owner joined, then blocks the late payer: the payer is refunded.
+select t.paid_meeting('bh-att-5e', now() - interval '1 minute');
+select public.record_meeting_join('bh-att-5e', '00000000-0000-0000-0000-000000000002', now() - interval '2 minutes');
+insert into public.blocks (blocker_id, blocked_id) values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003');
+select t.ok(t.refunds('bh-att-5e') = 1, 'the woman who came blocking the late payer refunds her');
+delete from public.blocks where blocker_id = '00000000-0000-0000-0000-000000000002' and blocked_id = '00000000-0000-0000-0000-000000000003';
+update public.connection_requests set status = 'accepted', responded_at = null where id = (select id from att_req);
+
 -- Both joined: the pair has met and the next meeting costs a credit.
 select t.paid_meeting('bh-att-6', now() - interval '13 hours');
 select public.record_meeting_join('bh-att-6', '00000000-0000-0000-0000-000000000002', now() - interval '13 hours');
@@ -104,3 +127,8 @@ select t.ok(not exists (select 1 from public.credit_ledger where ref_id = (selec
   'pausing does not refund the request credit of a pair that has met');
 update public.listings set status = 'active' where owner_id = '00000000-0000-0000-0000-000000000002';
 update public.app_settings set paid_requests_enabled = false;
+
+-- Put the set-aside blocks back without running the block trigger again.
+set session_replication_role = replica;
+insert into public.blocks select * from att_saved_blocks;
+set session_replication_role = origin;
