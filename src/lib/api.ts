@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
+import { MEETING_OVER_MS } from '@/lib/meeting-time';
 import { supabase } from '@/lib/supabase';
 import type {
   AvailabilitySlot,
@@ -229,7 +230,7 @@ export async function myMeetings(): Promise<Meeting[]> {
     .from('meetings')
     .select(MEETING_COLUMNS)
     .eq('status', 'scheduled')
-    .gt('starts_at', new Date(Date.now() - 12 * 3_600_000).toISOString())
+    .gt('starts_at', new Date(Date.now() - MEETING_OVER_MS).toISOString())
     .order('starts_at')
     .limit(50);
   fail(error);
@@ -263,6 +264,19 @@ export async function bookMeeting(requestId: string, startsAt: Date): Promise<st
 export async function cancelMeeting(id: string): Promise<void> {
   const { error } = await supabase.rpc('cancel_meeting', { p_meeting_id: id });
   fail(error);
+}
+
+/**
+ * A personal link into the meeting's private video room (Edge Function `meeting-join`).
+ * Throws ApiError with a code such as `too_early` or `meeting_over`.
+ */
+export async function joinMeeting(meetingId: string): Promise<string> {
+  const { data, error } = await supabase.functions.invoke('meeting-join', { body: { meeting_id: meetingId } });
+  if (error) {
+    const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new ApiError(body?.error ?? 'failed');
+  }
+  return (data as { url: string }).url;
 }
 
 /** Deletes photos and the account (Edge Function `delete-account`). */
