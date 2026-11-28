@@ -42,3 +42,4 @@
 - 2026-11-28T20:17Z T20 review #24 (stacked on #17), T18 review #23, T26 review #22
 - 2026-11-28T20:17Z T27 added (listings_select bulk read), map-agent
 - 2026-11-28T20:19Z Rule added: agent GitHub comments start with [Dev]
+2026-11-28 PR #9 merged as e3fc618 after review; B11 verified fixed on PGlite (main + #9); B24 not filed, listings_select bulk read is already tracked as T27 (repro evidence: ~/.claude/pr-reviews/boston-home/pr-5-bd018de/verify.md)
