@@ -1,0 +1,83 @@
+# Boston Home moderation panel
+
+A small web app for moderators: the report queue, suspending and unsuspending accounts, hiding
+listings, and the audit log. It talks to the same Supabase project as the mobile app, only through
+the `admin_*` RPCs in `supabase/migrations/20261204000000_moderation.sql`.
+
+## Running
+
+```bash
+cd admin
+cp .env.example .env.local   # Supabase URL and the public anon key
+npm install
+npm run dev
+```
+
+Checks: `npm run typecheck`, `npm run lint`, `npm run test:coverage` (fails below 80%), `npm run build`.
+
+## Adding a moderator
+
+Moderators use **staff accounts**: a Supabase Auth user with that email and nothing else. The database
+refuses to add an account with a member profile (name or photo), a listing or sent requests, and an
+admin account can never get one. Create the user in the dashboard (Authentication, Add user), then in
+the SQL editor (service role):
+
+```sql
+insert into public.admin_users (user_id)
+select id from auth.users where email = 'moderator@example.org';
+```
+
+Remove access with `delete from public.admin_users where user_id = ...`, or suspend the account from the
+panel: a suspended admin loses access at once.
+
+Supabase settings the panel needs:
+- **Email OTP:** the email template must send the code (`{{ .Token }}`), not only a magic link.
+- **MFA (TOTP) enabled** under Authentication, Multi-Factor. On first sign-in the panel shows a QR code
+  to scan with an authenticator app; later sign-ins ask for its code. The admin RPCs check the JWT
+  `aal` claim themselves, so a session without the second factor gets `not_admin` from the database.
+
+## Rules
+
+- Every admin RPC goes through `require_admin`: listed in `admin_users`, not suspended, and an `aal2`
+  session. Otherwise it answers `not_admin`.
+- Nobody moderates herself (`self_moderation`): not her own account, her listing or reports about her.
+  One moderator can suspend another, which locks that moderator out of the panel.
+- Every action needs a reason (3 to 500 characters) and is written to `moderation_log` in the same
+  transaction. The log is append-only for every role; only the `admin_id` of an admin whose account was
+  deleted becomes null.
+- Unsuspending lifts the suspension only. Blocks that members created, including the automatic block
+  a report adds, stay in place. A suspension closes the account's open requests, and a suspended
+  account can never accept one.
+- A hidden listing comes back **paused**, so its owner decides when to publish it again. While hidden,
+  the owner can neither unhide nor delete it (so the same text cannot be posted again under a new id).
+- A closed report only switches between resolved and dismissed; it never goes back to the queue.
+- The queue comes from the database in triage order (serious reasons first, then oldest) across all
+  pages. `public.is_serious_report_reason` is the single list of serious reasons, also used for
+  automatic suspension.
+- The panel never sees who filed a report, contact details or coordinates.
+
+## Sign-in privacy and session
+
+- The sign-in form gives the same answer for every address ("If this belongs to a moderator, a code is
+  on its way"), so it cannot be used to find out whether someone has a Boston Home account.
+- The session is kept in `sessionStorage` (closing the tab signs out) and the panel signs out after 30
+  minutes without activity.
+- The production build carries a strict Content-Security-Policy meta tag (scripts and styles from the
+  panel only, network only to the Supabase project). The host must also send
+  `Content-Security-Policy: frame-ancestors 'none'` and `X-Frame-Options: DENY` as headers.
+- **Recommended for deployment:** put the panel behind an access restriction (an IP allow-list or an
+  SSO proxy such as Cloudflare Access). A further step is to send codes from an Edge Function that
+  checks `admin_users` first, so members never get sign-in emails from the panel's form.
+
+## Code layout (clean architecture)
+
+| Layer | Where | Depends on |
+|---|---|---|
+| Domain: entities, rules, validation | `src/domain` | nothing |
+| Application: use cases and ports | `src/application` | domain |
+| Infrastructure: Supabase adapters, payload schemas (zod) | `src/infrastructure` | application ports, domain |
+| UI: React components | `src/ui` | application services via context |
+| Composition root | `src/main.tsx` | everything, wires it together |
+
+Tests use in-memory fakes of the ports (`test/fakes.ts`), so the use cases and screens run without a
+network. Strings live in `src/i18n` (`uk.ts`, `en.ts`) under the `moderation` namespace.
