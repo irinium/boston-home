@@ -332,7 +332,7 @@ export const en: Translation = {
     here: 'Listings here: {{count}}',
     close: 'Close',
     rateLimited: 'You have viewed many listings on the map today. Places and listings you already opened still work; new ones will be available later.',
-    unavailable: 'The map is available in the iPhone app. The Android version is coming later.',
+    unavailable: 'The map is not available in this version of the app yet.',
     webUnavailable: 'The map is available in the iOS and Android app.',
   },
   retention: {

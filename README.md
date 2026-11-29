@@ -27,6 +27,7 @@ Each feature is documented in its own file in `docs/`:
 | Credit packs bought in the app (App Store, Google Play) | [docs/credit-purchases.md](docs/credit-purchases.md) |
 | Data export and legal pages (privacy policy, terms) | [docs/data-export.md](docs/data-export.md) |
 | Data retention (ended requests, inactive accounts) | [docs/data-retention.md](docs/data-retention.md) |
+| Google Maps keys and billing | [docs/google-maps.md](docs/google-maps.md) |
 | Listings, search and the guest showcase | [docs/listings.md](docs/listings.md) |
 | Map of listings | [docs/map.md](docs/map.md) |
 | Meeting scheduling and repeat meetings | [docs/meetings.md](docs/meetings.md) |

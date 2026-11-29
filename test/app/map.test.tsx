@@ -53,7 +53,7 @@ it('explains when this build has no map', async () => {
   (mapAvailable as jest.Mock).mockReturnValueOnce(false);
   signIn();
   await render(<MapScreen />);
-  expect(screen.getByText(/available in the iPhone app/)).toBeOnTheScreen();
+  expect(screen.getByText(/not available in this version/)).toBeOnTheScreen();
   expect(fetchPoints).not.toHaveBeenCalled();
 });
 
@@ -94,6 +94,7 @@ it('shows clustered points and opens a single listing after loading its card', a
   await render(<MapScreen />);
   await waitFor(() => expect(markers()).toHaveLength(2));
   expect(fetchPoints).toHaveBeenCalledWith({ south: 33, west: -1, north: 63, east: 29 }, {});
+  expect(screen.getByTestId('map').props.provider).toBe('google');
   expect(screen.getByLabelText('Listings: 2')).toBeOnTheScreen();
   expect(screen.getByText(/approximate/)).toBeOnTheScreen();
   expect(fetchCards).not.toHaveBeenCalled();
