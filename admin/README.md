@@ -108,6 +108,13 @@ Supabase settings the panel needs:
   dismissed link stays dismissed when the same evidence comes again. Suspending stays a separate
   action in the account panel. Face de-duplication arrives with Didit (T15).
 
+## Statistics
+
+- Daily totals of product events (sign-ups, listings published, requests sent and accepted,
+  meetings booked and met) for the last 7, 30 or 90 days, with a row per UTC day. They come from
+  `admin_analytics`; database triggers count the events and no event is tied to an account.
+  See [docs/product-analytics.md](../docs/product-analytics.md).
+
 ## Sign-in privacy and session
 
 - The sign-in form gives the same answer for every address ("If this belongs to a moderator, a code is

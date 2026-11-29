@@ -1,4 +1,5 @@
-import type { AccountLinkGateway, AdminSession, AuditQuery, AuthGateway, GatewayResult, ModerationGateway, PhotoGateway, QueueCursor, QueueQuery, SignalCursor, SignalGateway } from '../src/application/ports';
+import type { AccountLinkGateway, AdminSession, AnalyticsGateway, AuditQuery, AuthGateway, GatewayResult, ModerationGateway, PhotoGateway, QueueCursor, QueueQuery, SignalCursor, SignalGateway } from '../src/application/ports';
+import type { DailyTotal, Day } from '../src/domain/analytics';
 import type { PhotoBucket, QueuedPhoto } from '../src/domain/photo';
 import type { BehaviourSignal } from '../src/domain/signal';
 import type { AccountLink } from '../src/domain/accountLink';
@@ -362,5 +363,18 @@ export class FakeAccountLinkGateway implements AccountLinkGateway {
     this.decisions.push({ id: linkId, samePerson, reason });
     this.links = this.links.filter((l) => l.id !== linkId);
     return ok(undefined);
+  }
+}
+
+/** In-memory daily totals; returns the rows inside the asked range like admin_analytics. */
+export class FakeAnalyticsGateway implements AnalyticsGateway {
+  rows: DailyTotal[] = [];
+  calls: { from: Day; to: Day }[] = [];
+  failWith: ModerationErrorCode | null = null;
+
+  async dailyTotals(from: Day, to: Day): GatewayResult<DailyTotal[]> {
+    this.calls.push({ from, to });
+    if (this.failWith) return fail(this.failWith);
+    return ok(this.rows.filter((r) => r.day >= from && r.day <= to));
   }
 }

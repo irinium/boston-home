@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, FakeAccountLinkGateway, makeAccount, makeLink, makePhoto, makeReport, makeSignal } from '../../test/fakes';
+import { FakeAnalyticsGateway, FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, FakeAccountLinkGateway, makeAccount, makeLink, makePhoto, makeReport, makeSignal } from '../../test/fakes';
+import { AnalyticsService } from './analyticsService';
 import { SignalService } from './signalService';
 import { AccountLinkService } from './accountLinkService';
 import { PhotoModerationService } from './photoModerationService';
@@ -285,5 +286,23 @@ describe('AccountLinkService', () => {
     ]);
     gateway.failWith = 'not_admin';
     expect(await service.loadQueue()).toEqual({ ok: false, error: 'not_admin' });
+  });
+});
+
+describe('AnalyticsService', () => {
+  it('asks for the last N UTC days including today and summarizes them', async () => {
+    const gateway = new FakeAnalyticsGateway();
+    gateway.rows = [{ day: '2026-11-29', metric: 'request_sent', count: 2 }];
+    const service = new AnalyticsService(gateway, () => new Date('2026-11-29T23:59:00Z'));
+    const result = await service.load(7);
+    expect(gateway.calls).toEqual([{ from: '2026-11-23', to: '2026-11-29' }]);
+    expect(result.ok && result.value.totals.request_sent).toBe(2);
+    expect(result.ok && result.value.days).toHaveLength(7);
+  });
+
+  it('passes errors through', async () => {
+    const gateway = new FakeAnalyticsGateway();
+    gateway.failWith = 'network';
+    expect(await new AnalyticsService(gateway).load(30)).toEqual({ ok: false, error: 'network' });
   });
 });

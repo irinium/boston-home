@@ -7,6 +7,7 @@ import { voidSchema } from './schemas';
 import { SupabaseAuthGateway, type AuthClient } from './supabaseAuthGateway';
 import { SupabaseModerationGateway } from './supabaseModerationGateway';
 import { SupabaseSignalGateway } from './supabaseSignalGateway';
+import { SupabaseAnalyticsGateway } from './supabaseAnalyticsGateway';
 import { SupabaseAccountLinkGateway } from './supabaseAccountLinkGateway';
 import { PHOTO_URL_SECONDS, SupabasePhotoGateway, type SignedUrlClient } from './supabasePhotoGateway';
 
@@ -392,5 +393,21 @@ describe('SupabaseAccountLinkGateway', () => {
     const rpc = client({ data: null, error: null });
     await new SupabaseAccountLinkGateway(rpc).decideLink('l1', false, 'sisters');
     expect(rpc.rpc).toHaveBeenCalledWith('admin_decide_link', { p_link_id: 'l1', p_same_person: false, p_reason: 'sisters' });
+  });
+});
+
+describe('SupabaseAnalyticsGateway', () => {
+  it('reads the daily totals for a range', async () => {
+    const rpc = client({ data: [{ day: '2026-11-29', metric: 'meeting_met', count: 2 }], error: null });
+    const result = await new SupabaseAnalyticsGateway(rpc).dailyTotals('2026-11-23', '2026-11-29');
+    expect(rpc.rpc).toHaveBeenCalledWith('admin_analytics', { p_from: '2026-11-23', p_to: '2026-11-29' });
+    expect(result).toEqual({ ok: true, value: [{ day: '2026-11-29', metric: 'meeting_met', count: 2 }] });
+  });
+
+  it('rejects unknown metrics and malformed days', async () => {
+    const unknown = client({ data: [{ day: '2026-11-29', metric: 'page_view', count: 2 }], error: null });
+    expect(await new SupabaseAnalyticsGateway(unknown).dailyTotals('2026-11-23', '2026-11-29')).toEqual({ ok: false, error: 'unexpected' });
+    const badDay = client({ data: [{ day: '29.11.2026', metric: 'sign_up', count: 2 }], error: null });
+    expect(await new SupabaseAnalyticsGateway(badDay).dailyTotals('2026-11-23', '2026-11-29')).toEqual({ ok: false, error: 'unexpected' });
   });
 });

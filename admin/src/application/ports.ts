@@ -1,4 +1,5 @@
 import type { AdminAccess, TotpEnrollment } from '../domain/access';
+import type { DailyTotal, Day } from '../domain/analytics';
 import type { AccountSummary } from '../domain/account';
 import type { AccountLink } from '../domain/accountLink';
 import type { AuditEntry } from '../domain/auditLog';
@@ -86,4 +87,9 @@ export interface SignalGateway {
 export interface AccountLinkGateway {
   linkQueue(after: SignalCursor | null, limit: number): GatewayResult<AccountLink[]>;
   decideLink(linkId: string, samePerson: boolean, reason: string): GatewayResult<void>;
+}
+
+/** Driven port: daily product totals (no per-account data). */
+export interface AnalyticsGateway {
+  dailyTotals(from: Day, to: Day): GatewayResult<DailyTotal[]>;
 }
