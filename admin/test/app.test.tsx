@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { AnalyticsService } from '../src/application/analyticsService';
 import { AuthService } from '../src/application/authService';
 import { ModerationService } from '../src/application/moderationService';
 import { PhotoModerationService } from '../src/application/photoModerationService';
@@ -9,13 +10,14 @@ import { SignalService } from '../src/application/signalService';
 import { AccountLinkService } from '../src/application/accountLinkService';
 import type { Language } from '../src/i18n/i18n';
 import { App } from '../src/ui/App';
-import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, FakeAccountLinkGateway, makeAccount, makeLink, makePhoto, makeReport, makeSignal } from './fakes';
+import { FakeAnalyticsGateway, FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, FakeAccountLinkGateway, makeAccount, makeLink, makePhoto, makeReport, makeSignal } from './fakes';
 
 let moderation: FakeModerationGateway;
 let auth: FakeAuthGateway;
 let photoGateway: FakePhotoGateway;
 let signalGateway: FakeSignalGateway;
 let linkGateway: FakeAccountLinkGateway;
+let analyticsGateway: FakeAnalyticsGateway;
 
 function renderApp({ signedIn = true, language = 'en' as Language, pageSize = 50 } = {}) {
   if (signedIn) {
@@ -27,6 +29,7 @@ function renderApp({ signedIn = true, language = 'en' as Language, pageSize = 50
     photos: new PhotoModerationService(photoGateway, pageSize),
     signals: new SignalService(signalGateway, pageSize),
     links: new AccountLinkService(linkGateway, pageSize),
+    analytics: new AnalyticsService(analyticsGateway, () => new Date('2026-11-29T12:00:00Z')),
     auth: new AuthService(auth),
   };
   return { user: userEvent.setup(), ...render(<App services={services} initialLanguage={language} />) };
@@ -38,6 +41,7 @@ beforeEach(() => {
   photoGateway = new FakePhotoGateway();
   signalGateway = new FakeSignalGateway();
   linkGateway = new FakeAccountLinkGateway();
+  analyticsGateway = new FakeAnalyticsGateway();
   moderation.accounts.set('user-1', makeAccount());
 });
 
@@ -367,7 +371,7 @@ describe('navigation', () => {
     renderApp();
     const nav = await screen.findByRole('navigation');
     const names = within(nav).getAllByRole('button').map((b) => b.textContent);
-    expect(names).toEqual(['Reports', 'Photos', 'Signals', 'Linked accounts', 'Audit log', 'Sign out']);
+    expect(names).toEqual(['Reports', 'Photos', 'Signals', 'Linked accounts', 'Statistics', 'Audit log', 'Sign out']);
   });
 });
 
@@ -512,5 +516,39 @@ describe('linked accounts', () => {
     await user.click(screen.getByRole('button', { name: 'Photos' }));
     await user.click(screen.getByRole('button', { name: 'Linked accounts' }));
     expect(await screen.findByText('Cannot reach the server. Try again.')).toBeInTheDocument();
+  });
+});
+
+describe('statistics', () => {
+  it('shows totals, rates and a row per day, and switches the period', async () => {
+    analyticsGateway.rows = [
+      { day: '2026-11-29', metric: 'request_sent', count: 4 },
+      { day: '2026-11-29', metric: 'request_accepted', count: 1 },
+      { day: '2026-11-28', metric: 'request_sent', count: 4 },
+      { day: '2026-11-28', metric: 'sign_up', count: 3 },
+      { day: '2026-11-01', metric: 'sign_up', count: 10 },
+    ];
+    const { user } = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Statistics' }));
+    expect(await screen.findByRole('heading', { name: 'Statistics' })).toBeInTheDocument();
+    expect(analyticsGateway.calls.at(-1)).toEqual({ from: '2026-10-31', to: '2026-11-29' });
+    const signUps = await screen.findByText('Sign-ups', { selector: 'dt' });
+    expect(signUps.nextElementSibling).toHaveTextContent('13');
+    expect(screen.getByText(/13% of requests accepted/)).toBeInTheDocument();
+    expect(screen.getByText(/No meetings yet/)).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(31);
+    expect(within(screen.getAllByRole('row')[1]!).getByRole('rowheader')).toHaveTextContent('2026-11-29');
+
+    await user.click(screen.getByRole('button', { name: 'Last 7 days' }));
+    await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(8));
+    expect(analyticsGateway.calls.at(-1)).toEqual({ from: '2026-11-23', to: '2026-11-29' });
+    expect(screen.getByText('Sign-ups', { selector: 'dt' }).nextElementSibling).toHaveTextContent('3');
+  });
+
+  it('shows an error', async () => {
+    analyticsGateway.failWith = 'not_admin';
+    const { user } = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Statistics' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('This account has no access to moderation.');
   });
 });

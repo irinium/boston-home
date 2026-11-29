@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { AdminAccess } from '../domain/access';
+import { ANALYTICS_METRICS, type DailyTotal } from '../domain/analytics';
 import type { AccountSummary } from '../domain/account';
 import { ACCOUNT_LINK_KINDS, type AccountLink, type LinkEvidence } from '../domain/accountLink';
 import { MODERATION_ACTIONS, type AuditEntry } from '../domain/auditLog';
@@ -292,6 +293,12 @@ const linkRow = z
   });
 
 export const linkQueueSchema = z.array(linkRow);
+
+export const analyticsSchema = z.array(
+  z
+    .object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), metric: z.enum(ANALYTICS_METRICS), count: z.number().int().nonnegative() })
+    .transform((r): DailyTotal => r),
+);
 
 export const whoamiSchema = z
   .object({ is_admin: z.boolean(), mfa_verified: z.boolean() })

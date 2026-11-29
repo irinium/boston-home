@@ -26,7 +26,7 @@ main { padding: 16px; max-width: 1200px; margin: 0 auto; }
 .columns { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .account { position: sticky; top: 16px; align-self: start; } }
 .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-.tabs [aria-selected='true'], nav [aria-pressed='true'] { background: var(--accent); color: var(--surface); }
+.tabs [aria-selected='true'], nav [aria-pressed='true'], [role='group'] [aria-pressed='true'] { background: var(--accent); color: var(--surface); }
 label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
 input, textarea { font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
 button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; }
@@ -51,3 +51,12 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--bor
 
 .linked-accounts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .linked-accounts li { display: flex; align-items: center; gap: 4px; }
+.stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); margin: 16px 0; }
+.stats .card { margin: 0; }
+.stats dd { margin: 4px 0 0; font-size: 1.6em; font-weight: 600; }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; margin-bottom: 8px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+th[scope='row'], thead th:first-child { text-align: left; }
+.table-scroll { overflow-x: auto; }
+[role="group"] { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -3,12 +3,14 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { AccountLinkService } from './application/accountLinkService';
+import { AnalyticsService } from './application/analyticsService';
 import { AuthService } from './application/authService';
 import { ModerationService } from './application/moderationService';
 import { PhotoModerationService } from './application/photoModerationService';
 import { SignalService } from './application/signalService';
 import { detectLanguage } from './i18n/i18n';
 import { SupabaseAccountLinkGateway } from './infrastructure/supabaseAccountLinkGateway';
+import { SupabaseAnalyticsGateway } from './infrastructure/supabaseAnalyticsGateway';
 import { SupabaseAuthGateway } from './infrastructure/supabaseAuthGateway';
 import { createSupabasePorts } from './infrastructure/supabaseClient';
 import { SupabaseModerationGateway } from './infrastructure/supabaseModerationGateway';
@@ -23,6 +25,7 @@ const services = {
   photos: new PhotoModerationService(new SupabasePhotoGateway(ports.rpc, ports.storage)),
   signals: new SignalService(new SupabaseSignalGateway(ports.rpc)),
   links: new AccountLinkService(new SupabaseAccountLinkGateway(ports.rpc)),
+  analytics: new AnalyticsService(new SupabaseAnalyticsGateway(ports.rpc)),
   auth: new AuthService(new SupabaseAuthGateway(ports.auth, ports.rpc)),
 };
 

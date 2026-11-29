@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 
 import type { AccountLinkService } from '../application/accountLinkService';
+import type { AnalyticsService } from '../application/analyticsService';
 import type { AuthService } from '../application/authService';
 import type { ModerationService } from '../application/moderationService';
 import type { PhotoModerationService } from '../application/photoModerationService';
@@ -12,6 +13,7 @@ export interface Services {
   readonly photos: PhotoModerationService;
   readonly signals: SignalService;
   readonly links: AccountLinkService;
+  readonly analytics: AnalyticsService;
   readonly auth: AuthService;
 }
 
