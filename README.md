@@ -13,7 +13,8 @@ Product plan: [Boston: product and architecture plan (MVP)](https://claude.ai/ar
 | Features (domain logic + native adapters) | `src/features/` |
 | Local native modules | `modules/` |
 | Supabase client, API, contact filter | `src/lib/` |
-| Translations (uk, en) | `src/i18n/` |
+| Translations (uk, en), one file per feature | `src/i18n/` |
+| Routes, session effects and account sections that features plug into | `src/shell/` |
 | Database schema, RLS, server functions | `supabase/migrations/` |
 | Database tests (one file per feature, see `supabase/tests/README.md`) | `supabase/tests/`, `scripts/test-db.sh` |
 | Feature docs | `docs/` |
@@ -22,34 +23,19 @@ Product plan: [Boston: product and architecture plan (MVP)](https://claude.ai/ar
 
 ## Features
 
-Each feature is documented in its own file in `docs/`:
+Each feature is documented in its own file in [`docs/`](docs/), named after the feature (for example [`docs/map.md`](docs/map.md)). A new feature adds its own `docs/<feature>.md` and leaves this README unchanged. Changes to an existing feature go into its file.
 
-| Feature | Doc |
+## Adding a feature without touching shared files
+
+| What | Where |
 |---|---|
-| Linked accounts (duplicate detection) | [docs/account-links.md](docs/account-links.md) |
-| Suspicious behaviour signals | [docs/behaviour-signals.md](docs/behaviour-signals.md) |
-| Credit packs bought in the app (App Store, Google Play) | [docs/credit-purchases.md](docs/credit-purchases.md) |
-| Community rules and listing consent (sign-up gate) | [docs/community-rules.md](docs/community-rules.md) |
-| Data export and legal pages (privacy policy, terms) | [docs/data-export.md](docs/data-export.md) |
-| Data retention (ended requests, inactive accounts) | [docs/data-retention.md](docs/data-retention.md) |
-| Device integrity, rate limits and device bans | [docs/device-integrity.md](docs/device-integrity.md) |
-| Google Maps keys and billing | [docs/google-maps.md](docs/google-maps.md) |
-| Listings, search and the guest showcase | [docs/listings.md](docs/listings.md) |
-| Map of listings | [docs/map.md](docs/map.md) |
-| Meeting scheduling and repeat meetings | [docs/meetings.md](docs/meetings.md) |
-| Monitoring, crash reports and health checks | [docs/monitoring.md](docs/monitoring.md) |
-| Moderation and photo moderation | [docs/moderation.md](docs/moderation.md) |
-| Product analytics without trackers | [docs/product-analytics.md](docs/product-analytics.md) |
-| Push notifications without names | [docs/push-notifications.md](docs/push-notifications.md) |
-| Reports | [docs/reports.md](docs/reports.md) |
-| Who may send me requests | [docs/request-controls.md](docs/request-controls.md) |
-| Connection requests and credits | [docs/requests.md](docs/requests.md) |
-| Security principles that hold across the app | [docs/security.md](docs/security.md) |
-| Sign-in: Apple, Google and a one-time code by email | [docs/sign-in.md](docs/sign-in.md) |
-| Transactional emails (T29) | [docs/transactional-emails.md](docs/transactional-emails.md) |
-| Video meetings (Daily) | [docs/video-meetings.md](docs/video-meetings.md) |
+| Texts in uk and en | its own `src/i18n/<feature>.ts`, plus one import and one entry in `src/i18n/texts.ts` (alphabetical) |
+| A screen with a title, guard or modal presentation | one line in `src/shell/routes.ts` (by name) |
+| Work for the whole session, such as push registration | one entry in `src/shell/session-effects.tsx` (by key) |
+| A section on the account screen | one entry in `src/shell/account-sections.tsx` (by key; `order` sets its place) |
+| Database tests | its own `supabase/tests/NNN_<feature>.sql` |
 
-A new feature gets a new `docs/<feature>.md` and one row in this table, kept in file-name order so that parallel pull requests add rows in different places. Changes to an existing feature go into its file.
+Tests for a feature's screens and sections go in their own files, not in the shared screen tests.
 
 ## Running
 
@@ -78,4 +64,3 @@ CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests with the covera
 ## Next
 
 - Selfie verification (Didit: liveness + face match) through an Edge Function and webhook, then turn on `selfie_verification_required`.
-- Map view of listings (approximate points).
