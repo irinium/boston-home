@@ -154,7 +154,7 @@ export default function SignInScreen() {
           </View>
         )}
 
-        <LegalLinks notice={t('legal.signInNotice')} />
+        <LegalLinks notice={t('legal.signInNotice')} withSupport />
       </ScrollView>
     </Screen>
   );

@@ -35,6 +35,10 @@ function Safety() {
   return <OpenButton label="safety.open" href="/safety" />;
 }
 
+function Support() {
+  return <OpenButton label="support.open" href="/support" />;
+}
+
 export const accountSections: AccountSection[] = [
   { key: 'availability', order: 40, Section: Availability },
   { key: 'emails', order: 10, Section: EmailSettings },
@@ -43,6 +47,7 @@ export const accountSections: AccountSection[] = [
   { key: 'notifications', order: 60, Section: PushToggle },
   { key: 'request-controls', order: 30, Section: RequestSettings },
   { key: 'safety', order: 50, Section: Safety },
+  { key: 'support', order: 55, Section: Support },
 ];
 
 /** The sections in screen order. */

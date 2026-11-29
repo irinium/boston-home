@@ -41,6 +41,7 @@ exception texts.
 | `email_backlog` | an email with attempts left is overdue by more than 10 minutes | error |
 | `email_failed` | an email used up its attempts in the last day | warning |
 | `photo_hash_backlog` | a new photo was not hashed after 10 minutes | warning |
+| `moderator_alert_backlog` | a serious-report alert is unsent 15 minutes after it was queued (report still open) | error |
 
 Each check has a stable fingerprint (`health`, `<check>`), so repeats group into one Sentry issue. The run checks in
 as an error when any error-level problem was found, and the cron monitor alerts when a run is missed. Thresholds

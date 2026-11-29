@@ -7,6 +7,7 @@ const healthy: HealthReport = {
   email_backlog: 0,
   email_failed: 0,
   photo_hash_backlog: 0,
+  moderator_alert_backlog: 0,
 };
 
 const reporter = () => ({ captureException: jest.fn(async () => {}), captureMessage: jest.fn(async () => {}), checkIn: jest.fn(async () => {}) });
@@ -36,19 +37,20 @@ describe('evaluateHealth', () => {
   });
 
   it('raises the backlogs above their thresholds, with their level', () => {
-    const problems = evaluateHealth({ ...healthy, stale_room_closures: 2, push_backlog: 5, email_backlog: 1, email_failed: 4, photo_hash_backlog: 7 });
+    const problems = evaluateHealth({ ...healthy, stale_room_closures: 2, push_backlog: 5, email_backlog: 1, email_failed: 4, photo_hash_backlog: 7, moderator_alert_backlog: 1 });
     expect(problems.map((p) => [p.check, p.level, p.extra])).toEqual([
       ['stale_room_closures', 'error', { count: 2 }],
       ['push_backlog', 'error', { count: 5 }],
       ['email_backlog', 'error', { count: 1 }],
       ['email_failed', 'warning', { count: 4 }],
       ['photo_hash_backlog', 'warning', { count: 7 }],
+      ['moderator_alert_backlog', 'error', { count: 1 }],
     ]);
     expect(problems[0].message).toBe('2 video rooms not closed after 5 minutes (video-cleanup is not running)');
   });
 
   it('takes other thresholds, and treats missing fields as zero', () => {
-    const thresholds = { stale_room_closures: 0, push_backlog: 10, email_backlog: 10, email_failed: 0, photo_hash_backlog: 0 };
+    const thresholds = { stale_room_closures: 0, push_backlog: 10, email_backlog: 10, email_failed: 0, photo_hash_backlog: 0, moderator_alert_backlog: 0 };
     expect(evaluateHealth({ ...healthy, push_backlog: 10 }, thresholds)).toEqual([]);
     expect(evaluateHealth({} as HealthReport)).toEqual([]);
   });
