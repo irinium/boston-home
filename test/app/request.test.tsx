@@ -1,16 +1,21 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import { ApiError, sendRequest } from '@/lib/api';
+import { ApiError, recordBlockedMessage, sendRequest } from '@/lib/api';
 
 import { mockAuth, signIn } from '../auth-mock';
 import { mockRouter, setParams } from '../expo-router-mock';
 import RequestScreen from '@/app/request/[listingId]';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
-jest.mock('@/lib/api', () => ({ ...jest.requireActual('@/lib/api'), sendRequest: jest.fn() }));
+jest.mock('@/lib/api', () => ({
+  ...jest.requireActual('@/lib/api'),
+  sendRequest: jest.fn(),
+  recordBlockedMessage: jest.fn().mockResolvedValue(undefined),
+}));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
 const send = sendRequest as jest.Mock;
+const recordBlocked = recordBlockedMessage as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -25,6 +30,16 @@ it('blocks sending while the message contains contact details', async () => {
   expect(screen.getByText(/Please remove contact details/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('I’d like to meet'));
   expect(send).not.toHaveBeenCalled();
+  expect(recordBlocked).toHaveBeenCalledWith('мій тг anna');
+});
+
+it('reports a message the server blocks for contact details', async () => {
+  send.mockRejectedValue(new ApiError('contact_info_not_allowed'));
+  await render(<RequestScreen />);
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'Hello from Anna');
+  await fireEvent.press(screen.getByText('I’d like to meet'));
+  expect(await screen.findAllByText(/Please remove contact details/)).not.toHaveLength(0);
+  expect(recordBlocked).toHaveBeenCalledWith('Hello from Anna');
 });
 
 it('sends, refreshes credits and closes after a moment', async () => {

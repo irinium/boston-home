@@ -1,5 +1,6 @@
-import type { AdminSession, AuditQuery, AuthGateway, GatewayResult, ModerationGateway, PhotoGateway, QueueCursor, QueueQuery } from '../src/application/ports';
+import type { AdminSession, AuditQuery, AuthGateway, GatewayResult, ModerationGateway, PhotoGateway, QueueCursor, QueueQuery, SignalCursor, SignalGateway } from '../src/application/ports';
 import type { PhotoBucket, QueuedPhoto } from '../src/domain/photo';
+import type { BehaviourSignal } from '../src/domain/signal';
 import type { AdminAccess, TotpEnrollment } from '../src/domain/access';
 import type { AccountSummary } from '../src/domain/account';
 import type { AuditEntry, ModerationAction } from '../src/domain/auditLog';
@@ -280,5 +281,45 @@ export class FakePhotoGateway implements PhotoGateway {
 
   async photoUrl(bucket: PhotoBucket, path: string): GatewayResult<string> {
     return this.urlFails.has(path) ? fail('network') : ok(`https://storage.test/${bucket}/${path}?token=x`);
+  }
+}
+
+export function makeSignal(overrides: Partial<BehaviourSignal> = {}): BehaviourSignal {
+  const createdAt = overrides.createdAt ?? new Date('2026-11-02T10:00:00Z');
+  return {
+    id: uuid(),
+    userId: 'user-1',
+    displayName: 'Olena',
+    isSuspended: false,
+    evidence: { kind: 'request_burst', requests: 11, minutes: 60, sameText: null },
+    occurrences: 1,
+    createdAt,
+    lastSeenAt: createdAt,
+    cursorCreatedAt: createdAt.toISOString(),
+    openReports: 0,
+    ...overrides,
+  };
+}
+
+/** In-memory signal queue, oldest first, with the database's decision rules. */
+export class FakeSignalGateway implements SignalGateway {
+  signals: BehaviourSignal[] = [];
+  decisions: { id: string; confirm: boolean; reason: string }[] = [];
+  failWith: ModerationErrorCode | null = null;
+
+  async signalQueue(after: SignalCursor | null, limit: number): GatewayResult<BehaviourSignal[]> {
+    if (this.failWith) return fail(this.failWith);
+    const key = (s: { cursorCreatedAt: string; id: string }) => `${s.cursorCreatedAt}|${s.id}`;
+    const sorted = [...this.signals].sort((a, b) => key(a).localeCompare(key(b)));
+    const rows = after ? sorted.filter((s) => key(s) > `${after.createdAt}|${after.id}`) : sorted;
+    return ok(rows.slice(0, limit));
+  }
+
+  async decideSignal(signalId: string, confirm: boolean, reason: string): GatewayResult<void> {
+    if (this.failWith) return fail(this.failWith);
+    if (!this.signals.some((s) => s.id === signalId)) return fail('signal_not_open');
+    this.decisions.push({ id: signalId, confirm, reason });
+    this.signals = this.signals.filter((s) => s.id !== signalId);
+    return ok(undefined);
   }
 }

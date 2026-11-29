@@ -60,6 +60,18 @@ export async function sendRequest(listingId: string, message: string): Promise<s
   return data as string;
 }
 
+/**
+ * Tells the server that the contact filter stopped a request message, for the moderators'
+ * suspicious-behaviour queue. Best effort: the member never sees a failure here.
+ */
+export async function recordBlockedMessage(message: string): Promise<void> {
+  try {
+    await supabase.rpc('record_blocked_request_message', { p_message: message });
+  } catch {
+    // the signal is optional; sending stays blocked either way
+  }
+}
+
 export async function respondToRequest(requestId: string, accept: boolean): Promise<void> {
   const { error } = await supabase.rpc('respond_to_request', { p_request_id: requestId, p_accept: accept });
   fail(error);

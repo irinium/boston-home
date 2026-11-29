@@ -5,11 +5,13 @@ import { createRoot } from 'react-dom/client';
 import { AuthService } from './application/authService';
 import { ModerationService } from './application/moderationService';
 import { PhotoModerationService } from './application/photoModerationService';
+import { SignalService } from './application/signalService';
 import { detectLanguage } from './i18n/i18n';
 import { SupabaseAuthGateway } from './infrastructure/supabaseAuthGateway';
 import { createSupabasePorts } from './infrastructure/supabaseClient';
 import { SupabaseModerationGateway } from './infrastructure/supabaseModerationGateway';
 import { SupabasePhotoGateway } from './infrastructure/supabasePhotoGateway';
+import { SupabaseSignalGateway } from './infrastructure/supabaseSignalGateway';
 import { App } from './ui/App';
 import './ui/styles.css';
 
@@ -17,6 +19,7 @@ const ports = createSupabasePorts(import.meta.env.VITE_SUPABASE_URL, import.meta
 const services = {
   moderation: new ModerationService(new SupabaseModerationGateway(ports.rpc)),
   photos: new PhotoModerationService(new SupabasePhotoGateway(ports.rpc, ports.storage)),
+  signals: new SignalService(new SupabaseSignalGateway(ports.rpc)),
   auth: new AuthService(new SupabaseAuthGateway(ports.auth, ports.rpc)),
 };
 
