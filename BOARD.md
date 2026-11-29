@@ -82,6 +82,16 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [D13] decision | done | Iryna | #2 | Pausing refunds pairs that already met. Rec: no refund once the pair has met; only future meetings are cancelled — decided: yes -> T33
 - [D14] decision | done | Iryna | #2 | Paid meeting cancelled after the start by the other woman (no-show). Rec: refund the payer; with D1 a no-show is not "met" — decided: yes -> T33
 
+- [D15] decision | done | Iryna | - | Legal entity: closed testing (TestFlight, Play closed testing, known testers) under her ФОП, free, paid mode off; a Ukrainian ТОВ before the public release so the app ships from the company (UK Ltd rejected: КІК reports, two accountants, director public anyway)
+
+## Epic E11 — Legal entity and liability
+- [T37] task | todo | - | - | Accountant and lawyer consult before registering the ТОВ: director-founder without salary, tax system (3rd group or general), paying foreign services (Supabase, Daily, Apple); controller role, DPIA for special-category data, EU representative (GDPR art. 27)
+- [T38] task | todo | - | - | Register the ТОВ in Diia about a month before release, open a bank account, request a D-U-N-S number, enrol Apple Developer and Google Play as an organisation (Apple review can take weeks)
+- [T39] task | todo | - | - | Move ownership and billing of Supabase, Daily, Expo/EAS, Cloudflare, Resend to the ТОВ; accept each provider's DPA; check the Supabase region is in the EU
+- [T40] task | todo | - | - | Privacy policy and terms from the ТОВ: controller name and contact (privacy@ address, not a home address), processors list, retention, limitation of liability; waitlist form (#22) uses the same controller
+- [T41] task | todo | - | - | Keep paid_requests_enabled off until the ТОВ exists and B20-B23 are fixed; create the credit products in App Store Connect and Play Console only under the ТОВ accounts
+- [T42] task | todo | - | - | If any public release happens under the ФОП account: plan the Sign in with Apple user transfer (transfer identifiers) and team-scoped push and App Attest keys before moving the app to the ТОВ
+
 ## Bugs
 (QA agent appends here: `- [B1] bug | in_progress | push-agent | - | title — repro steps`)
 - [B1] bug | done | push-agent | #8 | T5 · Pushes still go out about suspended accounts (deliverable check covers only the recipient) — major, layer DB; repro: 1) X sends owner F a request (request_received queued, F has a device) 2) three strangers report X as is_man, X is auto-suspended, F has not blocked X 3) service role runs claim_push_batch(100); also: suspended owner F accepts D's pending request and D's request_accepted is claimed; expected: notification_deliverable skips rows whose counterpart is suspended (no push to or about suspended accounts); actual: claim returns request_received to F's token and request_accepted to D's token (2 of 2 runs); env: commit 1153701, postgres 16.16-alpine, Node 24.5.0, jest-expo (expo 58.1); evidence: /Users/irynashvets/.claude/qa/boston-home/pr-8-1153701/evidence/DB-12/ and /Users/irynashvets/.claude/qa/boston-home/pr-8-1153701/evidence/DB-explore/ (cases DB-12, DB-13)

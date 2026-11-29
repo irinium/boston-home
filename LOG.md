@@ -63,3 +63,4 @@
 - 2026-11-28T22:54Z #29 merged by the reviewer; follow-up #33 for the after_block refund gap found on #14
 2026-11-29 Reviewer squash-merged #29 (d590113) and #31 (6fc5071); tasks of merged PRs set to done: #4, #8
 - 2026-11-28T23:06Z #33 merged by the reviewer, T33 done
+2026-11-29 D15 decided by Iryna: ФОП for closed testing, ТОВ before public release; epic E11 added (T37-T42)
