@@ -21,6 +21,7 @@ These rules apply to every agent working in this repository. They override any t
 
 ### Code quality
 - Code, code comments, README, docs and PR text are in English. Every user-facing string has a Ukrainian translation.
+- Add a feature without editing shared files: its texts go in `src/i18n/<feature>.ts`, its screens, session effects and account sections in one sorted line each under `src/shell/`, and its doc in `docs/<feature>.md`; see "Adding a feature without touching shared files" in README.md.
 - Clean architecture: keep UI, domain logic and data access in separate layers.
 - Unit test coverage stays at 80% or more (statements, branches, functions, lines). CI fails below that.
 

@@ -86,7 +86,7 @@ export default function SignInScreen() {
   return (
     <Screen style={{ padding: 0 }}>
       <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three, flexGrow: 1, justifyContent: 'center' }}>
-        <ThemedText type="subtitle">{t('appName')}</ThemedText>
+        <ThemedText type="subtitle">{t('app.name')}</ThemedText>
         <ThemedText themeColor="textSecondary">{t('auth.why')}</ThemedText>
 
         {appleAvailable && (

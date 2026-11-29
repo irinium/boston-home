@@ -10,13 +10,13 @@ import { mockRouter } from '../expo-router-mock';
 import AccountScreen from '@/app/account';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
-jest.mock('@/features/emails', () => ({ EmailSettings: () => null, useEmailLocale: jest.fn() }));
-jest.mock('@/lib/api');
-jest.mock('@/features/notifications', () => {
+// Feature sections are tested in test/shell/account-sections.test.tsx and in each feature.
+jest.mock('@/shell/account-sections', () => {
   const { Text } = require('react-native');
-  return { pushService: { forget: jest.fn(async () => {}) }, PushToggle: () => <Text>push toggle</Text> };
+  return { AccountSections: () => <Text>feature sections</Text> };
 });
-jest.mock('@/features/consent/api', () => ({ myListingConsent: jest.fn(async () => ({ current_version: 1, given: false, given_at: null, policy_version: null })) }));
+jest.mock('@/lib/api');
+jest.mock('@/features/notifications', () => ({ pushService: { forget: jest.fn(async () => {}) } }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 
 const pick = ImagePicker.launchImageLibraryAsync as jest.Mock;
@@ -72,11 +72,10 @@ it('does not open the picker without a session', async () => {
   expect(pick).not.toHaveBeenCalled();
 });
 
-it('navigates, signs out and deletes the account after confirmation', async () => {
+it('shows the feature sections, signs out and deletes the account after confirmation', async () => {
   signIn();
   await render(<AccountScreen />);
-  await fireEvent.press(screen.getByText('My listing'));
-  expect(mockRouter.push).toHaveBeenCalledWith('/editor');
+  expect(screen.getByText('feature sections')).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Sign out'));
   expect(mockAuth.signOut).toHaveBeenCalled();
 
@@ -101,15 +100,13 @@ it('edits and saves the name, age and languages', async () => {
   expect(await screen.findByText('Saved')).toBeOnTheScreen();
 });
 
-it('shows an error when saving the profile fails, and opens free time', async () => {
+it('shows an error when saving the profile fails', async () => {
   signIn({ display_name: 'Anna' });
   (updateProfile as jest.Mock).mockRejectedValueOnce(new Error('too short'));
   await render(<AccountScreen />);
   await fireEvent.changeText(screen.getByLabelText(/^Name/), 'Ann');
   await fireEvent.press(screen.getByText('Save'));
   expect(await screen.findByText(/Something went wrong/)).toBeOnTheScreen();
-  await fireEvent.press(screen.getByText('My free time'));
-  expect(mockRouter.push).toHaveBeenCalledWith('/availability');
 });
 
 it('shows no profile form until the account is loaded', async () => {
@@ -141,14 +138,8 @@ it('compares with the saved values, so a field can be changed back after a save'
   expect(updateProfile).toHaveBeenLastCalledWith(ME, { display_name: 'Anna' });
 });
 
-it('opens the safety tips', async () => {
-  signIn();
-  await render(<AccountScreen />);
-  await fireEvent.press(screen.getByText('Safety tips'));
-  expect(mockRouter.push).toHaveBeenCalledWith('/safety');
-});
 
-it('shows the push switch and forgets this device before signing out', async () => {
+it('forgets this device for pushes before signing out', async () => {
   signIn();
   const order: string[] = [];
   (pushService.forget as jest.Mock).mockImplementationOnce(async () => {
@@ -159,18 +150,10 @@ it('shows the push switch and forgets this device before signing out', async () 
     order.push('signOut');
   });
   await render(<AccountScreen />);
-  expect(screen.getByText('push toggle')).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Sign out'));
   expect(order).toEqual(['forget', 'signOut']);
 });
 
-it('offers the data export and the legal pages', async () => {
-  signIn();
-  await render(<AccountScreen />);
-  expect(screen.getByText('Export my data')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByText('Privacy Policy'));
-  expect(mockRouter.push).toHaveBeenCalledWith('/legal/privacy');
-});
 
 it('links to the credits screen', async () => {
   signIn();
@@ -179,12 +162,3 @@ it('links to the credits screen', async () => {
   expect(mockRouter.push).toHaveBeenCalledWith('/credits');
 });
 
-it('opens the request settings only for members who have a listing', async () => {
-  signIn({ has_listing: false });
-  await render(<AccountScreen />);
-  expect(screen.queryByText('Who may send me requests')).toBeNull();
-  signIn({ has_listing: true });
-  await render(<AccountScreen />);
-  await fireEvent.press(screen.getByText('Who may send me requests'));
-  expect(mockRouter.push).toHaveBeenCalledWith('/request-settings');
-});

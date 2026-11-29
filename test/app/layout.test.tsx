@@ -2,16 +2,24 @@ import { render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import * as RN from 'react-native';
 
-import { usePushRegistration } from '@/features/notifications';
-
 import { ME, signIn, signOutState } from '../auth-mock';
 import RootLayout from '@/app/_layout';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
-jest.mock('@/features/notifications', () => ({ usePushRegistration: jest.fn() }));
-jest.mock('@/features/retention/api', () => ({ touchActivity: jest.fn(async () => null) }));
-jest.mock('@/features/emails', () => ({ EmailSettings: () => null, useEmailLocale: jest.fn() }));
-jest.mock('@/features/rules/api', () => ({ myRulesStatus: jest.fn(async () => ({ current_version: 1, accepted: true, accepted_at: 'x' })) }));
+// Each session effect is tested in test/shell/session-effects.test.tsx; here one stand-in
+// shows that the layout runs them with the signed-in user.
+const mockSeen: (string | null)[] = [];
+jest.mock('@/shell/session-effects', () => ({
+  sessionEffects: [
+    {
+      key: 'probe',
+      Effect: ({ userId }: { userId: string | null }) => {
+        mockSeen.push(userId);
+        return null;
+      },
+    },
+  ],
+}));
 
 // The router mock renders a Stack.Screen's `headerRight`; here we only check that the
 // layout renders for both auth states and both color schemes without crashing.
@@ -31,11 +39,11 @@ it.each([
   expect(screen.getByText('layout ok')).toBeOnTheScreen();
 });
 
-it('registers this device for pushes once she is signed in', async () => {
+it('runs the session effects with the signed-in user, or none', async () => {
   signIn();
   await render(<RootLayout />);
-  expect(usePushRegistration).toHaveBeenLastCalledWith(ME);
+  expect(mockSeen.at(-1)).toBe(ME);
   signOutState();
   await render(<RootLayout />);
-  expect(usePushRegistration).toHaveBeenLastCalledWith(undefined);
+  expect(mockSeen.at(-1)).toBeNull();
 });

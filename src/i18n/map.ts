@@ -1,0 +1,36 @@
+import { messages } from './messages';
+
+export const map = messages({
+  uk: {
+    title: 'Карта',
+    open: 'Карта',
+    guestPrompt: 'Увійдіть, щоб бачити оголошення на карті. Точки приблизні, з точністю близько 5 км.',
+    notTrustedPrompt: 'Карту бачать перевірені учасниці. Додайте фото профілю, щоб її відкрити.',
+    openAccount: 'Мій профіль',
+    approximate: 'Місця приблизні: точність близько 5 км.',
+    capped: 'Тут багато оголошень. Наблизьте карту, щоб побачити всі.',
+    empty: 'У цій області оголошень немає.',
+    markerLabel: 'Оголошень: {{count}}',
+    here: 'Оголошення тут: {{count}}',
+    close: 'Закрити',
+    rateLimited: 'Сьогодні ви переглянули на карті багато оголошень. Уже відкриті місця й оголошення доступні, нові з’являться пізніше.',
+    unavailable: 'Карта поки недоступна в цій версії застосунку.',
+    webUnavailable: 'Карта доступна в застосунку для iOS та Android.',
+  },
+  en: {
+    title: 'Map',
+    open: 'Map',
+    guestPrompt: 'Sign in to see listings on the map. Points are approximate, to about 5 km.',
+    notTrustedPrompt: 'The map is visible to verified members. Add a profile photo to open it.',
+    openAccount: 'My profile',
+    approximate: 'Places are approximate, to about 5 km.',
+    capped: 'There are many listings here. Zoom in to see them all.',
+    empty: 'No listings in this area.',
+    markerLabel: 'Listings: {{count}}',
+    here: 'Listings here: {{count}}',
+    close: 'Close',
+    rateLimited: 'You have viewed many listings on the map today. Places and listings you already opened still work; new ones will be available later.',
+    unavailable: 'The map is not available in this version of the app yet.',
+    webUnavailable: 'The map is available in the iOS and Android app.',
+  },
+});

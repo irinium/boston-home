@@ -2,8 +2,7 @@ import { getLocales } from 'expo-localization';
 import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import { en } from './en';
-import { uk } from './uk';
+import { en, uk } from './texts';
 
 export const supportedLanguages = ['uk', 'en'] as const;
 
