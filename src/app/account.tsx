@@ -9,14 +9,13 @@ import { MultiChoice, SingleChoice } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Field, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
-import { EmailSettings } from '@/features/emails';
-import { pushService, PushToggle } from '@/features/notifications';
-import { PrivacyCard } from '@/features/legal/components/privacy-card';
+import { pushService } from '@/features/notifications';
 import { deleteAccount, setProfilePhoto, signedPhotoUrls, updateProfile, uploadPhoto } from '@/lib/api';
 import { AGE_BANDS, LANGUAGES } from '@/lib/options';
 import { changedFields, fromAccount } from '@/lib/profile';
 import type { MyAccount } from '@/lib/types';
 import { useAuth } from '@/providers/auth';
+import { AccountSections } from '@/shell/account-sections';
 
 export default function AccountScreen() {
   const { t } = useTranslation();
@@ -102,15 +101,7 @@ export default function AccountScreen() {
           disabled={busy}
         />
       </Card>
-      <EmailSettings />
-      <Button label={t('account.myListing')} onPress={() => router.push('/editor')} />
-      {account?.has_listing && (
-        <Button label={t('requestControls.open')} variant="secondary" onPress={() => router.push('/request-settings')} />
-      )}
-      <Button label={t('availability.open')} variant="secondary" onPress={() => router.push('/availability')} />
-      <Button label={t('safety.open')} variant="secondary" onPress={() => router.push('/safety')} />
-      <PushToggle />
-      <PrivacyCard />
+      <AccountSections />
       <Button label={t('common.signOut')} variant="secondary" onPress={onSignOut} />
       <Button label={t('account.delete')} variant="danger" onPress={onDelete} />
       </ScrollView>

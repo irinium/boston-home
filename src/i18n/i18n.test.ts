@@ -1,5 +1,4 @@
-import { en } from './en';
-import { uk } from './uk';
+import { en, uk } from './texts';
 
 /** Every key in one language must exist in the other, so no screen shows a raw key. */
 function keys(obj: object, prefix = ''): string[] {

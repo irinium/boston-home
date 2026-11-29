@@ -1,0 +1,36 @@
+import { messages } from './messages';
+
+export const options = messages({
+  uk: {
+    age: { '18_24': '18–24', '25_34': '25–34', '35_44': '35–44', '45_54': '45–54', '55_plus': '55+' },
+    language: { uk: 'Українська', en: 'English', pl: 'Polski', de: 'Deutsch', fr: 'Français', it: 'Italiano', es: 'Español', ru: 'Русский' },
+    childAge: { '0_3': '0–3 роки', '4_11': '4–11 років', '12_17': '12–17 років' },
+    partnerChildren: { welcome: 'Діти партнерки — так', no_children: 'Без дітей партнерки', any: 'Неважливо' },
+    pet: { cat: 'Кіт', dog: 'Собака', other: 'Інша тварина' },
+    smoking: { no: 'Не курю', outside_only: 'Курю лише надворі', yes: 'Курю' },
+    alcohol: { no: 'Не п’ю', sometimes: 'Іноді', yes: 'П’ю' },
+    diet: { any: 'Їм усе', vegetarian: 'Вегетаріанка', vegan: 'Веганка' },
+    chronotype: { early: 'Жайворонок', night: 'Сова', flexible: 'По-різному' },
+    workMode: { remote: 'Працюю з дому', office: 'В офісі', shifts: 'Позмінно', other: 'Інше' },
+    living: { my_place: 'У мене', partner_place: 'У партнерки', new_place: 'Нове житло', flexible: 'Обговоримо' },
+    relocation: { yes: 'Готова переїхати', within_country: 'Лише в межах країни', no: 'Не переїжджаю' },
+    moveIn: { asap: 'Якнайшвидше', '3_6_months': 'За 3–6 місяців', '1_year_plus': 'Через рік і пізніше' },
+    expenses: { equal: 'Витрати навпіл', proportional: 'Пропорційно доходам', discuss: 'Обговоримо' },
+  },
+  en: {
+    age: { '18_24': '18–24', '25_34': '25–34', '35_44': '35–44', '45_54': '45–54', '55_plus': '55+' },
+    language: { uk: 'Українська', en: 'English', pl: 'Polski', de: 'Deutsch', fr: 'Français', it: 'Italiano', es: 'Español', ru: 'Русский' },
+    childAge: { '0_3': '0–3 years', '4_11': '4–11 years', '12_17': '12–17 years' },
+    partnerChildren: { welcome: 'Partner’s children welcome', no_children: 'No partner’s children', any: 'Either way' },
+    pet: { cat: 'Cat', dog: 'Dog', other: 'Other pet' },
+    smoking: { no: 'Non-smoker', outside_only: 'Smoke outside only', yes: 'Smoker' },
+    alcohol: { no: 'Don’t drink', sometimes: 'Sometimes', yes: 'Drink' },
+    diet: { any: 'Eat everything', vegetarian: 'Vegetarian', vegan: 'Vegan' },
+    chronotype: { early: 'Early bird', night: 'Night owl', flexible: 'It varies' },
+    workMode: { remote: 'Work from home', office: 'Office', shifts: 'Shifts', other: 'Other' },
+    living: { my_place: 'At my place', partner_place: 'At partner’s place', new_place: 'A new place', flexible: 'Let’s discuss' },
+    relocation: { yes: 'Ready to move', within_country: 'Within the country only', no: 'Not moving' },
+    moveIn: { asap: 'As soon as possible', '3_6_months': 'In 3–6 months', '1_year_plus': 'In a year or later' },
+    expenses: { equal: 'Split equally', proportional: 'In proportion to income', discuss: 'Let’s discuss' },
+  },
+});

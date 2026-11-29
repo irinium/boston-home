@@ -91,7 +91,7 @@ export default function ShowcaseScreen() {
         refreshControl={<RefreshControl refreshing={false} onRefresh={reload} />}
         ListHeaderComponent={
           <View style={{ gap: Spacing.three }}>
-            <ThemedText themeColor="textSecondary">{t('tagline')}</ThemedText>
+            <ThemedText themeColor="textSecondary">{t('app.tagline')}</ThemedText>
             {!account?.trusted && (
               <Card>
                 <ThemedText type="small">{t('showcase.guestBanner')}</ThemedText>

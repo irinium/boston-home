@@ -1,0 +1,71 @@
+// Every feature keeps its texts in its own file, src/i18n/<feature>.ts, under one namespace.
+// A new feature adds its file, one import and one entry below, each in alphabetical order.
+import { account } from './account';
+import { app } from './app';
+import { auth } from './auth';
+import { availability } from './availability';
+import { common } from './common';
+import { conditions } from './conditions';
+import { consent } from './consent';
+import { credits } from './credits';
+import { editor } from './editor';
+import { emails } from './emails';
+import { filters } from './filters';
+import { inbox } from './inbox';
+import { legal } from './legal';
+import { listing } from './listing';
+import { map } from './map';
+import { meetings } from './meetings';
+import { notifications } from './notifications';
+import { options } from './options';
+import { profile } from './profile';
+import { report } from './report';
+import { request } from './request';
+import { requestControls } from './request-controls';
+import { retention } from './retention';
+import { rules } from './rules';
+import { safety } from './safety';
+import { showcase } from './showcase';
+import { signIn } from './sign-in';
+
+export const namespaces = {
+  account,
+  app,
+  auth,
+  availability,
+  common,
+  conditions,
+  consent,
+  credits,
+  editor,
+  emails,
+  filters,
+  inbox,
+  legal,
+  listing,
+  map,
+  meetings,
+  notifications,
+  options,
+  profile,
+  report,
+  request,
+  requestControls,
+  retention,
+  rules,
+  safety,
+  showcase,
+  signIn,
+};
+
+type Namespaces = typeof namespaces;
+type Language = 'uk' | 'en';
+
+function language<L extends Language>(lang: L) {
+  return Object.fromEntries(Object.entries(namespaces).map(([name, texts]) => [name, texts[lang]])) as {
+    [N in keyof Namespaces]: Namespaces[N][L];
+  };
+}
+
+export const uk = language('uk');
+export const en = language('en');
