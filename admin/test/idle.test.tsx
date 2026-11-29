@@ -5,8 +5,9 @@ import { AuthService } from '../src/application/authService';
 import { ModerationService } from '../src/application/moderationService';
 import { PhotoModerationService } from '../src/application/photoModerationService';
 import { SignalService } from '../src/application/signalService';
+import { AccountLinkService } from '../src/application/accountLinkService';
 import { App, IDLE_SIGN_OUT_MS } from '../src/ui/App';
-import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway } from './fakes';
+import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, FakeAccountLinkGateway } from './fakes';
 
 describe('idle sign-out', () => {
   beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
@@ -20,6 +21,7 @@ describe('idle sign-out', () => {
       moderation: new ModerationService(new FakeModerationGateway()),
       photos: new PhotoModerationService(new FakePhotoGateway()),
       signals: new SignalService(new FakeSignalGateway()),
+      links: new AccountLinkService(new FakeAccountLinkGateway()),
       auth: new AuthService(auth),
     };
     render(<App services={services} initialLanguage="en" />);

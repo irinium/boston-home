@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, makeAccount, makePhoto, makeReport, makeSignal } from '../../test/fakes';
+import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, FakeAccountLinkGateway, makeAccount, makeLink, makePhoto, makeReport, makeSignal } from '../../test/fakes';
 import { SignalService } from './signalService';
+import { AccountLinkService } from './accountLinkService';
 import { PhotoModerationService } from './photoModerationService';
 import { AuthService } from './authService';
 import { ModerationService, PAGE_SIZE } from './moderationService';
@@ -262,5 +263,27 @@ describe('SignalService', () => {
       { id: 's1', confirm: true, reason: 'spam' },
       { id: 's2', confirm: false, reason: 'a false alarm' },
     ]);
+  });
+});
+
+describe('AccountLinkService', () => {
+  it('pages, and needs a reason for both decisions', async () => {
+    const gateway = new FakeAccountLinkGateway();
+    const service = new AccountLinkService(gateway, 2);
+    gateway.links = [1, 2, 3].map((d) => makeLink({ id: `l${d}`, createdAt: new Date(`2026-11-0${d}`) }));
+    const first = await service.loadQueue();
+    expect(first.ok && first.value.next).toEqual({ createdAt: '2026-11-02T00:00:00.000Z', id: 'l2' });
+    const second = await service.loadQueue(first.ok ? first.value.next : null);
+    expect(second.ok && second.value.rows.map((l) => l.id)).toEqual(['l3']);
+    expect(second.ok && second.value.next).toBeNull();
+    expect(await service.confirm('l1', '')).toEqual({ ok: false, error: 'reason_required' });
+    expect((await service.confirm('l1', ' same face ')).ok).toBe(true);
+    expect((await service.dismiss('l2', 'a common template')).ok).toBe(true);
+    expect(gateway.decisions).toEqual([
+      { id: 'l1', samePerson: true, reason: 'same face' },
+      { id: 'l2', samePerson: false, reason: 'a common template' },
+    ]);
+    gateway.failWith = 'not_admin';
+    expect(await service.loadQueue()).toEqual({ ok: false, error: 'not_admin' });
   });
 });

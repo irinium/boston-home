@@ -13,6 +13,8 @@ export const MODERATION_ERROR_CODES = [
   'photo_not_pending',
   'signal_not_found',
   'signal_not_open',
+  'link_not_found',
+  'link_not_open',
   'self_moderation',
   'already_suspended',
   'not_suspended',

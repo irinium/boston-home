@@ -7,6 +7,7 @@ import { voidSchema } from './schemas';
 import { SupabaseAuthGateway, type AuthClient } from './supabaseAuthGateway';
 import { SupabaseModerationGateway } from './supabaseModerationGateway';
 import { SupabaseSignalGateway } from './supabaseSignalGateway';
+import { SupabaseAccountLinkGateway } from './supabaseAccountLinkGateway';
 import { PHOTO_URL_SECONDS, SupabasePhotoGateway, type SignedUrlClient } from './supabasePhotoGateway';
 
 const client = (response: RpcResponse | Error) => {
@@ -345,5 +346,51 @@ describe('SupabaseSignalGateway', () => {
     const rpc = client({ data: null, error: null });
     await new SupabaseSignalGateway(rpc).decideSignal('s1', true, 'spam');
     expect(rpc.rpc).toHaveBeenCalledWith('admin_decide_signal', { p_signal_id: 's1', p_confirm: true, p_reason: 'spam' });
+  });
+});
+
+describe('SupabaseAccountLinkGateway', () => {
+  const base = {
+    id: 'l1', occurrences: 1, created_at: '2026-11-02T10:00:00.000001Z', last_seen_at: '2026-11-02T10:00:00Z',
+    cursor_created_at: '2026-11-02T10:00:00.000001Z',
+    a_id: 'u1', a_display_name: 'Olena', a_is_suspended: true, a_created_at: '2026-10-01T00:00:00Z',
+    b_id: 'u2', b_display_name: null, b_is_suspended: false, b_created_at: '2026-11-01T00:00:00Z',
+  };
+
+  it('maps each kind of evidence and both accounts', async () => {
+    const rpc = client({ data: [
+      { ...base, kind: 'same_photo', evidence: { bucket: 'profile-photos', path: 'u2/a.jpg', other_bucket: 'listing-photos',
+        other_path: 'u1/b.jpg', other_owner: 'u1', distance: 3 } },
+      { ...base, id: 'l2', kind: 'same_listing_text', evidence: { length: 120 } },
+      { ...base, id: 'l3', kind: 'same_device', evidence: {} },
+    ], error: null });
+    const gateway = new SupabaseAccountLinkGateway(rpc);
+    const result = await gateway.linkQueue({ createdAt: '2026-11-01T00:00:00.000001Z', id: 'l0' }, 10);
+    expect(rpc.rpc).toHaveBeenCalledWith('admin_link_queue', {
+      p_after_created_at: '2026-11-01T00:00:00.000001Z', p_after_id: 'l0', p_limit: 10,
+    });
+    expect(result.ok && result.value.map((l) => l.evidence)).toEqual([
+      { kind: 'same_photo', photo: { bucket: 'profile-photos', path: 'u2/a.jpg' },
+        otherPhoto: { bucket: 'listing-photos', path: 'u1/b.jpg' }, distance: 3 },
+      { kind: 'same_listing_text', length: 120 },
+      { kind: 'same_device' },
+    ]);
+    expect(result.ok && result.value[0]?.accounts).toEqual([
+      { id: 'u1', displayName: 'Olena', isSuspended: true, createdAt: new Date('2026-10-01T00:00:00Z') },
+      { id: 'u2', displayName: null, isSuspended: false, createdAt: new Date('2026-11-01T00:00:00Z') },
+    ]);
+    await gateway.linkQueue(null, 5);
+    expect(rpc.rpc).toHaveBeenLastCalledWith('admin_link_queue', { p_after_created_at: null, p_after_id: null, p_limit: 5 });
+  });
+
+  it('rejects evidence that does not match the kind', async () => {
+    const rpc = client({ data: [{ ...base, kind: 'same_photo', evidence: { length: 3 } }], error: null });
+    expect(await new SupabaseAccountLinkGateway(rpc).linkQueue(null, 5)).toEqual({ ok: false, error: 'unexpected' });
+  });
+
+  it('decides a link', async () => {
+    const rpc = client({ data: null, error: null });
+    await new SupabaseAccountLinkGateway(rpc).decideLink('l1', false, 'sisters');
+    expect(rpc.rpc).toHaveBeenCalledWith('admin_decide_link', { p_link_id: 'l1', p_same_person: false, p_reason: 'sisters' });
   });
 });
