@@ -5,6 +5,7 @@
   "dependencies": {
     "@expo/app-integrity": "~58.0.2",
     "@expo/ui": "~58.0.30",
+    "@sentry/react-native": "~8.28.1",
     "@supabase/supabase-js": "^2.119.2",
     "eslint-config-expo": "~58.0.4",
     "expo": "~58.1.0",

@@ -4,10 +4,13 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { deviceDb } from '../_shared/device-db.ts';
 import { guard, integrityMode, LIMITS } from '../_shared/device-guard.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
 const BUCKETS = ['listing-photos', 'profile-photos'];
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('delete-account', reporter, async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
   const authHeader = req.headers.get('Authorization') ?? '';
@@ -38,4 +41,4 @@ Deno.serve(async (req) => {
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) return new Response('Delete failed', { status: 500 });
   return new Response(null, { status: 204 });
-});
+}));

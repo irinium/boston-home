@@ -12,6 +12,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { environmentPolicy, verifyPurchase } from '../_shared/billing.ts';
 import { APP_STORE_HOSTS, appStoreGateway, databaseLedger, playGateway, urlsFrom } from '../_shared/billing-http.ts';
 import { json } from '../_shared/daily-http.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
 
@@ -33,7 +34,9 @@ const stores = {
 };
 const acceptsEnvironment = environmentPolicy(env('ALLOWED_PURCHASE_ENVIRONMENTS') || 'production', env('SANDBOX_TESTER_IDS'));
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('purchase-verify', reporter, async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
   const url = env('SUPABASE_URL');
@@ -57,4 +60,4 @@ Deno.serve(async (req) => {
     body,
   );
   return json(reply.body, reply.status);
-});
+}));

@@ -8,11 +8,14 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { json } from '../_shared/daily-http.ts';
 import { deleteInactiveAccounts } from '../_shared/retention.ts';
 import { hasBearer } from '../_shared/secret.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
 // Same buckets and folder layout as delete-account.
 const BUCKETS = ['listing-photos', 'profile-photos'];
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('retention-cleanup', reporter, async (req) => {
   if (!hasBearer(req.headers.get('Authorization'), Deno.env.get('RETENTION_CLEANUP_SECRET'))) {
     return json({ error: 'unauthorized' }, 401);
   }
@@ -48,4 +51,4 @@ Deno.serve(async (req) => {
     log,
   });
   return json(deletions);
-});
+}));

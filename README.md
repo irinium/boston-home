@@ -36,6 +36,7 @@ Each feature is documented in its own file in `docs/`:
 | Listings, search and the guest showcase | [docs/listings.md](docs/listings.md) |
 | Map of listings | [docs/map.md](docs/map.md) |
 | Meeting scheduling and repeat meetings | [docs/meetings.md](docs/meetings.md) |
+| Monitoring, crash reports and health checks | [docs/monitoring.md](docs/monitoring.md) |
 | Moderation and photo moderation | [docs/moderation.md](docs/moderation.md) |
 | Product analytics without trackers | [docs/product-analytics.md](docs/product-analytics.md) |
 | Push notifications without names | [docs/push-notifications.md](docs/push-notifications.md) |
