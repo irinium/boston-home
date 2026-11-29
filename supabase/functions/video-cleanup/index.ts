@@ -7,8 +7,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { dailyApi, json } from '../_shared/daily-http.ts';
 import { hasBearer } from '../_shared/secret.ts';
 import { closeQueuedRooms } from '../_shared/video.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('video-cleanup', reporter, async (req) => {
   if (!hasBearer(req.headers.get('Authorization'), Deno.env.get('VIDEO_CLEANUP_SECRET'))) {
     return json({ error: 'unauthorized' }, 401);
   }
@@ -33,4 +36,4 @@ Deno.serve(async (req) => {
     log: (message, detail) => console.error(message, detail),
   });
   return json(result);
-});
+}));

@@ -7,8 +7,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { handleDailyWebhook } from '../_shared/attendance.ts';
 import { json } from '../_shared/daily-http.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('daily-webhook', reporter, async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -30,4 +33,4 @@ Deno.serve(async (req) => {
     await req.text(),
   );
   return json(reply.body, reply.status);
-});
+}));

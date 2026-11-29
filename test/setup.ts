@@ -8,3 +8,6 @@ beforeAll(async () => {
   const i18n = require('@/i18n').default;
   await i18n.changeLanguage('en');
 });
+
+// The Sentry SDK ships ES modules and native code; tests only check what the app passes to it.
+jest.mock('@sentry/react-native', () => ({ init: jest.fn() }));

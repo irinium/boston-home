@@ -5,8 +5,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { corsHeaders, preflight } from '../_shared/cors.ts';
 import { exportMyData } from '../_shared/export.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('export-my-data', reporter, async (req) => {
   const allowedOrigins = Deno.env.get('ALLOWED_ORIGINS');
   const origin = req.headers.get('Origin');
   const cors = corsHeaders(allowedOrigins, origin);
@@ -54,4 +57,4 @@ Deno.serve(async (req) => {
     // Lets the browser read the file name from a cross-origin response.
     'Access-Control-Expose-Headers': 'Content-Disposition',
   });
-});
+}));
