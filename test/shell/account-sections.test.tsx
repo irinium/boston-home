@@ -37,6 +37,7 @@ it('shows the sections in screen order', async () => {
     'Who may send me requests',
     'My free time',
     'Safety tips',
+    'Help and support',
     'push toggle',
     'privacy card',
   ]);
@@ -46,6 +47,7 @@ it.each([
   ['My listing', '/editor'],
   ['My free time', '/availability'],
   ['Safety tips', '/safety'],
+  ['Help and support', '/support'],
 ])('%s opens %s', async (label, href) => {
   signIn();
   await render(<AccountSections />);
