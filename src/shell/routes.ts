@@ -28,4 +28,5 @@ export const routes: Route[] = [
   { name: 'rules', title: 'rules.title', modal: true, access: 'members' },
   { name: 'safety', title: 'safety.title', access: 'everyone' },
   { name: 'sign-in', title: 'auth.title', modal: true, access: 'guests' },
+  { name: 'support', title: 'support.title', access: 'everyone' },
 ];

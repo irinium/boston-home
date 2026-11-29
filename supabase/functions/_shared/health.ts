@@ -9,6 +9,7 @@ export type HealthReport = {
   email_backlog: number;
   email_failed: number;
   photo_hash_backlog: number;
+  moderator_alert_backlog: number;
 };
 
 export type Problem = {
@@ -26,6 +27,7 @@ export const THRESHOLDS = {
   email_backlog: 0,
   email_failed: 0,
   photo_hash_backlog: 0,
+  moderator_alert_backlog: 0,
 } as const;
 
 const COUNTS: { key: keyof typeof THRESHOLDS; level: Problem['level']; what: string }[] = [
@@ -35,6 +37,12 @@ const COUNTS: { key: keyof typeof THRESHOLDS; level: Problem['level']; what: str
   { key: 'email_backlog', level: 'error', what: 'emails overdue by more than 10 minutes (send-emails is not running)' },
   { key: 'email_failed', level: 'warning', what: 'emails that used up their attempts in the last day' },
   { key: 'photo_hash_backlog', level: 'warning', what: 'new photos not hashed after 10 minutes (photo-hash is not running)' },
+  // A serious report nobody hears about is a safety problem.
+  {
+    key: 'moderator_alert_backlog',
+    level: 'error',
+    what: 'serious-report alerts unsent after 15 minutes (moderator-alerts is not running, email fails or no moderator address)',
+  },
 ];
 
 export function evaluateHealth(report: HealthReport, thresholds: Record<keyof typeof THRESHOLDS, number> = THRESHOLDS): Problem[] {
