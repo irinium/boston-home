@@ -1,7 +1,7 @@
 // One-click unsubscribe from optional emails (the link in their footer and List-Unsubscribe).
 // Logic: ../_shared/unsubscribe.ts.
 // Deploy: supabase functions deploy email-unsubscribe --no-verify-jwt
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { handleUnsubscribe } from '../_shared/unsubscribe.ts';
 import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';

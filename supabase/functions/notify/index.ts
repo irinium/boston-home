@@ -6,7 +6,7 @@
 // EXPO_PUSH_URL (optional) points the function at a local stub instead of the Expo service.
 // Vault (read by the cron job): select vault.create_secret('<same random>', 'notify_secret');
 // (`project_url` is already stored for video-cleanup.)
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { json } from '../_shared/daily-http.ts';
 import { expoPushApi } from '../_shared/expo-push-http.ts';

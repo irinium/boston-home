@@ -2,7 +2,7 @@
 // accounts. Called every minute by pg_cron while work is waiting (see the migration).
 // Deploy: supabase functions deploy photo-hash --no-verify-jwt
 // Secrets: supabase secrets set PHOTO_HASH_SECRET=...
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
 
 import { json } from '../_shared/daily-http.ts';

@@ -2,7 +2,7 @@
 // which ends video access at once. Called every minute by pg_cron (see the migration).
 // Deploy: supabase functions deploy video-cleanup --no-verify-jwt
 // Secrets: supabase secrets set DAILY_API_KEY=... VIDEO_CLEANUP_SECRET=...
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { dailyApi, json } from '../_shared/daily-http.ts';
 import { hasBearer } from '../_shared/secret.ts';

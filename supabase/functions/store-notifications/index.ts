@@ -7,7 +7,7 @@
 //   PUBSUB_AUDIENCE (the audience set on the push subscription) and
 //   PUBSUB_SERVICE_ACCOUNT (the service account the subscription pushes as).
 // Local stubs (optional): APP_STORE_API_URLS, GOOGLE_CERTS_URL.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { handleAppStoreNotification, handlePlayNotification } from '../_shared/billing.ts';
 import { APP_STORE_HOSTS, appStoreGateway, databaseLedger, googlePushAuth, urlsFrom } from '../_shared/billing-http.ts';

@@ -1,6 +1,6 @@
 // Issues a one-time challenge for the next device check-in.
 // Deploy: supabase functions deploy device-challenge
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { json } from '../_shared/daily-http.ts';
 import { deviceDb } from '../_shared/device-db.ts';
