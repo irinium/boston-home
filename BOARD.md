@@ -99,7 +99,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T37] task | todo | - | - | Accountant and lawyer consult before registering the ТОВ: director-founder without salary, tax system (3rd group or general), paying foreign services (Supabase, Daily, Apple); controller role, DPIA for special-category data, EU representative (GDPR art. 27)
 - [T38] task | todo | - | - | Register the ТОВ in Diia about a month before release, open a bank account, request a D-U-N-S number, enrol Apple Developer and Google Play as an organisation (Apple review can take weeks)
 - [T39] task | todo | - | - | Move ownership and billing of Supabase, Daily, Expo/EAS, Cloudflare, Resend to the ТОВ; accept each provider's DPA; check the Supabase region is in the EU
-- [T40] task | review | legal-agent | #36 | Privacy policy and terms from the ТОВ: controller name and contact (privacy@ address, not a home address), processors list, retention, limitation of liability; waitlist form (#22) uses the same controller
+- [T40] task | review | legal-agent | #36 | Privacy policy and terms from the ТОВ: controller name and contact (privacy@ address, not a home address), processors list, retention, limitation of liability
 - [T41] task | todo | - | - | Keep paid_requests_enabled off until the ТОВ exists and B20-B23 are fixed; create the credit products in App Store Connect and Play Console only under the ТОВ accounts
 - [T42] task | todo | - | - | If any public release happens under the ФОП account: plan the Sign in with Apple user transfer (transfer identifiers) and team-scoped push and App Attest keys before moving the app to the ТОВ
 
