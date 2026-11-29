@@ -54,7 +54,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T20] task | review | map-agent | #24 | Best match sort and saved filters — percentage of the owner's conditions the searcher matches, sort by it, save a filter set and reopen it; computed server-side from the existing filter fields
 - [T21] task | review | map-agent | #17 | Hide my listing in my country — an option to hide the listing from searchers located in chosen countries (risk where such households are persecuted)
 - [T22] task | done | legal-agent | #21 | Safety section and first-meeting checklist — tips screen (public place, no money, no address) and a short checklist shown before the first video meeting with a person
-- [T23] task | review | legal-agent | #20 | Data retention jobs — pg_cron deletes declined and expired requests after 30 days and inactive accounts after 12 months (push and in-app warning 30 days before); covered by DB tests
+- [T23] task | done | legal-agent | #20 | Data retention jobs — pg_cron deletes declined and expired requests after 30 days and inactive accounts after 12 months (push and in-app warning 30 days before); covered by DB tests
 - [T24] task | done | moderation-agent | #16 | Photo moderation — new photos enter a review queue before guests or members see them, duplicate photo detection by perceptual hash across accounts, flagged items in the admin panel (#6)
 - [T25] task | review | credits-agent | #19 | More sign-in options — Google and one-time email code next to Sign in with Apple, with OTP rate limits — includes T28 (CAPTCHA, #34 merged into this branch)
 - [T26] task | review | push-agent | #22 | Waitlist landing page — neutral static page with an email waitlist stored in Supabase, no ad trackers, UA and EN
@@ -99,7 +99,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T37] task | todo | - | - | Accountant and lawyer consult before registering the ТОВ: director-founder without salary, tax system (3rd group or general), paying foreign services (Supabase, Daily, Apple); controller role, DPIA for special-category data, EU representative (GDPR art. 27)
 - [T38] task | todo | - | - | Register the ТОВ in Diia about a month before release, open a bank account, request a D-U-N-S number, enrol Apple Developer and Google Play as an organisation (Apple review can take weeks)
 - [T39] task | todo | - | - | Move ownership and billing of Supabase, Daily, Expo/EAS, Cloudflare, Resend to the ТОВ; accept each provider's DPA; check the Supabase region is in the EU
-- [T40] task | todo | - | - | Privacy policy and terms from the ТОВ: controller name and contact (privacy@ address, not a home address), processors list, retention, limitation of liability; waitlist form (#22) uses the same controller
+- [T40] task | in_progress | legal-agent | - | Privacy policy and terms from the ТОВ: controller name and contact (privacy@ address, not a home address), processors list, retention, limitation of liability; waitlist form (#22) uses the same controller
 - [T41] task | todo | - | - | Keep paid_requests_enabled off until the ТОВ exists and B20-B23 are fixed; create the credit products in App Store Connect and Play Console only under the ТОВ accounts
 - [T42] task | todo | - | - | If any public release happens under the ФОП account: plan the Sign in with Apple user transfer (transfer identifiers) and team-scoped push and App Attest keys before moving the app to the ТОВ
 
