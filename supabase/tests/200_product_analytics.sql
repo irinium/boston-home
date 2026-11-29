@@ -13,6 +13,8 @@ $$;
 
 -- sign-ups and listings
 insert into auth.users (id) values ('00000000-0000-0000-0000-000000000071'), ('00000000-0000-0000-0000-000000000072');
+-- Requests reach only listings whose owner gave the art. 9 consent (190_community_rules.sql).
+insert into public.listing_consents (user_id, policy_version) values ('00000000-0000-0000-0000-000000000071', 1);
 select t.ok(t.counted('sign_up') = 2, 'each new account counts as a sign-up');
 insert into public.listings (owner_id, status, title, country_code, city)
 values ('00000000-0000-0000-0000-000000000071', 'draft', 'Room by the river', 'PL', 'Kraków');

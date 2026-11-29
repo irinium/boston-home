@@ -11,6 +11,13 @@ update public.profiles set verification_status = 'verified', display_name = 'Mem
   photo_path = id || '/face.jpg', created_at = now() - interval '30 days'
 where id::text like '00000000-0000-0000-0000-0000000000__' and right(id::text, 2) between '21' and '42';
 update public.profiles set created_at = now() - interval '2 hours' where id = '00000000-0000-0000-0000-000000000025';
+-- They passed the sign-up gate, and the owners gave the art. 9 consent (190_community_rules.sql).
+insert into public.rules_acceptances (user_id, rules_version, adult_confirmed)
+select id, 1, true from public.profiles
+where id::text like '00000000-0000-0000-0000-0000000000__' and right(id::text, 2) between '21' and '42';
+insert into public.listing_consents (user_id, policy_version)
+select id, 1 from public.profiles
+where id::text like '00000000-0000-0000-0000-0000000000__' and right(id::text, 2) between '21' and '42';
 insert into public.listings (owner_id, status, title, country_code, city, approx_lat, approx_lng)
 select ('00000000-0000-0000-0000-0000000000' || o)::uuid, 'active', 'Listing ' || o, 'PL', 'Kraków', 50.0614, 19.9366
 from unnest(array['31','32','33','34','35','36','37','38','39','40','41','42']) o;

@@ -10,6 +10,9 @@ insert into auth.users (id, created_at) values
 update public.profiles set verification_status = 'verified', display_name = 'Map ' || right(id::text, 1),
   age_band = '25_34', photo_path = id || '/face.jpg', languages = '{pt}'
 where id::text like '00000000-0000-0000-0000-0000000000d_';
+-- Listings are shown only while their owner's art. 9 consent is in force (190_community_rules.sql).
+insert into public.listing_consents (user_id, policy_version)
+select id, 1 from public.profiles where id::text like '00000000-0000-0000-0000-0000000000d_';
 insert into public.listings (owner_id, status, title, country_code, city, approx_lat, approx_lng, has_children, children_count, smoking, photo_paths)
 values
   ('00000000-0000-0000-0000-0000000000d1', 'active', 'Mia', 'PT', 'Lisboa', 38.7223, -9.1393, false, 0, 'no', '{}'),

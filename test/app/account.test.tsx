@@ -16,6 +16,7 @@ jest.mock('@/features/notifications', () => {
   const { Text } = require('react-native');
   return { pushService: { forget: jest.fn(async () => {}) }, PushToggle: () => <Text>push toggle</Text> };
 });
+jest.mock('@/features/consent/api', () => ({ myListingConsent: jest.fn(async () => ({ current_version: 1, given: false, given_at: null, policy_version: null })) }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 
 const pick = ImagePicker.launchImageLibraryAsync as jest.Mock;

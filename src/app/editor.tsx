@@ -8,6 +8,9 @@ import { MultiChoice, SingleChoice, Toggle } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Field, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { ConsentToggle } from '@/features/consent/components/consent-toggle';
+import { useListingConsent } from '@/features/consent/use-listing-consent';
+import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { getMyListing, pauseMyListing, saveMyListing, uploadPhoto } from '@/lib/api';
 import { roughLocation } from '@/lib/location';
 import {
@@ -39,6 +42,8 @@ export default function EditorScreen() {
   const [locationDenied, setLocationDenied] = useState(false);
   const [active, setActive] = useState(false);
   const canPublish = account?.trusted === true;
+  const rulesGate = useRulesGate();
+  const consent = useListingConsent();
 
   useEffect(() => {
     getMyListing(me).then((row) => {
@@ -100,9 +105,11 @@ export default function EditorScreen() {
     ]);
 
   const save = async (publish: boolean) => {
+    if (publish && !(await rulesGate.ensure())) return;
     setBusy(true);
     setError(false);
     try {
+      if (publish) await consent.record();
       await saveMyListing(me, draft, publish);
       await refreshAccount();
       router.back();
@@ -294,7 +301,12 @@ export default function EditorScreen() {
           <Button label={t('editor.addPhoto')} variant="secondary" onPress={addPhoto} disabled={busy} />
         )}
         {!canPublish && <ThemedText themeColor="textSecondary">{t('editor.needsVerification')}</ThemedText>}
-        <Button label={active ? t('common.save') : t('editor.publish')} onPress={() => save(true)} disabled={busy || !canPublish} />
+        <ConsentToggle need={consent.need} value={consent.ticked} onChange={consent.setTicked} active={active} />
+        <Button
+          label={active ? t('common.save') : t('editor.publish')}
+          onPress={() => save(true)}
+          disabled={busy || !canPublish || !consent.canPublish}
+        />
         {active ? (
           <Button label={t('editor.pause')} variant="danger" onPress={pause} disabled={busy} />
         ) : (

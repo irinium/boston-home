@@ -8,6 +8,7 @@ import { mockRouter } from '../expo-router-mock';
 
 jest.mock('@/features/legal/api');
 jest.mock('@/features/legal/deliver');
+jest.mock('@/features/consent/api', () => ({ myListingConsent: jest.fn(async () => ({ current_version: 1, given: false, given_at: null, policy_version: null })) }));
 
 const fetchExport = fetchMyDataExport as jest.Mock;
 const deliver = deliverExport as jest.Mock;

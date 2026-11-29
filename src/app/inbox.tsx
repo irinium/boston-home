@@ -7,6 +7,7 @@ import { Alert, FlatList, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Chip, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { useFirstMeetingGate } from '@/features/safety/use-first-meeting-gate';
 import { cancelMeeting, displayNames, joinMeeting, myMeetings, myRequests, respondToRequest } from '@/lib/api';
 import { errorCode } from '@/lib/format';
@@ -25,6 +26,7 @@ export default function InboxScreen() {
   const [names, setNames] = useState<Record<string, string>>({});
   const [now, setNow] = useState(() => Date.now());
   const safety = useFirstMeetingGate(me);
+  const rulesGate = useRulesGate();
 
   // Re-evaluate Join buttons every 30 s, so a room opens without leaving the screen.
   useEffect(() => {
@@ -140,7 +142,7 @@ export default function InboxScreen() {
             {item.message.length > 0 && <ThemedText>{item.message}</ThemedText>}
             {tab === 'incoming' && item.status === 'pending' && (
               <View style={{ gap: Spacing.two }}>
-                <Button label={t('inbox.accept')} onPress={() => run(() => respondToRequest(item.id, true))} />
+                <Button label={t('inbox.accept')} onPress={async () => (await rulesGate.ensure()) && run(() => respondToRequest(item.id, true))} />
                 <Button
                   label={t('inbox.decline')}
                   variant="secondary"

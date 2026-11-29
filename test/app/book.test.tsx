@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
 import BookMeetingScreen from '@/app/book/[requestId]';
+import { myRulesStatus } from '@/features/rules/api';
 import { ApiError, bookableStarts, bookMeeting, meetingPrice } from '@/lib/api';
 
 import { mockAuth } from '../auth-mock';
@@ -14,6 +15,7 @@ jest.mock('@/lib/api', () => ({
   bookMeeting: jest.fn(),
   meetingPrice: jest.fn(),
 }));
+jest.mock('@/features/rules/api', () => ({ myRulesStatus: jest.fn() }));
 jest.mock('@/providers/auth', () => require('../auth-mock'));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
@@ -31,6 +33,7 @@ beforeEach(() => {
   (bookableStarts as jest.Mock).mockResolvedValue([start, new Date(start.getTime() + 1_800_000)]);
   (meetingPrice as jest.Mock).mockResolvedValue(0);
   (bookMeeting as jest.Mock).mockResolvedValue('m1');
+  (myRulesStatus as jest.Mock).mockResolvedValue({ current_version: 1, accepted: true, accepted_at: '2026-11-01T00:00:00Z' });
 });
 
 it('offers the starts the database allows and books one', async () => {
@@ -94,4 +97,13 @@ it('treats a price it cannot read as free', async () => {
   await fireEvent.press((await screen.findAllByRole('checkbox'))[0]);
   await fireEvent.press(screen.getByText('Book'));
   expect(bookMeeting).toHaveBeenCalled();
+});
+
+it('asks for the community rules before booking when they are not accepted', async () => {
+  (myRulesStatus as jest.Mock).mockResolvedValue({ current_version: 1, accepted: false, accepted_at: null });
+  await render(<BookMeetingScreen />);
+  await fireEvent.press((await screen.findAllByRole('checkbox'))[0]);
+  await fireEvent.press(screen.getByText('Book'));
+  expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/rules', params: { need: 'accept' } });
+  expect(bookMeeting).not.toHaveBeenCalled();
 });
