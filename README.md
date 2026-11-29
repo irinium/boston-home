@@ -34,6 +34,7 @@ Each feature is documented in its own file in `docs/`:
 | Moderation and photo moderation | [docs/moderation.md](docs/moderation.md) |
 | Push notifications without names | [docs/push-notifications.md](docs/push-notifications.md) |
 | Reports | [docs/reports.md](docs/reports.md) |
+| Who may send me requests | [docs/request-controls.md](docs/request-controls.md) |
 | Connection requests and credits | [docs/requests.md](docs/requests.md) |
 | Security principles that hold across the app | [docs/security.md](docs/security.md) |
 | Video meetings (Daily) | [docs/video-meetings.md](docs/video-meetings.md) |

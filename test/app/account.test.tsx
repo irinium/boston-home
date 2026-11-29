@@ -176,3 +176,13 @@ it('links to the credits screen', async () => {
   await fireEvent.press(screen.getByText('Buy credits'));
   expect(mockRouter.push).toHaveBeenCalledWith('/credits');
 });
+
+it('opens the request settings only for members who have a listing', async () => {
+  signIn({ has_listing: false });
+  await render(<AccountScreen />);
+  expect(screen.queryByText('Who may send me requests')).toBeNull();
+  signIn({ has_listing: true });
+  await render(<AccountScreen />);
+  await fireEvent.press(screen.getByText('Who may send me requests'));
+  expect(mockRouter.push).toHaveBeenCalledWith('/request-settings');
+});
