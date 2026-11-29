@@ -48,3 +48,9 @@ export async function verifyEmailCode(email: string, code: string): Promise<void
   const { error } = await supabase.auth.verifyOtp({ email: normalizeEmail(email), token: code.trim(), type: 'email' });
   if (error) throw error;
 }
+
+/** Local test accounts only (supabase/seed.sql); the form that calls it is in dev-password-sign-in.tsx. */
+export async function signInWithPassword(email: string, password: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
+  if (error) throw error;
+}

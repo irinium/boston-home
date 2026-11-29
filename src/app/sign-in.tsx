@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Field, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { CaptchaWidget } from '@/features/auth/captcha-widget';
+import { DevPasswordSignIn } from '@/features/auth/dev-password-sign-in';
 import { captchaConfig } from '@/features/auth/domain/captcha';
 import { authErrorCode, CODE_LENGTH } from '@/features/auth/domain/email-code';
 import { useEmailCode } from '@/features/auth/use-email-code';
@@ -153,6 +154,8 @@ export default function SignInScreen() {
             {form.error && <ThemedText themeColor="danger">{t(`signIn.errors.${form.error}`)}</ThemedText>}
           </View>
         )}
+
+        <DevPasswordSignIn onSignedIn={done} />
 
         <LegalLinks notice={t('legal.signInNotice')} withSupport />
       </ScrollView>
