@@ -40,6 +40,7 @@ Each feature is documented in its own file in `docs/`:
 | Who may send me requests | [docs/request-controls.md](docs/request-controls.md) |
 | Connection requests and credits | [docs/requests.md](docs/requests.md) |
 | Security principles that hold across the app | [docs/security.md](docs/security.md) |
+| Sign-in: Apple, Google and a one-time code by email | [docs/sign-in.md](docs/sign-in.md) |
 | Transactional emails (T29) | [docs/transactional-emails.md](docs/transactional-emails.md) |
 | Video meetings (Daily) | [docs/video-meetings.md](docs/video-meetings.md) |
 
