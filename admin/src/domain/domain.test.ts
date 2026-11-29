@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeAccount } from '../../test/fakes';
+import { addDays, percent, summarize, toDay } from './analytics';
 import { availableAccountActions, isAutomaticSuspension } from './account';
 import { parseEmail, parseOtp } from './email';
 import { errorCodeFromMessage } from './errors';
@@ -137,5 +138,30 @@ describe('account links', () => {
     expect(isPossibleEvasion(makeLink({ accounts: [active, { ...active, id: 'b' }] }))).toBe(false);
     expect(isPossibleEvasion(makeLink({ accounts: [{ ...active, isSuspended: true }, { ...active, id: 'b' }] }))).toBe(true);
     expect(isPossibleEvasion(makeLink({ accounts: [{ ...active, isSuspended: true }, { ...active, id: 'b', isSuspended: true }] }))).toBe(false);
+  });
+});
+
+describe('analytics', () => {
+  it('counts days in UTC', () => {
+    expect(toDay(new Date('2026-11-29T23:30:00-02:00'))).toBe('2026-11-30');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  });
+
+  it('sums the range and fills every day, newest first', () => {
+    const summary = summarize([
+      { day: '2026-11-03', metric: 'sign_up', count: 2 },
+      { day: '2026-11-01', metric: 'sign_up', count: 1 },
+      { day: '2026-11-01', metric: 'meeting_met', count: 1 },
+      { day: '2026-10-31', metric: 'sign_up', count: 9 },
+    ], '2026-11-01', '2026-11-03');
+    expect(summary.totals).toMatchObject({ sign_up: 3, meeting_met: 1, request_sent: 0 });
+    expect(summary.days.map((d) => d.day)).toEqual(['2026-11-03', '2026-11-02', '2026-11-01']);
+    expect(summary.days[1]!.counts.sign_up).toBe(0);
+  });
+
+  it('gives a percent only when there is something to divide by', () => {
+    expect(percent(1, 3)).toBe(33);
+    expect(percent(0, 0)).toBeNull();
   });
 });

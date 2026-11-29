@@ -37,6 +37,7 @@ Each feature is documented in its own file in `docs/`:
 | Map of listings | [docs/map.md](docs/map.md) |
 | Meeting scheduling and repeat meetings | [docs/meetings.md](docs/meetings.md) |
 | Moderation and photo moderation | [docs/moderation.md](docs/moderation.md) |
+| Product analytics without trackers | [docs/product-analytics.md](docs/product-analytics.md) |
 | Push notifications without names | [docs/push-notifications.md](docs/push-notifications.md) |
 | Reports | [docs/reports.md](docs/reports.md) |
 | Who may send me requests | [docs/request-controls.md](docs/request-controls.md) |
