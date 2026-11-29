@@ -12,7 +12,8 @@ const uk: LegalDocument = {
     {
       heading: '1. Хто відповідає за ваші дані',
       paragraphs: [
-        'Контролер даних: [повне ім’я або назва компанії, адреса]. Контакт з питань приватності: [email].',
+        'Контролер даних: фізична особа-підприємець [повне ім’я], [адреса]. Контакт з питань приватності: [email].',
+        'Так буде під час закритого тестування. До публічного релізу контролером стане ТОВ «[назва]» (код ЄДРПОУ [код], [адреса]). Ми оновимо цю політику і повідомимо вас про це в застосунку.',
         'Ця політика пояснює, які дані збирає застосунок Boston Home, навіщо, де вони зберігаються і які у вас права за Загальним регламентом ЄС про захист даних (GDPR) та швейцарським Законом про захист даних (FADP).',
       ],
     },
@@ -93,7 +94,8 @@ const en: LegalDocument = {
     {
       heading: '1. Who is responsible for your data',
       paragraphs: [
-        'Controller: [full name or company name, address]. Privacy contact: [email].',
+        'Controller: [full name], a sole proprietor (FOP) registered in Ukraine, [address]. Privacy contact: [email].',
+        'This applies during closed testing. Before the public release the controller becomes [company name] LLC (TOV, EDRPOU code [code], [address]). We will update this policy and tell you in the app.',
         'This policy explains what data the Boston Home app collects, why, where it is stored, and your rights under the EU General Data Protection Regulation (GDPR) and the Swiss Federal Act on Data Protection (FADP).',
       ],
     },
