@@ -8,8 +8,11 @@ import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
 import { json } from '../_shared/daily-http.ts';
 import { hashPendingPhotos } from '../_shared/photo-hash.ts';
 import { hasBearer } from '../_shared/secret.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('photo-hash', reporter, async (req) => {
   if (!hasBearer(req.headers.get('Authorization'), Deno.env.get('PHOTO_HASH_SECRET'))) {
     return json({ error: 'unauthorized' }, 401);
   }
@@ -51,4 +54,4 @@ Deno.serve(async (req) => {
     log: (message, detail) => console.error(message, detail),
   });
   return json(result);
-});
+}));

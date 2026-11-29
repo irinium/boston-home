@@ -9,7 +9,11 @@ import { usePushRegistration } from '@/features/notifications';
 import { useExportCleanup } from '@/features/legal/deliver';
 import { useActivityHeartbeat } from '@/features/retention/use-activity-heartbeat';
 import { useEmailLocale } from '@/features/emails';
+import { startCrashReports } from '@/lib/monitoring';
 import { AuthProvider, useAuth } from '@/providers/auth';
+
+// Before the first render, so a crash while starting up is reported too.
+startCrashReports();
 
 function RootStack() {
   const { t } = useTranslation();

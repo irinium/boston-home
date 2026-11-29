@@ -12,6 +12,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { handleAppStoreNotification, handlePlayNotification } from '../_shared/billing.ts';
 import { APP_STORE_HOSTS, appStoreGateway, databaseLedger, googlePushAuth, urlsFrom } from '../_shared/billing-http.ts';
 import { json } from '../_shared/daily-http.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
 
@@ -31,7 +32,9 @@ const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY')
 const ledger = databaseLedger((fn, args) => admin.rpc(fn, args));
 const log = (message: string, detail?: unknown) => console.error(message, detail);
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('store-notifications', reporter, async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   const path = new URL(req.url).pathname;
   const body = await req.json().catch(() => null);
@@ -46,4 +49,4 @@ Deno.serve(async (req) => {
     return json(reply.body, reply.status);
   }
   return json({ error: 'not_found' }, 404);
-});
+}));

@@ -5,8 +5,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { json } from '../_shared/daily-http.ts';
 import { deviceDb } from '../_shared/device-db.ts';
 import { guard, integrityMode, LIMITS } from '../_shared/device-guard.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('device-challenge', reporter, async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
   const url = Deno.env.get('SUPABASE_URL')!;
@@ -32,4 +35,4 @@ Deno.serve(async (req) => {
     log('issue_device_challenge failed', String(e));
     return json({ error: 'failed' }, 500);
   }
-});
+}));

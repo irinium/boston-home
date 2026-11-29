@@ -10,6 +10,7 @@ import { checkIn, DEVICE_BAN_MAX_AGE_MONTHS } from '../_shared/device-check-in.t
 import { deviceDb } from '../_shared/device-db.ts';
 import { guard, integrityMode, LIMITS } from '../_shared/device-guard.ts';
 import { deviceCheckApi, deviceUrlsFrom, googleAccessToken, playIntegrityApi } from '../_shared/device-http.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
 const env = (name: string) => Deno.env.get(name);
 const urls = deviceUrlsFrom(env);
@@ -29,7 +30,9 @@ const play = serviceAccount
     )
   : null;
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('device-check-in', reporter, async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
   const url = env('SUPABASE_URL')!;
@@ -73,4 +76,4 @@ Deno.serve(async (req) => {
     log('device check-in failed', String(e));
     return json({ error: 'failed' }, 500);
   }
-});
+}));

@@ -9,10 +9,13 @@ import { json } from '../_shared/daily-http.ts';
 import { sendDueEmails, type QueuedEmail } from '../_shared/emails.ts';
 import { resendSender } from '../_shared/resend-http.ts';
 import { hasBearer } from '../_shared/secret.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('send-emails', reporter, async (req) => {
   if (!hasBearer(req.headers.get('Authorization'), env('SEND_EMAILS_SECRET'))) {
     return json({ error: 'unauthorized' }, 401);
   }
@@ -37,4 +40,4 @@ Deno.serve(async (req) => {
     log: (message, detail) => console.error(message, detail),
   });
   return json(result);
-});
+}));

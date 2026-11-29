@@ -7,8 +7,11 @@ import { dailyApi, json } from '../_shared/daily-http.ts';
 import { deviceDb } from '../_shared/device-db.ts';
 import { guard, integrityMode, LIMITS } from '../_shared/device-guard.ts';
 import { joinMeeting } from '../_shared/video.ts';
+import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
 
-Deno.serve(async (req) => {
+const reporter = reporterFromEnv((name) => Deno.env.get(name));
+
+Deno.serve(withErrorReporting('meeting-join', reporter, async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
   const url = Deno.env.get('SUPABASE_URL')!;
@@ -42,4 +45,4 @@ Deno.serve(async (req) => {
     meetingId,
   );
   return json(reply.body, reply.status);
-});
+}));
