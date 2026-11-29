@@ -12,7 +12,7 @@ const uk: LegalDocument = {
     {
       heading: '1. Про сервіс',
       paragraphs: [
-        'Boston Home допомагає жінкам знайти партнерку для спільного життя і побуту («бостонський шлюб»). Сервіс надає [повне ім’я або назва компанії, адреса]. Користуючись застосунком, ви приймаєте ці умови і Політику конфіденційності.',
+        'Boston Home допомагає жінкам знайти партнерку для спільного життя і побуту («бостонський шлюб»). Під час закритого тестування сервіс надає фізична особа-підприємець [повне ім’я], [адреса], а з публічного релізу ТОВ «[назва]» (код ЄДРПОУ [код], [адреса]). Користуючись застосунком, ви приймаєте ці умови і Політику конфіденційності.',
       ],
     },
     {
@@ -76,7 +76,7 @@ const en: LegalDocument = {
     {
       heading: '1. About the service',
       paragraphs: [
-        'Boston Home helps women find a partner to share a life and a home with (a “Boston marriage”). The service is provided by [full name or company name, address]. By using the app you accept these terms and the Privacy Policy.',
+        'Boston Home helps women find a partner to share a life and a home with (a “Boston marriage”). During closed testing the service is provided by [full name], a sole proprietor (FOP) registered in Ukraine, [address]; from the public release by [company name] LLC (TOV, EDRPOU code [code], [address]). By using the app you accept these terms and the Privacy Policy.',
       ],
     },
     {
