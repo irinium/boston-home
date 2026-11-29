@@ -4,6 +4,7 @@ import type { AdminAccess } from '../domain/access';
 import type { AccountSummary } from '../domain/account';
 import { MODERATION_ACTIONS, type AuditEntry } from '../domain/auditLog';
 import { PHOTO_BUCKETS, type QueuedPhoto } from '../domain/photo';
+import { SIGNAL_KINDS, type BehaviourSignal, type SignalEvidence } from '../domain/signal';
 import { REPORT_REASONS, REPORT_STATUSES, type QueuedReport } from '../domain/report';
 
 const timestamp = z.string().transform((value, ctx) => {
@@ -173,6 +174,68 @@ const photoRow = z
   }));
 
 export const photoQueueSchema = z.array(photoRow);
+
+const count = z.number().int().nonnegative();
+const sameTextSchema = z.object({ recipients: count, days: count, message: z.string() }).optional();
+const detailsSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('request_burst'), requests: count, minutes: count, same_text: sameTextSchema }),
+  z.object({
+    kind: z.literal('new_account_burst'), requests: count, minutes: count, account_hours: count, same_text: sameTextSchema,
+  }),
+  z.object({ kind: z.literal('contact_attempt'), attempts: count, hours: count, message: z.string() }),
+  z.object({ kind: z.literal('link_in_text'), source: z.enum(['request', 'listing']), message: z.string() }),
+  z.object({ kind: z.literal('reports'), reporters: count, days: count }),
+]);
+
+function toEvidence(d: z.infer<typeof detailsSchema>): SignalEvidence {
+  switch (d.kind) {
+    case 'request_burst':
+      return { kind: d.kind, requests: d.requests, minutes: d.minutes, sameText: d.same_text ?? null };
+    case 'new_account_burst':
+      return {
+        kind: d.kind, requests: d.requests, minutes: d.minutes, accountHours: d.account_hours,
+        sameText: d.same_text ?? null,
+      };
+    default:
+      return d;
+  }
+}
+
+const signalRow = z
+  .object({
+    id: z.string(),
+    user_id: z.string(),
+    display_name: text,
+    is_suspended: z.boolean(),
+    kind: z.enum(SIGNAL_KINDS),
+    occurrences: z.number().int().positive(),
+    details: z.record(z.string(), z.unknown()),
+    created_at: timestamp,
+    last_seen_at: timestamp,
+    cursor_created_at: z.string(),
+    open_reports: count,
+  })
+  .transform((s, ctx): BehaviourSignal => {
+    const evidence = detailsSchema.safeParse({ ...s.details, kind: s.kind });
+    if (!evidence.success) {
+      ctx.addIssue({ code: 'custom', message: 'invalid signal details' });
+      return z.NEVER;
+    }
+    return {
+      id: s.id,
+      userId: s.user_id,
+      displayName: s.display_name,
+      isSuspended: s.is_suspended,
+      evidence: toEvidence(evidence.data),
+      occurrences: s.occurrences,
+      createdAt: s.created_at,
+      lastSeenAt: s.last_seen_at,
+      cursorCreatedAt: s.cursor_created_at,
+      openReports: s.open_reports,
+    };
+  });
+
+export const signalQueueSchema = z.array(signalRow);
 
 export const whoamiSchema = z
   .object({ is_admin: z.boolean(), mfa_verified: z.boolean() })

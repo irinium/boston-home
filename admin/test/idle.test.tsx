@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../src/application/authService';
 import { ModerationService } from '../src/application/moderationService';
 import { PhotoModerationService } from '../src/application/photoModerationService';
+import { SignalService } from '../src/application/signalService';
 import { App, IDLE_SIGN_OUT_MS } from '../src/ui/App';
-import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway } from './fakes';
+import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway } from './fakes';
 
 describe('idle sign-out', () => {
   beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
@@ -18,6 +19,7 @@ describe('idle sign-out', () => {
     const services = {
       moderation: new ModerationService(new FakeModerationGateway()),
       photos: new PhotoModerationService(new FakePhotoGateway()),
+      signals: new SignalService(new FakeSignalGateway()),
       auth: new AuthService(auth),
     };
     render(<App services={services} initialLanguage="en" />);

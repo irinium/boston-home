@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, makeAccount, makePhoto, makeReport } from '../../test/fakes';
+import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, makeAccount, makePhoto, makeReport, makeSignal } from '../../test/fakes';
+import { SignalService } from './signalService';
 import { PhotoModerationService } from './photoModerationService';
 import { AuthService } from './authService';
 import { ModerationService, PAGE_SIZE } from './moderationService';
@@ -226,5 +227,40 @@ describe('PhotoModerationService', () => {
   it('gets a signed link', async () => {
     expect(await service.photoUrl({ bucket: 'profile-photos', path: 'u/a.jpg' }))
       .toEqual({ ok: true, value: 'https://storage.test/profile-photos/u/a.jpg?token=x' });
+  });
+});
+
+describe('SignalService', () => {
+  let gateway: FakeSignalGateway;
+  let service: SignalService;
+
+  beforeEach(() => {
+    gateway = new FakeSignalGateway();
+    service = new SignalService(gateway, 2);
+  });
+
+  it('pages oldest first with an exact cursor', async () => {
+    gateway.signals = [3, 1, 2].map((d) => makeSignal({ id: `s${d}`, createdAt: new Date(`2026-11-0${d}`) }));
+    const first = await service.loadQueue();
+    expect(first.ok && first.value.rows.map((s) => s.id)).toEqual(['s1', 's2']);
+    expect(first.ok && first.value.next).toEqual({ createdAt: '2026-11-02T00:00:00.000Z', id: 's2' });
+    const second = await service.loadQueue(first.ok ? first.value.next : null);
+    expect(second.ok && second.value.rows.map((s) => s.id)).toEqual(['s3']);
+    expect(second.ok && second.value.next).toBeNull();
+    gateway.failWith = 'not_admin';
+    expect(await service.loadQueue()).toEqual({ ok: false, error: 'not_admin' });
+  });
+
+  it('needs a reason for both decisions', async () => {
+    gateway.signals = [makeSignal({ id: 's1' }), makeSignal({ id: 's2' })];
+    expect(await service.confirm('s1', 'x')).toEqual({ ok: false, error: 'reason_required' });
+    expect(await service.clear('s1', '')).toEqual({ ok: false, error: 'reason_required' });
+    expect((await service.confirm('s1', ' spam ')).ok).toBe(true);
+    expect((await service.clear('s2', 'a false alarm')).ok).toBe(true);
+    expect(await service.clear('s2', 'again')).toEqual({ ok: false, error: 'signal_not_open' });
+    expect(gateway.decisions).toEqual([
+      { id: 's1', confirm: true, reason: 'spam' },
+      { id: 's2', confirm: false, reason: 'a false alarm' },
+    ]);
   });
 });

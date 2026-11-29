@@ -5,13 +5,15 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { AuthService } from '../src/application/authService';
 import { ModerationService } from '../src/application/moderationService';
 import { PhotoModerationService } from '../src/application/photoModerationService';
+import { SignalService } from '../src/application/signalService';
 import type { Language } from '../src/i18n/i18n';
 import { App } from '../src/ui/App';
-import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, makeAccount, makePhoto, makeReport } from './fakes';
+import { FakeAuthGateway, FakeModerationGateway, FakePhotoGateway, FakeSignalGateway, makeAccount, makePhoto, makeReport, makeSignal } from './fakes';
 
 let moderation: FakeModerationGateway;
 let auth: FakeAuthGateway;
 let photoGateway: FakePhotoGateway;
+let signalGateway: FakeSignalGateway;
 
 function renderApp({ signedIn = true, language = 'en' as Language, pageSize = 50 } = {}) {
   if (signedIn) {
@@ -21,6 +23,7 @@ function renderApp({ signedIn = true, language = 'en' as Language, pageSize = 50
   const services = {
     moderation: new ModerationService(moderation, pageSize),
     photos: new PhotoModerationService(photoGateway, pageSize),
+    signals: new SignalService(signalGateway, pageSize),
     auth: new AuthService(auth),
   };
   return { user: userEvent.setup(), ...render(<App services={services} initialLanguage={language} />) };
@@ -30,6 +33,7 @@ beforeEach(() => {
   moderation = new FakeModerationGateway();
   auth = new FakeAuthGateway();
   photoGateway = new FakePhotoGateway();
+  signalGateway = new FakeSignalGateway();
   moderation.accounts.set('user-1', makeAccount());
 });
 
@@ -350,6 +354,95 @@ describe('photo review', () => {
     photoGateway.failWith = 'network';
     const { user } = renderApp();
     await user.click(await screen.findByRole('button', { name: 'Photos' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server.');
+  });
+});
+
+describe('navigation', () => {
+  it('shows each section once', async () => {
+    renderApp();
+    const nav = await screen.findByRole('navigation');
+    const names = within(nav).getAllByRole('button').map((b) => b.textContent);
+    expect(names).toEqual(['Reports', 'Photos', 'Signals', 'Audit log', 'Sign out']);
+  });
+});
+
+describe('suspicious behaviour', () => {
+  it('describes each signal and confirms one with a reason', async () => {
+    const sameText = { recipients: 11, days: 7, message: 'Hello dear, share a home with me' };
+    signalGateway.signals = [
+      makeSignal({ id: 's1', occurrences: 3, isSuspended: true, createdAt: new Date('2026-11-01') }),
+      makeSignal({
+        id: 's2', userId: 'user-2', displayName: null, openReports: 2, createdAt: new Date('2026-11-02'),
+        evidence: { kind: 'new_account_burst', requests: 3, minutes: 60, accountHours: 2, sameText },
+      }),
+      makeSignal({
+        id: 's3', createdAt: new Date('2026-11-03'),
+        evidence: { kind: 'contact_attempt', attempts: 3, hours: 24, message: 'call me 0501234567' },
+      }),
+      makeSignal({
+        id: 's4', createdAt: new Date('2026-11-04'),
+        evidence: { kind: 'link_in_text', source: 'request', message: 'photos at https://example.com' },
+      }),
+      makeSignal({
+        id: 's5', createdAt: new Date('2026-11-05'),
+        evidence: { kind: 'link_in_text', source: 'listing', message: 'Room · more on www.myflat.pl' },
+      }),
+      makeSignal({ id: 's6', createdAt: new Date('2026-11-06'), evidence: { kind: 'reports', reporters: 2, days: 30 } }),
+    ];
+    const { user } = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Signals' }));
+    const cards = await screen.findAllByRole('article');
+    expect(within(cards[0]!).getByText('Very many requests at once')).toBeInTheDocument();
+    expect(within(cards[0]!).getByText('11 requests within 60 minutes.')).toBeInTheDocument();
+    expect(within(cards[0]!).getByText('seen 3 times')).toBeInTheDocument();
+    expect(within(cards[0]!).getByText('Suspended')).toBeInTheDocument();
+    expect(within(cards[0]!).queryByText(/The same message also went/)).not.toBeInTheDocument();
+    expect(within(cards[1]!).getByText('An account 2 hours old sent 3 requests within 60 minutes.')).toBeInTheDocument();
+    expect(within(cards[1]!).getByText('The same message also went to 11 women within 7 days:')).toBeInTheDocument();
+    expect(within(cards[1]!).getByText('Hello dear, share a home with me')).toBeInTheDocument();
+    expect(within(cards[1]!).getByText(/open reports: 2/)).toBeInTheDocument();
+    expect(within(cards[2]!).getByText('Tries to pass contact details')).toBeInTheDocument();
+    expect(within(cards[2]!).getByText('call me 0501234567')).toBeInTheDocument();
+    expect(within(cards[3]!).getByText('A link in a request message, blocked by the filter:')).toBeInTheDocument();
+    expect(within(cards[3]!).getByText('photos at https://example.com')).toBeInTheDocument();
+    expect(within(cards[4]!).getByText('A link in her listing:')).toBeInTheDocument();
+    expect(within(cards[5]!).getByText('Reports from 2 different members within 30 days.')).toBeInTheDocument();
+
+    await user.click(within(cards[1]!).getByRole('button', { name: 'Confirm (limit for 30 days)' }));
+    expect(await within(cards[1]!).findByRole('alert')).toHaveTextContent('Give a reason (at least 3 characters).');
+    await user.type(within(cards[1]!).getByPlaceholderText('Reason (required)'), 'copy-paste spam');
+    await user.click(within(cards[1]!).getByRole('button', { name: 'Confirm (limit for 30 days)' }));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(5));
+    expect(signalGateway.decisions).toEqual([{ id: 's2', confirm: true, reason: 'copy-paste spam' }]);
+  });
+
+  it('clears a signal, opens the account and shows errors', async () => {
+    signalGateway.signals = [makeSignal({ id: 's1' })];
+    const { user } = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Signals' }));
+    await user.click(await screen.findByRole('button', { name: 'Account' }));
+    expect(await screen.findByRole('heading', { name: 'Account Olena' })).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText('Reason (required)'), 'moving to a new city');
+    signalGateway.failWith = 'not_admin';
+    await user.click(screen.getByRole('button', { name: 'Clear (no limit)' }));
+    expect(await screen.findByText('This account has no access to moderation.')).toBeInTheDocument();
+    signalGateway.failWith = null;
+    await user.click(screen.getByRole('button', { name: 'Clear (no limit)' }));
+    expect(await screen.findByText('No open signals.')).toBeInTheDocument();
+    expect(signalGateway.decisions).toEqual([{ id: 's1', confirm: false, reason: 'moving to a new city' }]);
+  });
+
+  it('pages the queue and shows a queue error', async () => {
+    signalGateway.signals = [1, 2, 3].map((d) => makeSignal({ id: `s${d}`, createdAt: new Date(`2026-11-0${d}`) }));
+    const { user } = renderApp({ pageSize: 2 });
+    await user.click(await screen.findByRole('button', { name: 'Signals' }));
+    expect(await screen.findAllByRole('article')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3));
+    signalGateway.failWith = 'network';
+    await user.click(screen.getByRole('button', { name: 'Photos' }));
+    await user.click(screen.getByRole('button', { name: 'Signals' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server.');
   });
 });

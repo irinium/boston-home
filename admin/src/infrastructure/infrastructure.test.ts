@@ -6,6 +6,7 @@ import { callRpc, toErrorCode } from './rpc';
 import { voidSchema } from './schemas';
 import { SupabaseAuthGateway, type AuthClient } from './supabaseAuthGateway';
 import { SupabaseModerationGateway } from './supabaseModerationGateway';
+import { SupabaseSignalGateway } from './supabaseSignalGateway';
 import { PHOTO_URL_SECONDS, SupabasePhotoGateway, type SignedUrlClient } from './supabasePhotoGateway';
 
 const client = (response: RpcResponse | Error) => {
@@ -295,5 +296,54 @@ describe('SupabasePhotoGateway', () => {
     expect(await denied.photoUrl('profile-photos', 'u/a.jpg')).toEqual({ ok: false, error: 'unexpected' });
     const offline = new SupabasePhotoGateway(client({ data: null, error: null }), storage(new Error('Failed to fetch')));
     expect(await offline.photoUrl('profile-photos', 'u/a.jpg')).toEqual({ ok: false, error: 'network' });
+  });
+});
+
+describe('SupabaseSignalGateway', () => {
+  const base = {
+    id: 's1', user_id: 'u1', display_name: 'Olena', is_suspended: false, occurrences: 2,
+    created_at: '2026-11-02T10:00:00.000001Z', last_seen_at: '2026-11-02T11:00:00Z',
+    cursor_created_at: '2026-11-02T10:00:00.000001Z', open_reports: 1,
+  };
+
+  it('maps each kind of evidence and the cursor', async () => {
+    const rpc = client({ data: [
+      { ...base, kind: 'request_burst', details: { requests: 11, minutes: 60 } },
+      { ...base, id: 's2', kind: 'new_account_burst', details: {
+        requests: 3, minutes: 60, account_hours: 2, same_text: { recipients: 3, days: 7, message: 'hello there' },
+      } },
+      { ...base, id: 's3', kind: 'contact_attempt', details: { attempts: 3, hours: 24, message: 'call me' } },
+      { ...base, id: 's4', kind: 'link_in_text', details: { source: 'listing', message: 'www.myflat.pl' } },
+      { ...base, id: 's5', kind: 'reports', details: { reporters: 2, days: 30 } },
+    ], error: null });
+    const gateway = new SupabaseSignalGateway(rpc);
+    const result = await gateway.signalQueue({ createdAt: '2026-11-01T00:00:00.000001Z', id: 's0' }, 10);
+    expect(rpc.rpc).toHaveBeenCalledWith('admin_signal_queue', {
+      p_after_created_at: '2026-11-01T00:00:00.000001Z', p_after_id: 's0', p_limit: 10,
+    });
+    expect(result.ok && result.value.map((s) => s.evidence)).toEqual([
+      { kind: 'request_burst', requests: 11, minutes: 60, sameText: null },
+      {
+        kind: 'new_account_burst', requests: 3, minutes: 60, accountHours: 2,
+        sameText: { recipients: 3, days: 7, message: 'hello there' },
+      },
+      { kind: 'contact_attempt', attempts: 3, hours: 24, message: 'call me' },
+      { kind: 'link_in_text', source: 'listing', message: 'www.myflat.pl' },
+      { kind: 'reports', reporters: 2, days: 30 },
+    ]);
+    expect(result.ok && result.value[0]).toMatchObject({ userId: 'u1', occurrences: 2, openReports: 1, cursorCreatedAt: '2026-11-02T10:00:00.000001Z' });
+    await gateway.signalQueue(null, 5);
+    expect(rpc.rpc).toHaveBeenLastCalledWith('admin_signal_queue', { p_after_created_at: null, p_after_id: null, p_limit: 5 });
+  });
+
+  it('rejects details that do not match the kind', async () => {
+    const rpc = client({ data: [{ ...base, kind: 'reports', details: { requests: 5 } }], error: null });
+    expect(await new SupabaseSignalGateway(rpc).signalQueue(null, 5)).toEqual({ ok: false, error: 'unexpected' });
+  });
+
+  it('decides a signal', async () => {
+    const rpc = client({ data: null, error: null });
+    await new SupabaseSignalGateway(rpc).decideSignal('s1', true, 'spam');
+    expect(rpc.rpc).toHaveBeenCalledWith('admin_decide_signal', { p_signal_id: 's1', p_confirm: true, p_reason: 'spam' });
   });
 });

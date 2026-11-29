@@ -26,6 +26,7 @@ Each feature is documented in its own file in `docs/`:
 
 | Feature | Doc |
 |---|---|
+| Suspicious behaviour signals | [docs/behaviour-signals.md](docs/behaviour-signals.md) |
 | Credit packs bought in the app (App Store, Google Play) | [docs/credit-purchases.md](docs/credit-purchases.md) |
 | Data export and legal pages (privacy policy, terms) | [docs/data-export.md](docs/data-export.md) |
 | Data retention (ended requests, inactive accounts) | [docs/data-retention.md](docs/data-retention.md) |
