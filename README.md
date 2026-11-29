@@ -37,6 +37,7 @@ Each feature is documented in its own file in `docs/`:
 | Who may send me requests | [docs/request-controls.md](docs/request-controls.md) |
 | Connection requests and credits | [docs/requests.md](docs/requests.md) |
 | Security principles that hold across the app | [docs/security.md](docs/security.md) |
+| Transactional emails (T29) | [docs/transactional-emails.md](docs/transactional-emails.md) |
 | Video meetings (Daily) | [docs/video-meetings.md](docs/video-meetings.md) |
 
 A new feature gets a new `docs/<feature>.md` and one row in this table, kept in file-name order so that parallel pull requests add rows in different places. Changes to an existing feature go into its file.

@@ -10,6 +10,7 @@ import { mockRouter } from '../expo-router-mock';
 import AccountScreen from '@/app/account';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
+jest.mock('@/features/emails', () => ({ EmailSettings: () => null, useEmailLocale: jest.fn() }));
 jest.mock('@/lib/api');
 jest.mock('@/features/notifications', () => {
   const { Text } = require('react-native');
