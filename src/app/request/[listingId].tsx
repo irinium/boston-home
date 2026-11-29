@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button, Field, Screen } from '@/components/ui';
+import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { recordBlockedMessage, sendRequest } from '@/lib/api';
 import { containsContactInfo } from '@/lib/contact-filter';
 import { errorCode } from '@/lib/format';
@@ -28,6 +29,7 @@ export default function RequestScreen() {
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const hasContact = containsContactInfo(message);
+  const rulesGate = useRulesGate();
 
   const onSend = async () => {
     if (hasContact) {
@@ -35,6 +37,7 @@ export default function RequestScreen() {
       void recordBlockedMessage(message);
       return;
     }
+    if (!(await rulesGate.ensure())) return;
     setSending(true);
     setStatus(null);
     try {

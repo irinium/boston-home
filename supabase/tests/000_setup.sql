@@ -38,6 +38,9 @@ insert into auth.users (id, created_at) values
   ('00000000-0000-0000-0000-000000000003', now() - interval '30 days');
 
 select t.ok((select count(*) from public.profiles) = 7, 'profile row created for every auth user');
+-- Every fixture member has passed the sign-up gate (190_community_rules.sql checks the gate itself).
+insert into public.rules_acceptances (user_id, rules_version, adult_confirmed) select id, 1, true from public.profiles;
+insert into public.listing_consents (user_id, policy_version) select id, 1 from public.profiles;
 
 update public.profiles set verification_status = 'verified', display_name = 'User ' || right(id::text, 1),
   age_band = '35_44', photo_path = id || '/face.jpg', languages = '{uk,en}'

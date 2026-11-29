@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import * as WebBrowser from 'expo-web-browser';
 import { Alert } from 'react-native';
 
+import { myRulesStatus } from '@/features/rules/api';
 import { ApiError, cancelMeeting, displayNames, joinMeeting, myMeetings, myRequests, respondToRequest } from '@/lib/api';
 import type { ConnectionRequest } from '@/lib/types';
 import { hasMetBefore } from '@/features/safety/api';
@@ -16,6 +17,7 @@ jest.mock('@/lib/api', () => {
   const mocked = jest.createMockFromModule<typeof actual>('@/lib/api');
   return { ...mocked, ApiError: actual.ApiError };
 });
+jest.mock('@/features/rules/api', () => ({ myRulesStatus: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 jest.mock('@/features/safety/api', () => ({ hasMetBefore: jest.fn() }));
@@ -42,6 +44,7 @@ beforeEach(() => {
   // Most tests are about a pair that met before; the first-meeting checklist has its own test.
   (hasMetBefore as jest.Mock).mockResolvedValue(true);
   (displayNames as jest.Mock).mockResolvedValue({ 'owner-2': 'Olena' });
+  (myRulesStatus as jest.Mock).mockResolvedValue({ current_version: 1, accepted: true, accepted_at: '2026-11-01T00:00:00Z' });
 });
 
 /** Presses the confirming button of the last Alert. */
@@ -56,6 +59,14 @@ it('lists incoming requests and lets the owner accept', async () => {
   await fireEvent.press(screen.getByText('Accept'));
   expect(respondToRequest).toHaveBeenCalledWith('r1', true);
   await waitFor(() => expect(myRequests).toHaveBeenCalledTimes(2));
+});
+
+it('asks for the community rules before accepting when they are not accepted', async () => {
+  (myRulesStatus as jest.Mock).mockResolvedValue({ current_version: 1, accepted: false, accepted_at: null });
+  await render(<InboxScreen />);
+  await fireEvent.press(await screen.findByText('Accept'));
+  expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/rules', params: { need: 'accept' } });
+  expect(respondToRequest).not.toHaveBeenCalled();
 });
 
 it('lets the owner decline and report the requester', async () => {

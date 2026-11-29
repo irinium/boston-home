@@ -16,6 +16,11 @@ insert into auth.users (id, created_at)
 select ('00000000-0000-0000-0000-0000000000' || n)::uuid, now() from unnest(array['51','52','53']) n;
 update public.profiles set display_name = 'Member ' || right(id::text, 2), verification_status = 'verified',
   photo_path = id || '/face.jpg' where right(id::text, 2) in ('51', '52', '53') and id::text like '00000000-0000-0000-0000-0000000000__';
+-- They passed the sign-up gate and gave the art. 9 consent (190_community_rules.sql).
+insert into public.rules_acceptances (user_id, rules_version, adult_confirmed)
+select id, 1, true from public.profiles where right(id::text, 2) in ('51', '52', '53') and id::text like '00000000-0000-0000-0000-0000000000__';
+insert into public.listing_consents (user_id, policy_version)
+select id, 1 from public.profiles where right(id::text, 2) in ('51', '52', '53') and id::text like '00000000-0000-0000-0000-0000000000__';
 select t.as_user('00000000-0000-0000-0000-000000000051');
 select t.ok(t.err('authenticated', $q$ insert into public.listings (owner_id, status, title, country_code, city, about)
   values (auth.uid(), 'active', 'Room in Gdańsk', 'PL', 'Gdańsk',

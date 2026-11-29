@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { myRulesStatus } from '@/features/rules/api';
 import { ApiError, recordBlockedMessage, sendRequest } from '@/lib/api';
 
 import { mockAuth, signIn } from '../auth-mock';
@@ -13,12 +14,16 @@ jest.mock('@/lib/api', () => ({
   recordBlockedMessage: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('@/features/rules/api', () => ({ myRulesStatus: jest.fn() }));
 
 const send = sendRequest as jest.Mock;
 const recordBlocked = recordBlockedMessage as jest.Mock;
 
+const rulesStatus = myRulesStatus as jest.Mock;
+
 beforeEach(() => {
   jest.clearAllMocks();
+  rulesStatus.mockResolvedValue({ current_version: 1, accepted: true, accepted_at: '2026-11-28T00:00:00Z' });
   signIn();
   setParams({ listingId: 'l1' });
 });
@@ -72,4 +77,13 @@ it('shows a generic message for network errors', async () => {
   await render(<RequestScreen />);
   await fireEvent.press(screen.getByText('I’d like to meet'));
   expect(await screen.findByText(/Something went wrong/)).toBeOnTheScreen();
+});
+
+it('opens the community rules instead of sending when she has not accepted them', async () => {
+  rulesStatus.mockResolvedValueOnce({ current_version: 1, accepted: false, accepted_at: null });
+  await render(<RequestScreen />);
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'Привіт');
+  await fireEvent.press(screen.getByText('I’d like to meet'));
+  expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/rules', params: { need: 'accept' } });
+  expect(send).not.toHaveBeenCalled();
 });

@@ -12,6 +12,12 @@ update public.profiles set display_name = 'Req ' || right(id::text, 1), age_band
   photo_path = id || '/face.jpg', languages = '{uk}',
   verification_status = case when id = '00000000-0000-0000-0000-0000000000f3' then 'unverified' else 'verified' end::public.verification_status
 where id::text like '00000000-0000-0000-0000-0000000000f_';
+-- They passed the sign-up gate, and listings are shown only while their owner's art. 9 consent
+-- is in force (190_community_rules.sql).
+insert into public.rules_acceptances (user_id, rules_version, adult_confirmed)
+  select id, 1, true from public.profiles where id::text like '00000000-0000-0000-0000-0000000000f_';
+insert into public.listing_consents (user_id, policy_version)
+  select id, 1 from public.profiles where id::text like '00000000-0000-0000-0000-0000000000f_';
 -- The photo-only member is trusted through her own approved profile photo (T24).
 insert into public.photo_reviews (bucket_id, path, owner_id, status, decided_at)
   values ('profile-photos', '00000000-0000-0000-0000-0000000000f3/face.jpg', '00000000-0000-0000-0000-0000000000f3', 'approved', now());

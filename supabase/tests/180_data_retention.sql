@@ -144,6 +144,8 @@ select t.ok(public.warn_inactive_accounts() = 0, 'a held account gets no warning
 update public.profiles set last_active_at = now(), is_suspended = false where id = '00000000-0000-0000-0000-0000000000c3';
 
 -- Ended requests are minimised 30 days after they ended; the record of contact stays.
+-- Requests reach only listings whose owner gave the art. 9 consent (190_community_rules.sql).
+insert into public.listing_consents (user_id, policy_version) values ('00000000-0000-0000-0000-0000000000c3', 1);
 insert into public.listings (owner_id, status, title, country_code, city)
   values ('00000000-0000-0000-0000-0000000000c3', 'draft', 'Dina listing', 'CH', 'Luzern');
 insert into public.connection_requests (listing_id, owner_id, requester_id, message, status, created_at, responded_at)

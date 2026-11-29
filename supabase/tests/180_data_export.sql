@@ -11,6 +11,9 @@ update public.profiles set display_name = 'Erika', verification_status = 'verifi
   where id = '00000000-0000-0000-0000-0000000000ea';
 update public.profiles set display_name = 'Freya Secret', verification_status = 'verified'
   where id = '00000000-0000-0000-0000-0000000000eb';
+-- Requests reach only listings whose owner gave the art. 9 consent (190_community_rules.sql).
+insert into public.listing_consents (user_id, policy_version)
+  values ('00000000-0000-0000-0000-0000000000ea', 1), ('00000000-0000-0000-0000-0000000000eb', 1);
 insert into public.listings (owner_id, status, title, country_code, city) values
   ('00000000-0000-0000-0000-0000000000ea', 'draft', 'Erika listing', 'CH', 'Zürich'),
   ('00000000-0000-0000-0000-0000000000eb', 'draft', 'Freya listing', 'CH', 'Basel');
@@ -57,8 +60,8 @@ select t.ok((select t.has_keys(doc -> 'profile', array[
   'verification_status', 'verified_at'
 ]) from ex), 'the profile exports exactly the allowlisted columns');
 select t.ok((select t.has_keys(doc, array[
-  'availability', 'blocked_accounts', 'credits', 'listing', 'meetings', 'profile', 'reports_filed',
-  'requests_received', 'requests_sent', 'verifications'
+  'availability', 'blocked_accounts', 'credits', 'listing', 'listing_consents', 'meetings', 'profile', 'reports_filed',
+  'requests_received', 'requests_sent', 'rules_acceptances', 'verifications'
 ]) from ex), 'the export has exactly the expected sections');
 select t.ok((select jsonb_array_length(doc -> 'requests_sent') = 1 and doc #>> '{requests_sent,0,message}' = 'erika hello' from ex),
   'requests she sent, with her own message');

@@ -14,6 +14,12 @@ where id::text like '00000000-0000-0000-0000-0000000000e_';
 insert into public.photo_reviews (bucket_id, path, owner_id, status, decided_at)
 select 'profile-photos', photo_path, id, 'approved', now() from public.profiles
 where id::text like '00000000-0000-0000-0000-0000000000e_';
+-- They accepted the community rules and gave the listing consent (sign-up gate).
+insert into public.rules_acceptances (user_id, rules_version, adult_confirmed)
+select id, (select community_rules_version from public.app_settings), true from public.profiles
+where id::text like '00000000-0000-0000-0000-0000000000e_' on conflict do nothing;
+insert into public.listing_consents (user_id, policy_version)
+select id, 1 from public.profiles where id::text like '00000000-0000-0000-0000-0000000000e_';
 insert into public.listings (owner_id, status, title, country_code, city, approx_lat, approx_lng)
 values ('00000000-0000-0000-0000-0000000000e1', 'active', 'Listing e1', 'PL', 'Kraków', 50.06, 19.94);
 create function t.outbox(p_user text, p_kind text) returns integer language sql as $$

@@ -29,6 +29,7 @@ Each feature is documented in its own file in `docs/`:
 | Linked accounts (duplicate detection) | [docs/account-links.md](docs/account-links.md) |
 | Suspicious behaviour signals | [docs/behaviour-signals.md](docs/behaviour-signals.md) |
 | Credit packs bought in the app (App Store, Google Play) | [docs/credit-purchases.md](docs/credit-purchases.md) |
+| Community rules and listing consent (sign-up gate) | [docs/community-rules.md](docs/community-rules.md) |
 | Data export and legal pages (privacy policy, terms) | [docs/data-export.md](docs/data-export.md) |
 | Data retention (ended requests, inactive accounts) | [docs/data-retention.md](docs/data-retention.md) |
 | Device integrity, rate limits and device bans | [docs/device-integrity.md](docs/device-integrity.md) |
