@@ -10,10 +10,12 @@ module.exports = {
     '<rootDir>/src/**/*.test.{ts,tsx}',
     '<rootDir>/test/**/*.test.{ts,tsx}',
     '<rootDir>/supabase/functions/_shared/**/*.test.ts',
+    '<rootDir>/modules/**/*.test.ts',
   ],
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
     'supabase/functions/_shared/**/*.ts',
+    'modules/*/index.ts',
     '!**/*.test.{ts,tsx}',
     '!src/lib/types.ts',
     '!src/**/*.d.ts',

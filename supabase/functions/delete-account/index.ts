@@ -2,6 +2,9 @@
 // Deploy: supabase functions deploy delete-account
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { deviceDb } from '../_shared/device-db.ts';
+import { guard, integrityMode, LIMITS } from '../_shared/device-guard.ts';
+
 const BUCKETS = ['listing-photos', 'profile-photos'];
 
 Deno.serve(async (req) => {
@@ -17,6 +20,13 @@ Deno.serve(async (req) => {
   const userId = userData.user.id;
 
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  // Rate limit only: deleting an account must work even from a device that fails the integrity check.
+  const blocked = await guard(
+    { ...deviceDb((fn, args) => admin.rpc(fn, args)), mode: integrityMode(Deno.env.get('INTEGRITY_MODE')), log: console.error },
+    userId,
+    { limit: LIMITS.deleteAccount },
+  );
+  if (blocked) return new Response(JSON.stringify(blocked.body), { status: blocked.status, headers: { 'Content-Type': 'application/json' } });
   for (const bucket of BUCKETS) {
     const { data: files } = await admin.storage.from(bucket).list(userId, { limit: 1000 });
     const paths = (files ?? []).map((f) => `${userId}/${f.name}`);

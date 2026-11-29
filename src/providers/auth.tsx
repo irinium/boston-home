@@ -3,6 +3,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { checkInThisDevice } from '@/features/device';
 import { myAccount } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import type { MyAccount } from '@/lib/types';
@@ -43,6 +44,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (userId ? myAccount() : Promise.resolve(null))
       .then((next) => active && setAccount(next))
       .catch(() => active && setAccount(null));
+    // Proves this is the real app on a real device and applies device bans. A banned device
+    // suspends the account on the server, so the account is read again to show that.
+    if (userId) {
+      checkInThisDevice().then(async (result) => {
+        if (result === 'suspended' && active) {
+          const next = await myAccount().catch(() => null);
+          if (active) setAccount(next);
+        }
+      });
+    }
     return () => {
       active = false;
     };
