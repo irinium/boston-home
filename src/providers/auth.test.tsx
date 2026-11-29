@@ -3,12 +3,14 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
+import { checkInThisDevice } from '@/features/device';
 import { myAccount } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 
 import { AuthProvider, useAuth } from './auth';
 
 jest.mock('@/lib/api', () => ({ myAccount: jest.fn() }));
+jest.mock('@/features/device', () => ({ checkInThisDevice: jest.fn(async () => 'ok') }));
 jest.mock('@/lib/supabase', () => ({
   supabase: {
     auth: {
@@ -59,6 +61,19 @@ it('loads the account when a session appears, and clears it on sign-out', async 
   await waitFor(() => expect(result.current.account).toBeNull());
   await unmount();
   expect(unsubscribe).toHaveBeenCalled();
+});
+
+it('checks the device in after sign-in and reloads the account when it was suspended', async () => {
+  (checkInThisDevice as jest.Mock).mockResolvedValueOnce('suspended');
+  (myAccount as jest.Mock)
+    .mockResolvedValueOnce({ id: 'u1', is_suspended: false })
+    .mockResolvedValueOnce({ id: 'u1', is_suspended: true });
+  const { result } = await renderHook(() => useAuth(), { wrapper });
+  await waitFor(() => expect(result.current.ready).toBe(true));
+  expect(checkInThisDevice).not.toHaveBeenCalled();
+  await act(async () => emit('SIGNED_IN', session));
+  await waitFor(() => expect(result.current.account).toEqual({ id: 'u1', is_suspended: true }));
+  expect(checkInThisDevice).toHaveBeenCalledTimes(1);
 });
 
 it('treats a failed account load as no account', async () => {
