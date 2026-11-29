@@ -69,6 +69,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:db": "scripts/test-db.sh",
+    "test:stack": "scripts/test-stack.sh",
+    "stub:services": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/stub-services/server.ts",
     "test:coverage": "jest --coverage"
   },
   "private": true

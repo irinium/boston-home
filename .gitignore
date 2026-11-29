@@ -42,3 +42,8 @@ example
 /ios
 /android
 coverage/
+
+# Supabase CLI (local stack, docs/local-stack.md)
+supabase/.branches/
+supabase/.temp/
+supabase/functions/.env

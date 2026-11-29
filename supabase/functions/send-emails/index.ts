@@ -35,7 +35,7 @@ Deno.serve(withErrorReporting('send-emails', reporter, async (req) => {
       const { error } = await admin.rpc('finish_email_batch', { p_sent: sent, p_retry: retry });
       if (error) throw error;
     },
-    send: resendSender({ apiKey: env('RESEND_API_KEY'), from: env('EMAIL_FROM'), replyTo: env('EMAIL_REPLY_TO') || undefined }),
+    send: resendSender({ apiKey: env('RESEND_API_KEY'), from: env('EMAIL_FROM'), replyTo: env('EMAIL_REPLY_TO') || undefined, url: env('RESEND_API_URL') }),
     unsubscribeUrl: (token) => `${env('SUPABASE_URL')}/functions/v1/email-unsubscribe?t=${token}`,
     log: (message, detail) => console.error(message, detail),
   });

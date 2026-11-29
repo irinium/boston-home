@@ -2,11 +2,11 @@ import * as WebBrowser from 'expo-web-browser';
 
 import { supabase } from '@/lib/supabase';
 
-import { authRedirectUrl, googlePorts, sendEmailCode, signInWithGoogle, verifyEmailCode } from './supabase-auth';
+import { authRedirectUrl, googlePorts, sendEmailCode, signInWithGoogle, signInWithPassword, verifyEmailCode } from './supabase-auth';
 
 jest.mock('@/lib/supabase', () => ({
   supabase: {
-    auth: { signInWithOAuth: jest.fn(), exchangeCodeForSession: jest.fn(), signInWithOtp: jest.fn(), verifyOtp: jest.fn() },
+    auth: { signInWithOAuth: jest.fn(), exchangeCodeForSession: jest.fn(), signInWithOtp: jest.fn(), verifyOtp: jest.fn(), signInWithPassword: jest.fn() },
   },
 }));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }));
@@ -63,4 +63,12 @@ it('sends and verifies email codes for the normalized address', async () => {
   await expect(sendEmailCode('a@b.co', 'tok')).rejects.toEqual({ status: 429 });
   auth.verifyOtp.mockResolvedValue({ error: { code: 'otp_expired' } });
   await expect(verifyEmailCode('a@b.co', '000000')).rejects.toEqual({ code: 'otp_expired' });
+});
+
+it('signs in a local test account with its password', async () => {
+  auth.signInWithPassword.mockResolvedValue({ error: null });
+  await signInWithPassword(' Member@Local.test ', 'local-password-1');
+  expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'member@local.test', password: 'local-password-1' });
+  auth.signInWithPassword.mockResolvedValue({ error: { code: 'invalid_credentials' } });
+  await expect(signInWithPassword('a@b.co', 'x')).rejects.toEqual({ code: 'invalid_credentials' });
 });

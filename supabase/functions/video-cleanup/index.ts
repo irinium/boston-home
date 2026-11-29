@@ -32,7 +32,7 @@ Deno.serve(withErrorReporting('video-cleanup', reporter, async (req) => {
       const { error } = await admin.from('video_room_closures').update({ closed_at: new Date().toISOString() }).in('room_name', rooms);
       if (error) throw error;
     },
-    daily: dailyApi(Deno.env.get('DAILY_API_KEY')!),
+    daily: dailyApi(Deno.env.get('DAILY_API_KEY')!, Deno.env.get('DAILY_API_URL')),
     log: (message, detail) => console.error(message, detail),
   });
   return json(result);

@@ -57,3 +57,15 @@ jobs:
           PGPORT: 5432
           PGUSER: postgres
           PGPASSWORD: postgres
+
+  # The migrations, the seed and the pg_cron jobs on a real Supabase database (pg_cron, pg_net,
+  # Vault), which the plain PostgreSQL job above cannot run (docs/local-stack.md).
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.62.10
+      - run: supabase db start
+      - run: scripts/test-stack.sh

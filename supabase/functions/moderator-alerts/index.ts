@@ -34,7 +34,7 @@ Deno.serve(withErrorReporting('moderator-alerts', reporter, async (req) => {
       const { error } = await admin.rpc('finish_moderator_alerts', { p_sent: sent, p_retry: retry });
       if (error) throw error;
     },
-    send: resendSender({ apiKey: env('RESEND_API_KEY'), from: env('EMAIL_FROM') }),
+    send: resendSender({ apiKey: env('RESEND_API_KEY'), from: env('EMAIL_FROM'), url: env('RESEND_API_URL') }),
     panelUrl: env('ADMIN_PANEL_URL'),
     log: (message, detail) => console.error(message, detail),
   });
