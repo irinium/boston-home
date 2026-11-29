@@ -66,6 +66,17 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T31] task | review | map-agent | #27 | Google Maps on iOS and Android (D11) — PROVIDER_GOOGLE, iOS and Android API keys from env, Google named in the privacy policy (#4); needs a Google Cloud billing account from Iryna
 - [T33] task | done | main | #29 #33 | Meeting rules from D1, D13, D14 — met means both joined (Daily webhook meeting.participant-joined for both), pausing does not refund pairs that already met, a paid meeting cancelled after the start or missed by the other woman refunds the payer
 
+## Epic E11 — Launch readiness (BA gap check against the product plan, 2026-11-29)
+- [T43] task | todo | - | - | Store submission — App Store Connect and Play Console listings positioned as co-living, not dating (guideline 4.3), age rating 18+, App Privacy nutrition label and Play Data safety form, iOS privacy manifest, credit pack products in both stores, App Review notes explaining the video meeting (no demo account per D6; reviewer signs in with Apple and buys with sandbox), screenshots in uk and en
+- [T44] task | todo | - | - | Neutral app name and icon — a name and home-screen icon that do not reveal the purpose on her phone (plan section 11), consistent with neutral push and email texts
+- [T45] task | todo | - | - | Support contact and moderator alerts — support email and in-app contact screen (App Store 1.2), and an alert to moderators for new serious reports so the 24 h response target holds
+- [T46] task | todo | - | - | Privacy-friendly analytics — aggregated product events only (sign-ups, listings published, requests, meetings met), no ad SDKs or trackers, stored in our own database
+- [T47] task | todo | - | - | Monitoring and crash reports — error reporting for app and Edge Functions with an EU processor, alerts on cron failures (cron.job_run_details), stale_room_closures above 0, push and email outbox backlogs
+- [T48] task | todo | - | - | Production environment and release runbook — Supabase project in the EU region, all secrets and Vault entries, pg_cron jobs, Daily webhook registration, EAS build profiles and env per environment, step-by-step release checklist from the docs' release checks
+- [T49] task | todo | - | - | Processor agreements — DPAs with Supabase, Daily, Expo, Google (Maps), Resend and Cloudflare signed by the ТОВ, listed in the privacy policy (with T40)
+- [T50] task | todo | - | - | Pre-release security test and device test — manual pentest of IDOR, limits, photo access and video tokens (plan section 7), and camera and microphone in the in-app browser on a real iPhone and Android phone (release blocker)
+- [T51] task | todo | - | - | Dependency hygiene — Dependabot for npm and GitHub Actions, pinned versions, npm audit in CI
+
 ## Epic E9 — Product decisions waiting for Iryna
 - [D1] decision | done | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings — decided: met = both joined the call (Daily webhooks) -> T33
 - [D2] decision | done | Iryna | - | Is a 60-minute reserved window enough between meetings when calls have no limit? — decided: 60 min, fixed server-side
