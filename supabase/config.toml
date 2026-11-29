@@ -1,0 +1,96 @@
+# Local Supabase stack for development and tests (T13): `supabase start`, see docs/local-stack.md.
+# Only what differs from the CLI defaults is set here. Production settings live in the dashboard
+# (docs/sign-in.md and the release checklist); nothing in this file is pushed to the hosted project.
+project_id = "boston-home"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+# The hosted project's major version.
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+# Local test accounts with passwords (supabase/seed.sql). Never run against the hosted project.
+enabled = true
+sql_paths = ["./seed.sql"]
+
+# The app uses no Realtime channels.
+[realtime]
+enabled = false
+
+[studio]
+port = 54323
+
+# Mailpit: every email the local stack sends (sign-in codes) is shown at http://127.0.0.1:54324.
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+file_size_limit = "10MiB"
+
+[auth]
+site_url = "bostonhome://"
+additional_redirect_urls = ["bostonhome://auth-callback", "exp://**"]
+jwt_expiry = 3600
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 12
+
+[auth.email]
+enable_signup = true
+# Local only: accounts work without opening the confirmation email.
+enable_confirmations = false
+max_frequency = "1s"
+# As in production (docs/sign-in.md).
+otp_length = 8
+otp_expiry = 300
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+deno_version = 2
+
+[analytics]
+enabled = false
+
+# Functions called by pg_cron, webhooks or links check their own secret or signature instead of a
+# user JWT (each index.ts says "--no-verify-jwt" in its deploy line).
+[functions.daily-webhook]
+verify_jwt = false
+
+[functions.email-unsubscribe]
+verify_jwt = false
+
+[functions.health-check]
+verify_jwt = false
+
+[functions.moderator-alerts]
+verify_jwt = false
+
+[functions.notify]
+verify_jwt = false
+
+[functions.photo-hash]
+verify_jwt = false
+
+[functions.retention-cleanup]
+verify_jwt = false
+
+[functions.send-emails]
+verify_jwt = false
+
+[functions.store-notifications]
+verify_jwt = false
+
+[functions.video-cleanup]
+verify_jwt = false

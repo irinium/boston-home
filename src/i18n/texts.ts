@@ -8,6 +8,7 @@ import { common } from './common';
 import { conditions } from './conditions';
 import { consent } from './consent';
 import { credits } from './credits';
+import { devSignIn } from './dev-sign-in';
 import { editor } from './editor';
 import { emails } from './emails';
 import { filters } from './filters';
@@ -38,6 +39,7 @@ export const namespaces = {
   conditions,
   consent,
   credits,
+  devSignIn,
   editor,
   emails,
   filters,
