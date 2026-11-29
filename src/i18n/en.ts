@@ -356,4 +356,9 @@ export const en: Translation = {
     saved: 'Saved.',
     noListing: 'Create your listing first.',
   },
+  emails: {
+    requests: 'Email me about new requests',
+    hint: 'Emails never show names or messages. Receipts and account notices are always sent.',
+    error: 'Could not save. Please try again.',
+  },
 };

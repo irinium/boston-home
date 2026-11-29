@@ -8,6 +8,7 @@ import { Colors } from '@/constants/theme';
 import { usePushRegistration } from '@/features/notifications';
 import { useExportCleanup } from '@/features/legal/deliver';
 import { useActivityHeartbeat } from '@/features/retention/use-activity-heartbeat';
+import { useEmailLocale } from '@/features/emails';
 import { AuthProvider, useAuth } from '@/providers/auth';
 
 function RootStack() {
@@ -17,6 +18,7 @@ function RootStack() {
   usePushRegistration(session?.user.id);
   useExportCleanup(signedIn);
   useActivityHeartbeat(session?.user.id ?? null);
+  useEmailLocale(session?.user.id);
 
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
