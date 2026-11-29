@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { AdminAccess } from '../domain/access';
 import type { AccountSummary } from '../domain/account';
+import { ACCOUNT_LINK_KINDS, type AccountLink, type LinkEvidence } from '../domain/accountLink';
 import { MODERATION_ACTIONS, type AuditEntry } from '../domain/auditLog';
 import { PHOTO_BUCKETS, type QueuedPhoto } from '../domain/photo';
 import { SIGNAL_KINDS, type BehaviourSignal, type SignalEvidence } from '../domain/signal';
@@ -236,6 +237,61 @@ const signalRow = z
   });
 
 export const signalQueueSchema = z.array(signalRow);
+
+const photoBucket = z.enum(PHOTO_BUCKETS);
+const linkEvidenceSchema: z.ZodType<LinkEvidence> = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('same_photo'), bucket: photoBucket, path: z.string(),
+    other_bucket: photoBucket, other_path: z.string(), distance: count,
+  }).transform((e): LinkEvidence => ({
+    kind: 'same_photo',
+    photo: { bucket: e.bucket, path: e.path },
+    otherPhoto: { bucket: e.other_bucket, path: e.other_path },
+    distance: e.distance,
+  })),
+  z.object({ kind: z.literal('same_listing_text'), length: count }),
+  z.object({ kind: z.literal('same_device') }),
+]);
+
+const linkRow = z
+  .object({
+    id: z.string(),
+    kind: z.enum(ACCOUNT_LINK_KINDS),
+    evidence: z.record(z.string(), z.unknown()),
+    occurrences: z.number().int().positive(),
+    created_at: timestamp,
+    last_seen_at: timestamp,
+    cursor_created_at: z.string(),
+    a_id: z.string(),
+    a_display_name: text,
+    a_is_suspended: z.boolean(),
+    a_created_at: timestamp,
+    b_id: z.string(),
+    b_display_name: text,
+    b_is_suspended: z.boolean(),
+    b_created_at: timestamp,
+  })
+  .transform((l, ctx): AccountLink => {
+    const evidence = linkEvidenceSchema.safeParse({ ...l.evidence, kind: l.kind });
+    if (!evidence.success) {
+      ctx.addIssue({ code: 'custom', message: 'invalid link evidence' });
+      return z.NEVER;
+    }
+    return {
+      id: l.id,
+      evidence: evidence.data,
+      occurrences: l.occurrences,
+      createdAt: l.created_at,
+      lastSeenAt: l.last_seen_at,
+      cursorCreatedAt: l.cursor_created_at,
+      accounts: [
+        { id: l.a_id, displayName: l.a_display_name, isSuspended: l.a_is_suspended, createdAt: l.a_created_at },
+        { id: l.b_id, displayName: l.b_display_name, isSuspended: l.b_is_suspended, createdAt: l.b_created_at },
+      ],
+    };
+  });
+
+export const linkQueueSchema = z.array(linkRow);
 
 export const whoamiSchema = z
   .object({ is_admin: z.boolean(), mfa_verified: z.boolean() })

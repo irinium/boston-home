@@ -1,5 +1,6 @@
 import type { AdminAccess, TotpEnrollment } from '../domain/access';
 import type { AccountSummary } from '../domain/account';
+import type { AccountLink } from '../domain/accountLink';
 import type { AuditEntry } from '../domain/auditLog';
 import type { PhotoBucket, QueuedPhoto } from '../domain/photo';
 import type { ModerationErrorCode } from '../domain/errors';
@@ -79,4 +80,10 @@ export interface AuthGateway {
 export interface SignalGateway {
   signalQueue(after: SignalCursor | null, limit: number): GatewayResult<BehaviourSignal[]>;
   decideSignal(signalId: string, confirm: boolean, reason: string): GatewayResult<void>;
+}
+
+/** Driven port: open links between accounts that may belong to one woman. */
+export interface AccountLinkGateway {
+  linkQueue(after: SignalCursor | null, limit: number): GatewayResult<AccountLink[]>;
+  decideLink(linkId: string, samePerson: boolean, reason: string): GatewayResult<void>;
 }

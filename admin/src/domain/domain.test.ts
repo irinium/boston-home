@@ -5,6 +5,8 @@ import { availableAccountActions, isAutomaticSuspension } from './account';
 import { parseEmail, parseOtp } from './email';
 import { errorCodeFromMessage } from './errors';
 import { similarity } from './photo';
+import { isPossibleEvasion } from './accountLink';
+import { makeLink } from '../../test/fakes';
 import { parseNote, parseReason } from './reason';
 import { parseTotp } from './email';
 import { availableDecisions, isClosed, mergePage } from './report';
@@ -126,5 +128,14 @@ describe('photo similarity', () => {
     expect(similarity(0)).toBe('identical');
     expect(similarity(3)).toBe('near');
     expect(similarity(6)).toBe('similar');
+  });
+});
+
+describe('account links', () => {
+  it('marks a link between a suspended and an active account', () => {
+    const active = { id: 'a', displayName: null, isSuspended: false, createdAt: new Date() };
+    expect(isPossibleEvasion(makeLink({ accounts: [active, { ...active, id: 'b' }] }))).toBe(false);
+    expect(isPossibleEvasion(makeLink({ accounts: [{ ...active, isSuspended: true }, { ...active, id: 'b' }] }))).toBe(true);
+    expect(isPossibleEvasion(makeLink({ accounts: [{ ...active, isSuspended: true }, { ...active, id: 'b', isSuspended: true }] }))).toBe(false);
   });
 });
