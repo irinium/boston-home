@@ -12,6 +12,8 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
+      # Packages that expo 58 pins to an exact version (react, react-native, reanimated, worklets, maps,
+      # webview) ignore patch updates too; the others follow the SDK's ~ range.
       # Expo SDK packages, listed one by one so that third-party libraries named expo-* (such as
       # expo-iap, the in-app purchase library) still get their minor updates.
       - dependency-name: 'expo'
@@ -77,21 +79,28 @@ updates:
       - dependency-name: 'react-native-web'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-native-maps'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
       - dependency-name: 'react-native-reanimated'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
       - dependency-name: 'react-native-worklets'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
       - dependency-name: 'jest-expo'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
       - dependency-name: 'react-dom'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
       - dependency-name: 'react-native'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
       - dependency-name: '@react-native/*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: 'react-native-webview'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: '@sentry/react-native'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # CI runs Node 22, so @types/node stays on 22.x until CI moves to a newer Node.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
       # Major TypeScript and eslint updates break the type check and lint, so they are done by hand.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
