@@ -1,7 +1,7 @@
 // Returns everything stored about the caller as a JSON file (GDPR art. 15 and 20, Swiss FADP art. 25 and 28).
 // Deploy: supabase functions deploy export-my-data
 // Optional secret: ALLOWED_ORIGINS=https://<web app origin> (comma-separated; unset allows any origin).
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { corsHeaders, preflight } from '../_shared/cors.ts';
 import { exportMyData } from '../_shared/export.ts';
