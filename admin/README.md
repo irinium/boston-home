@@ -8,10 +8,11 @@ the `admin_*` RPCs in `supabase/migrations/20261204000000_moderation.sql`.
 
 ```bash
 cd admin
-cp .env.example .env.local   # Supabase URL and the public anon key
 npm install
 npm run dev
 ```
+
+The panel talks to the hosted project set in `admin/.env`; put overrides in `admin/.env.local`.
 
 Checks: `npm run typecheck`, `npm run lint`, `npm run test:coverage` (fails below 80%), `npm run build`.
 
