@@ -26,6 +26,8 @@ export type ListingSummary = Conditions & {
   approx_lng: number | null;
   distance_band: DistanceBand | null;
   published_at: string;
+  /** How well the searcher's own listing fits this one, 0–100; null for guests and members without a listing. */
+  match_percent: number | null;
 };
 
 export type PartnerChildren = 'welcome' | 'no_children' | 'any';
@@ -74,7 +76,7 @@ export type SearchFilters = {
   lat?: number;
   lng?: number;
   radiusKm?: number;
-  sort?: 'newest' | 'nearest' | 'age';
+  sort?: 'newest' | 'nearest' | 'age' | 'best_match';
   offset?: number;
 };
 

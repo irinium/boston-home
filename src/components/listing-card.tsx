@@ -14,6 +14,7 @@ export function ListingCard({ item }: { item: ListingSummary }) {
     ageBandLabel(item.age_band),
     item.has_children ? `${t('listing.children.yes')} (${item.children_count})` : t('listing.children.no'),
     item.distance_band ? t(`listing.distance.${item.distance_band}`) : null,
+    item.match_percent != null ? t('bestMatch.percent', { percent: item.match_percent }) : null,
   ].filter(Boolean);
 
   return (
