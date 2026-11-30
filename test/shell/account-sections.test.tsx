@@ -35,6 +35,7 @@ it('shows the sections in screen order', async () => {
     'email settings',
     'My listing',
     'Who may send me requests',
+    'Hide my listing in countries',
     'My free time',
     'Safety tips',
     'Help and support',
@@ -53,6 +54,16 @@ it.each([
   await render(<AccountSections />);
   await fireEvent.press(screen.getByText(label));
   expect(mockRouter.push).toHaveBeenCalledWith(href);
+});
+
+it('opens the country hiding settings only for members who have a listing', async () => {
+  signIn({ has_listing: false });
+  await render(<AccountSections />);
+  expect(screen.queryByText('Hide my listing in countries')).toBeNull();
+  signIn({ has_listing: true });
+  await render(<AccountSections />);
+  await fireEvent.press(screen.getByText('Hide my listing in countries'));
+  expect(mockRouter.push).toHaveBeenCalledWith('/hide-countries');
 });
 
 it('opens the request settings only for members who have a listing', async () => {
