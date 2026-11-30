@@ -1,0 +1,4 @@
+# Best match and saved filters
+
+- **Best match.** `match_score(mine, theirs)` compares the searcher's own listing with each result on the conditions both filled in: children, pets and allergies, smoking, alcohol, diet, chronotype, work mode, living arrangement, move-in timeline, separate rooms and expenses. It returns 0 to 100, or null when nothing can be compared. Search results carry `match_percent`, and the sort `best_match` orders by it (nulls last). The listing card shows the percentage.
+- **Saved filters.** Members can save up to 10 named filter sets (`saved_filters`, owner-only through RLS, clients can write only `name` and `filters`). The limit is enforced by a trigger under an advisory lock and fails with `saved_filters_limit`. Stored filters are validated with zod in `src/features/saved-filters/domain`, so a stored set from an older app version cannot break the screen.

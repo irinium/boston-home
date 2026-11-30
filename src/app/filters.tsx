@@ -8,17 +8,23 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Chip, Field, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { filterStore } from '@/lib/filter-store';
+import { SORTS } from '@/features/saved-filters/domain/saved-filters';
 import { roughLocation } from '@/lib/location';
 import { AGE_BANDS, LANGUAGES, LIVING, MOVE_IN, RADII_KM } from '@/lib/options';
 import type { SearchFilters } from '@/lib/types';
+import { useAuth } from '@/providers/auth';
 
-type Sort = NonNullable<SearchFilters['sort']>;
-const SORTS: Sort[] = ['newest', 'nearest', 'age'];
-const SORT_LABEL = { newest: 'filters.sortNewest', nearest: 'filters.sortNearest', age: 'filters.sortAge' } as const;
+const SORT_LABEL = {
+  newest: 'filters.sortNewest',
+  nearest: 'filters.sortNearest',
+  age: 'filters.sortAge',
+  best_match: 'bestMatch.sort',
+} as const;
 
 export default function FiltersScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { session } = useAuth();
   const [draft, setDraft] = useState<SearchFilters>(filterStore.get());
   const [locating, setLocating] = useState(false);
   const [denied, setDenied] = useState(false);
@@ -44,10 +50,18 @@ export default function FiltersScreen() {
     }
   };
 
+  // A half-typed country code would match nothing, so it is dropped.
+  const commit = () => filterStore.set({ ...draft, country: draft.country?.length === 2 ? draft.country : undefined });
+
   const apply = () => {
-    // A half-typed country code would match nothing, so it is dropped.
-    filterStore.set({ ...draft, country: draft.country?.length === 2 ? draft.country : undefined });
+    commit();
     router.back();
+  };
+
+  // The saved sets screen saves what is applied, so the draft is applied first.
+  const openSaved = () => {
+    commit();
+    router.push('/saved-filters');
   };
 
   return (
@@ -87,6 +101,11 @@ export default function FiltersScreen() {
               <Chip key={s} label={t(SORT_LABEL[s])} selected={(draft.sort ?? 'newest') === s} onPress={() => update({ sort: s })} />
             ))}
           </View>
+          {draft.sort === 'best_match' && (
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('bestMatch.sortHint')}
+            </ThemedText>
+          )}
         </View>
 
         <MultiChoice
@@ -137,6 +156,7 @@ export default function FiltersScreen() {
 
         <Button label={t('filters.apply')} onPress={apply} />
         <Button label={t('filters.reset')} variant="secondary" onPress={() => setDraft({})} />
+        {session && <Button label={t('bestMatch.savedSets')} variant="secondary" onPress={openSaved} />}
       </ScrollView>
     </Screen>
   );
