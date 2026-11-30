@@ -12,7 +12,7 @@ const uk: LegalDocument = {
     {
       heading: '1. Про сервіс',
       paragraphs: [
-        'Boston Home допомагає жінкам знайти партнерку для спільного життя і побуту («бостонський шлюб»). Під час закритого тестування сервіс надає фізична особа-підприємець [повне ім’я], [адреса], а з публічного релізу ТОВ «[назва]» (код ЄДРПОУ [код], [адреса]). Користуючись застосунком, ви приймаєте ці умови і Політику конфіденційності.',
+        'Boston Home допомагає жінкам знайти партнерку для спільного життя і побуту («бостонський шлюб»). Під час закритого тестування сервіс надає фізична особа-підприємець [повне ім’я], [адреса для листування], а з публічного релізу ТОВ «[назва]» (код ЄДРПОУ [код], [юридична адреса]). Контакт: support@[домен]. Користуючись застосунком, ви приймаєте ці умови і Політику конфіденційності.',
       ],
     },
     {
@@ -34,7 +34,7 @@ const uk: LegalDocument = {
       heading: '4. Модерація',
       paragraphs: [
         'Ми можемо приховати оголошення або призупинити обліковий запис, якщо він порушує ці умови чи загрожує безпеці учасниць. Серйозна скарга від людини, з якою ви спілкувалися, може призупинити обліковий запис одразу, до перевірки.',
-        'Якщо ви вважаєте, що рішення помилкове, напишіть на [email].',
+        'Якщо ви вважаєте, що рішення помилкове, напишіть на support@[домен].',
       ],
     },
     {
@@ -48,7 +48,9 @@ const uk: LegalDocument = {
       heading: '6. Відповідальність',
       paragraphs: [
         'Ми не перевіряємо кожну учасницю особисто і не гарантуємо, що знайомство приведе до спільного життя. Ви самі вирішуєте, з ким зустрічатися і що розповідати. Перед переїздом зустріньтеся в безпечному публічному місці.',
-        'Наша відповідальність обмежена в межах, дозволених законом; це не обмежує відповідальність за умисел чи грубу недбалість.',
+        'Учасниці самі відповідають за те, що пишуть в оголошеннях, запитах і під час дзвінків, і за свої зустрічі поза застосунком. Ми не є стороною домовленостей між учасницями про спільне житло чи витрати.',
+        'Ми намагаємося, щоб сервіс працював без перерв, але не гарантуємо цього: можливі технічні роботи і збої в сервісах наших обробників.',
+        'Наша відповідальність обмежена в межах, дозволених законом; це не обмежує відповідальність за умисел чи грубу недбалість, за шкоду життю чи здоров’ю, а також ваші права споживачки, яких не можна позбавити договором.',
       ],
     },
     {
@@ -76,7 +78,7 @@ const en: LegalDocument = {
     {
       heading: '1. About the service',
       paragraphs: [
-        'Boston Home helps women find a partner to share a life and a home with (a “Boston marriage”). During closed testing the service is provided by [full name], a sole proprietor (FOP) registered in Ukraine, [address]; from the public release by [company name] LLC (TOV, EDRPOU code [code], [address]). By using the app you accept these terms and the Privacy Policy.',
+        'Boston Home helps women find a partner to share a life and a home with (a “Boston marriage”). During closed testing the service is provided by [full name], a sole proprietor (FOP) registered in Ukraine, [postal address]; from the public release by [company name] LLC (TOV, EDRPOU code [code], [registered address]). Contact: support@[domain]. By using the app you accept these terms and the Privacy Policy.',
       ],
     },
     {
@@ -96,7 +98,7 @@ const en: LegalDocument = {
       heading: '4. Moderation',
       paragraphs: [
         'We may hide a listing or suspend an account that breaks these terms or puts members at risk. A serious report from someone you were in contact with can suspend an account at once, pending review.',
-        'If you think a decision was wrong, write to [email].',
+        'If you think a decision was wrong, write to support@[domain].',
       ],
     },
     {
@@ -110,7 +112,9 @@ const en: LegalDocument = {
       heading: '6. Liability',
       paragraphs: [
         'We do not check every member in person and cannot promise that a contact leads to a shared home. You decide whom to meet and what to share. Meet in a safe public place before moving in together.',
-        'Our liability is limited as far as the law allows; this does not limit liability for intent or gross negligence.',
+        'Members are responsible for what they write in listings, requests and calls, and for their meetings outside the app. We are not a party to any agreement between members about a shared home or costs.',
+        'We try to keep the service running without interruption but cannot guarantee it: maintenance and outages at our processors can happen.',
+        'Our liability is limited as far as the law allows; this does not limit liability for intent or gross negligence, for harm to life or health, or your consumer rights that cannot be waived by contract.',
       ],
     },
     {
