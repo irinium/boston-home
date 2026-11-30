@@ -68,3 +68,4 @@
 - 2026-11-29T00:50Z BA gap check: added E11 launch readiness T43-T51
 2026-11-30 QA re-test PR #53 @1c645c1 (jest): B23 fixed
 - 2026-11-30T10:38Z T52 review #56; dependabot PRs #49, #51, #52 closed (major TS 7 and eslint 10)
+- 2026-11-30T10:45Z T53 review #57: app and admin on the hosted Supabase project, manual Deploy database workflow (needs SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD secrets)
