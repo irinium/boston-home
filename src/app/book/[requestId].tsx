@@ -22,7 +22,10 @@ export default function BookMeetingScreen() {
   const [choice, setChoice] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [price, setPrice] = useState(0);
+  // null while loading; 'failed' when it could not be read. Booking waits for a known price,
+  // because an unknown price must never book a paid meeting without asking.
+  const [price, setPrice] = useState<number | 'failed' | null>(null);
+  const [priceAttempt, setPriceAttempt] = useState(0);
   const { refreshAccount } = useAuth();
   const rulesGate = useRulesGate();
 
@@ -31,22 +34,35 @@ export default function BookMeetingScreen() {
     bookableStarts(requestId)
       .then((next) => active && setStarts(next))
       .catch(() => active && setStarts([]));
-    meetingPrice(requestId)
-      .then((next) => active && setPrice(next))
-      .catch(() => {});
     return () => {
       active = false;
     };
   }, [requestId]);
 
+  useEffect(() => {
+    let active = true;
+    meetingPrice(requestId)
+      .then((next) => active && setPrice(next))
+      .catch(() => active && setPrice('failed'));
+    return () => {
+      active = false;
+    };
+  }, [requestId, priceAttempt]);
+  const retryPrice = () => {
+    setPrice(null);
+    setPriceAttempt((n) => n + 1);
+  };
+  const known = typeof price === 'number';
+  const paid = known && price > 0;
+
   const submit = async () => {
-    if (!starts || choice === null) return;
+    if (!starts || choice === null || !known) return;
     if (!(await rulesGate.ensure())) return;
     setBusy(true);
     setStatus(null);
     try {
       await bookMeeting(requestId, starts[Number(choice)]);
-      if (price > 0) await refreshAccount();
+      if (paid) await refreshAccount();
       setStatus(t('meetings.booked'));
       router.back();
     } catch (e) {
@@ -63,7 +79,7 @@ export default function BookMeetingScreen() {
 
   /** A repeat meeting costs a credit: say so and ask first. */
   const book = () =>
-    price > 0
+    paid
       ? Alert.alert(t('meetings.priceConfirm'), '', [
           { text: t('common.cancel'), style: 'cancel' },
           { text: t('meetings.book'), onPress: submit },
@@ -100,8 +116,15 @@ export default function BookMeetingScreen() {
                 })
               }
             />
-            {price > 0 && <ThemedText themeColor="textSecondary">{t('meetings.price')}</ThemedText>}
-            <Button label={t('meetings.book')} onPress={book} disabled={busy || choice === null} />
+            {price === null && <ThemedText themeColor="textSecondary">{t('meetings.priceLoading')}</ThemedText>}
+            {price === 'failed' && (
+              <>
+                <ThemedText>{t('meetings.priceError')}</ThemedText>
+                <Button label={t('common.retry')} onPress={retryPrice} />
+              </>
+            )}
+            {paid && <ThemedText themeColor="textSecondary">{t('meetings.price')}</ThemedText>}
+            <Button label={t('meetings.book')} onPress={book} disabled={busy || choice === null || !known} />
           </>
         )}
         {status && <ThemedText>{status}</ThemedText>}
