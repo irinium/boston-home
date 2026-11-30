@@ -27,6 +27,7 @@ export const routes: Route[] = [
   { name: 'request/[listingId]', title: 'request.title', modal: true, access: 'members' },
   { name: 'rules', title: 'rules.title', modal: true, access: 'members' },
   { name: 'safety', title: 'safety.title', access: 'everyone' },
+  { name: 'saved-filters', title: 'bestMatch.savedSets', access: 'members' },
   { name: 'sign-in', title: 'auth.title', modal: true, access: 'guests' },
   { name: 'support', title: 'support.title', access: 'everyone' },
 ];

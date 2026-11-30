@@ -4,15 +4,18 @@ import FiltersScreen from '@/app/filters';
 import { filterStore } from '@/lib/filter-store';
 import { roughLocation } from '@/lib/location';
 
+import { signIn, signOutState } from '../auth-mock';
 import { mockRouter } from '../expo-router-mock';
 
 jest.mock('@/lib/location', () => ({ roughLocation: jest.fn() }));
+jest.mock('@/providers/auth', () => require('../auth-mock'));
 
 const locate = roughLocation as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
   filterStore.set({});
+  signOutState();
 });
 
 it('applies every kind of filter and closes', async () => {
@@ -92,4 +95,25 @@ it('resets the draft', async () => {
   await fireEvent.press(screen.getByText('Reset'));
   await fireEvent.press(screen.getByText('Show'));
   expect(filterStore.get()).toEqual({ country: undefined });
+});
+
+it('sorts by best match and explains it', async () => {
+  await render(<FiltersScreen />);
+  expect(screen.queryByText(/fit your own listing best/)).toBeNull();
+  await fireEvent.press(screen.getByText('Best match'));
+  expect(screen.getByText(/fit your own listing best/)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText('Show'));
+  expect(filterStore.get().sort).toBe('best_match');
+});
+
+it('opens saved filters for members, applying the draft first', async () => {
+  await render(<FiltersScreen />);
+  expect(screen.queryByText('Saved filters')).toBeNull();
+
+  signIn();
+  await render(<FiltersScreen />);
+  await fireEvent(screen.getByLabelText('No pets'), 'valueChange', true);
+  await fireEvent.press(screen.getByText('Saved filters'));
+  expect(filterStore.get()).toEqual({ noPets: true, country: undefined });
+  expect(mockRouter.push).toHaveBeenCalledWith('/saved-filters');
 });

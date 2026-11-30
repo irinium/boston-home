@@ -4,6 +4,7 @@ import { account } from './account';
 import { app } from './app';
 import { auth } from './auth';
 import { availability } from './availability';
+import { bestMatch } from './best-match';
 import { common } from './common';
 import { conditions } from './conditions';
 import { consent } from './consent';
@@ -36,6 +37,7 @@ export const namespaces = {
   app,
   auth,
   availability,
+  bestMatch,
   common,
   conditions,
   consent,
