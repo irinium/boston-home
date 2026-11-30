@@ -83,3 +83,4 @@
 - 2026-11-30 Iryna: app stays free until there is a user base; soft launch under the ФОП instead of closed testing (D15 updated; T41, T42, T48 adjusted)
 - 2026-11-30 #62 merged by the reviewer, T56 done
 - 2026-11-30 #63 merged by the reviewer, T57 done
+- 2026-11-30 Security alerts task renumbered T60 -> T62 (T60 is the Dependabot task in #64)
