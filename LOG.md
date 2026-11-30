@@ -78,3 +78,4 @@
 - 2026-11-30 Security audit (security-agent): T55, T56, T57 claimed; T58 to T61 added (T58, T59 for Iryna)
 - 2026-11-30 Security audit: T55 review #61, T56 review #62, T57 review #63
 - 2026-11-30 Reviewer verify PR #60 @2f9a7f7 (PGlite, paid mode, 2 runs): B22 fixed — no refund after the pair met; pending never-accepted requests refunded once on pause, listing and account delete; other refunds match main
+- 2026-11-30T15:00Z T60 review #64; Dependabot npm version updates off, GitHub Actions updates stay on
