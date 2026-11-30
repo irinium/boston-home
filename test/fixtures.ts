@@ -35,6 +35,7 @@ export function listing(overrides: Partial<ListingSummary> = {}): ListingSummary
     distance_band: null,
     published_at: '2026-11-01T10:00:00Z',
     match_percent: null,
+    met_in_video: null,
     ...overrides,
   };
 }

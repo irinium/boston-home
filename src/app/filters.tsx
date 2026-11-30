@@ -24,7 +24,7 @@ const SORT_LABEL = {
 export default function FiltersScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { session } = useAuth();
+  const { session, account } = useAuth();
   const [draft, setDraft] = useState<SearchFilters>(filterStore.get());
   const [locating, setLocating] = useState(false);
   const [denied, setDenied] = useState(false);
@@ -138,6 +138,14 @@ export default function FiltersScreen() {
           <Toggle label={t('showcase.noPets')} value={!!draft.noPets} onChange={(v) => update({ noPets: v || undefined })} />
           <Toggle label={t('showcase.noSmoking')} value={!!draft.noSmoking} onChange={(v) => update({ noSmoking: v || undefined })} />
         </View>
+
+        {account?.trusted && (
+          <Toggle
+            label={t('afterMeeting.filter')}
+            value={!!draft.metInVideo}
+            onChange={(v) => update({ metInVideo: v || undefined })}
+          />
+        )}
 
         <MultiChoice
           label={t('filters.living')}

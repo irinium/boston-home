@@ -25,6 +25,8 @@ const storedFilters = z.object({
   lng: z.number().min(-180).max(180).optional(),
   radiusKm: z.number().int().positive().optional(),
   sort: z.enum(SORTS).optional(),
+  // Only applied for trusted members, like the live filter (search_listings ignores it otherwise).
+  metInVideo: z.boolean().optional(),
 });
 
 /** A filter set as it is stored: no paging, no empty values. */

@@ -28,6 +28,8 @@ export type ListingSummary = Conditions & {
   published_at: string;
   /** How well the searcher's own listing fits this one, 0–100; null for guests and members without a listing. */
   match_percent: number | null;
+  /** The owner has met another woman in a video call (trusted viewers only, otherwise null). */
+  met_in_video: boolean | null;
 };
 
 export type PartnerChildren = 'welcome' | 'no_children' | 'any';
@@ -78,6 +80,8 @@ export type SearchFilters = {
   radiusKm?: number;
   sort?: 'newest' | 'nearest' | 'age' | 'best_match';
   offset?: number;
+  /** Only owners with the "Met in video" badge (applied for trusted members only). */
+  metInVideo?: boolean;
 };
 
 export type MyAccount = {
