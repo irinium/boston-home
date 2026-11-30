@@ -12,12 +12,12 @@ import { json } from '../_shared/daily-http.ts';
 import { expoPushApi } from '../_shared/expo-push-http.ts';
 import { sendDuePushes, type ClaimedPush } from '../_shared/notify.ts';
 import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';
+import { hasBearer } from '../_shared/secret.ts';
 
 const reporter = reporterFromEnv((name) => Deno.env.get(name));
 
 Deno.serve(withErrorReporting('notify', reporter, async (req) => {
-  const secret = Deno.env.get('NOTIFY_SECRET');
-  if (!secret || req.headers.get('Authorization') !== `Bearer ${secret}`) return json({ error: 'unauthorized' }, 401);
+  if (!hasBearer(req.headers.get('Authorization'), Deno.env.get('NOTIFY_SECRET'))) return json({ error: 'unauthorized' }, 401);
 
   const accessToken = Deno.env.get('EXPO_ACCESS_TOKEN');
   if (!accessToken) {
