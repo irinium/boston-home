@@ -67,3 +67,4 @@
 - 2026-11-29T00:27Z Iryna confirmed D9 again: moderators use separate staff accounts, as built in #6; no code change
 - 2026-11-29T00:50Z BA gap check: added E11 launch readiness T43-T51
 2026-11-30 QA re-test PR #53 @1c645c1 (jest): B23 fixed
+- 2026-11-30T10:38Z T52 review #56; dependabot PRs #49, #51, #52 closed (major TS 7 and eslint 10)
