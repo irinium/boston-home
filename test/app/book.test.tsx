@@ -91,12 +91,30 @@ it('shows the price of a repeat meeting, asks first and refreshes the balance', 
   expect(mockAuth.refreshAccount).toHaveBeenCalled();
 });
 
-it('treats a price it cannot read as free', async () => {
-  (meetingPrice as jest.Mock).mockRejectedValue(new Error('offline'));
+it('does not book while the price is unknown, and books once a retry reads it', async () => {
+  (meetingPrice as jest.Mock).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(1);
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   await render(<BookMeetingScreen />);
+  expect(await screen.findByText(/could not check the price/)).toBeOnTheScreen();
   await fireEvent.press((await screen.findAllByRole('checkbox'))[0]);
   await fireEvent.press(screen.getByText('Book'));
-  expect(bookMeeting).toHaveBeenCalled();
+  expect(bookMeeting).not.toHaveBeenCalled();
+  expect(alert).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Try again'));
+  expect(await screen.findByText(/costs 1 credit/)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText('Book'));
+  expect(alert.mock.calls[0][0]).toBe('Book for 1 credit?');
+  expect(bookMeeting).not.toHaveBeenCalled();
+});
+
+it('does not book while the price is still loading', async () => {
+  (meetingPrice as jest.Mock).mockReturnValue(new Promise(() => {}));
+  const { unmount } = await render(<BookMeetingScreen />);
+  expect(await screen.findByText(/Checking the price/)).toBeOnTheScreen();
+  await fireEvent.press((await screen.findAllByRole('checkbox'))[0]);
+  await fireEvent.press(screen.getByText('Book'));
+  expect(bookMeeting).not.toHaveBeenCalled();
+  await unmount();
 });
 
 it('asks for the community rules before booking when they are not accepted', async () => {
