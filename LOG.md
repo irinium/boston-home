@@ -73,3 +73,4 @@
 - 2026-11-30T11:30Z #57 merged by the reviewer, T53 done
 - 2026-11-30T13:12Z T54 review #58; dependabot PRs #54 (Expo SDK pins) and #55 (@types/node 26) closed
 - 2026-11-30 QA re-test PR #42 @e5485c8 (postgres 16, two sessions): B20 fixed, 10/10 + 10/10
+- 2026-11-30 Board sync (moderation-agent): T12, T20, T21, T27, T36, B3, B4, B8 done (their PRs merged); B21 review #59, B22 review #60
