@@ -3,7 +3,7 @@
 // Deploy: supabase functions deploy send-emails --no-verify-jwt
 // Secrets: supabase secrets set SEND_EMAILS_SECRET=... RESEND_API_KEY=... \
 //   EMAIL_FROM='Account <account@your-domain>' [EMAIL_REPLY_TO=support@your-domain]
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { json } from '../_shared/daily-http.ts';
 import { sendDueEmails, type QueuedEmail } from '../_shared/emails.ts';

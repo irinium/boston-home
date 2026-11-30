@@ -3,7 +3,7 @@
 // The warning email is sent by the transactional emails (T29), not here.
 // Deploy: supabase functions deploy retention-cleanup --no-verify-jwt
 // Secrets: supabase secrets set RETENTION_CLEANUP_SECRET=...
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { json } from '../_shared/daily-http.ts';
 import { deleteInactiveAccounts } from '../_shared/retention.ts';

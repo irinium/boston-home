@@ -1,7 +1,7 @@
 // Gives a participant a link into the private video room of her meeting.
 // Deploy: supabase functions deploy meeting-join
 // Secrets: supabase secrets set DAILY_API_KEY=...
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { dailyApi, json } from '../_shared/daily-http.ts';
 import { deviceDb } from '../_shared/device-db.ts';

@@ -4,7 +4,7 @@
 // Deploy: supabase functions deploy health-check --no-verify-jwt
 // Secrets: supabase secrets set HEALTH_CHECK_SECRET=<random> SENTRY_DSN=<EU project DSN>
 // Vault (read by the cron job): select vault.create_secret('<same random>', 'health_check_secret');
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { json } from '../_shared/daily-http.ts';
 import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';

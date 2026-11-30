@@ -3,7 +3,7 @@
 // Deploy: supabase functions deploy moderator-alerts --no-verify-jwt
 // Secrets: supabase secrets set MODERATOR_ALERTS_SECRET=... RESEND_API_KEY=... \
 //   EMAIL_FROM='Account <account@your-domain>' ADMIN_PANEL_URL=https://admin.your-domain
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { json } from '../_shared/daily-http.ts';
 import { reporterFromEnv, withErrorReporting } from '../_shared/error-report.ts';

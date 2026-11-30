@@ -7,7 +7,7 @@
 // Policy: ALLOWED_PURCHASE_ENVIRONMENTS=production (default) or "production,sandbox" on a test
 //   project; SANDBOX_TESTER_IDS=<user ids, comma-separated> that may also buy in the sandbox.
 // Local stubs (optional): APP_STORE_API_URLS, GOOGLE_OAUTH_TOKEN_URL, PLAY_API_URL.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { environmentPolicy, verifyPurchase } from '../_shared/billing.ts';
 import { APP_STORE_HOSTS, appStoreGateway, databaseLedger, playGateway, urlsFrom } from '../_shared/billing-http.ts';

@@ -2,7 +2,7 @@
 // applies device bans (Apple DeviceCheck / Play device recall).
 // Deploy: supabase functions deploy device-check-in
 // Secrets: see README, "Device integrity".
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { verifyAssertion, verifyAttestation } from '../_shared/app-attest.ts';
 import { json } from '../_shared/daily-http.ts';

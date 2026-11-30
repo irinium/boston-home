@@ -1,6 +1,6 @@
 // Deletes the caller's photos and account (App Store guideline 5.1.1(v), GDPR art. 17).
 // Deploy: supabase functions deploy delete-account
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { deviceDb } from '../_shared/device-db.ts';
 import { guard, integrityMode, LIMITS } from '../_shared/device-guard.ts';

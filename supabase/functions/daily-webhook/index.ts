@@ -3,7 +3,7 @@
 // Secrets: supabase secrets set DAILY_WEBHOOK_SECRET=<the hmac secret Daily returns for the webhook>
 // Register: POST https://api.daily.co/v1/webhooks {"url": "<project>/functions/v1/daily-webhook",
 //           "eventTypes": ["participant.joined"]}
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabase-client.ts';
 
 import { handleDailyWebhook } from '../_shared/attendance.ts';
 import { json } from '../_shared/daily-http.ts';
