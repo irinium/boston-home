@@ -12,6 +12,12 @@ it('reopens a valid stored set', () => {
   expect(parseStored({})).toEqual({});
 });
 
+it('keeps the "Met in video" filter when a set is saved and reopened', () => {
+  const set = toStored({ noPets: true, metInVideo: true, sort: 'best_match' });
+  expect(parseStored(JSON.parse(JSON.stringify(set)))).toEqual({ noPets: true, metInVideo: true, sort: 'best_match' });
+  expect(parseStored({ metInVideo: 'yes' })).toBeNull();
+});
+
 it('drops unknown fields but rejects invalid values', () => {
   expect(parseStored({ noSmoking: true, futureFilter: 1 })).toEqual({ noSmoking: true });
   expect(parseStored({ sort: 'random' })).toBeNull();

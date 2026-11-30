@@ -9,6 +9,7 @@ import { Button, Card, Chip, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { useFirstMeetingGate } from '@/features/safety/use-first-meeting-gate';
+import { MeetingCheckins } from '@/features/after-meeting';
 import { cancelMeeting, displayNames, joinMeeting, myMeetings, myRequests, respondToRequest } from '@/lib/api';
 import { errorCode } from '@/lib/format';
 import { isJoinErrorCode, joinState } from '@/lib/meeting-time';
@@ -91,6 +92,7 @@ export default function InboxScreen() {
   return (
     <Screen>
       {safety.element}
+      <MeetingCheckins me={me} />
       {visible.length > 0 && (
         <Card>
           <ThemedText type="smallBold">{t('meetings.upcoming')}</ThemedText>

@@ -8,6 +8,7 @@ import { ConditionsList } from '@/components/conditions-list';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
+import { MetInVideoBadge } from '@/features/after-meeting';
 import { supabaseListingActions } from '@/features/listing-detail/api';
 import { useListingDetail } from '@/features/listing-detail/use-listing-detail';
 import { signedPhotoUrls } from '@/lib/api';
@@ -89,6 +90,7 @@ export default function ListingScreen() {
               .join(' · ')}
           </ThemedText>
           <ThemedText style={{ fontSize: 24, lineHeight: 30, fontWeight: 600 }}>{item.title}</ThemedText>
+          <MetInVideoBadge visible={item.met_in_video} />
         </View>
 
         <Card>
