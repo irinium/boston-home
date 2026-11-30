@@ -40,10 +40,11 @@ Tests for a feature's screens and sections go in their own files, not in the sha
 ## Running
 
 ```bash
-cp .env.example .env.local   # fill in the Supabase project URL and anon key
 npm install
 npx expo start
 ```
+
+The app talks to the hosted Supabase project set in `.env` ([docs/hosted-project.md](docs/hosted-project.md)). Put overrides and optional keys in `.env.local` (see `.env.example`).
 
 Sign in with Apple works only in a development build (`npx expo run:ios` or `eas build --profile development`), not in Expo Go.
 
