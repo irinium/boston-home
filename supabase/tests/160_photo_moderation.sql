@@ -116,6 +116,10 @@ select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo(
     (select id from prx where path = '00000000-0000-0000-0000-000000000010/me.jpg'), true) $q$)
   like '%self_moderation%', 'a moderator cannot approve her own photo');
 
+-- Since T27 a member reads listing photos only of a listing she opened in the last 24 hours.
+insert into public.map_views (viewer_id, kind, listing_id)
+  select '00000000-0000-0000-0000-000000000003', 'card', id from public.listings
+  where owner_id = '00000000-0000-0000-0000-000000000001';
 select t.as_user('00000000-0000-0000-0000-000000000003');
 set role authenticated;
 select t.ok((select count(*) from storage.objects where name = '00000000-0000-0000-0000-000000000001/new.jpg') = 1,

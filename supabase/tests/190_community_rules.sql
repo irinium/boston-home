@@ -24,7 +24,7 @@ select t.ok(t.err('authenticated', $q$
   values ('00000000-0000-0000-0000-0000000000a1', 'draft', 'Gita listing', 'CH', 'Bern')
 $q$) is null, 'but she can save a draft');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000001'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Hi')
 $q$) like '%rules_not_accepted%', 'she cannot send a request before accepting the rules');
 
 select t.ok(t.err('authenticated', $q$ select public.accept_community_rules(1, false) $q$) like '%adult_confirmation_required%',
@@ -73,7 +73,7 @@ select t.err('authenticated', $q$ insert into rs select public.my_rules_status()
 select t.ok((select (doc ->> 'accepted')::boolean = false and (doc ->> 'current_version')::int = 2 from rs),
   'when the rules change she is asked again');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000001'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Hi')
 $q$) like '%rules_not_accepted%', 'and cannot send requests until she accepts the new version');
 select t.ok(t.err('authenticated', $q$ select public.accept_community_rules(1, true) $q$) like '%rules_outdated%',
   'the old version no longer counts');
@@ -81,7 +81,7 @@ select t.ok(t.err('authenticated', $q$ select public.accept_community_rules(2, t
 select t.ok((select count(*) from public.rules_acceptances where user_id = '00000000-0000-0000-0000-0000000000a1') = 2,
   'and the history keeps both versions');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000001'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Hi')
 $q$) is null, 'then she can send a request');
 
 -- Accepting a request and booking a meeting are gated too (after a bump, until she accepts again).
@@ -170,11 +170,12 @@ create temp table f1l as select id from public.listings where owner_id = '000000
 grant select on f1l to authenticated;
 create temp table f1seen (n bigint);
 grant select, insert, delete on f1seen to authenticated;
--- How many rows of her listing the current user can read under RLS.
+-- Whether the current user can open her listing. Other members read a listing only through
+-- listing_detail (the table is owner-only, T27), which applies the same visibility rules.
 create function pg_temp.f1_visible() returns bigint language plpgsql as $$
 begin
   delete from f1seen;
-  perform t.err('authenticated', $q$ insert into f1seen select count(*) from public.listings where id = (select id from f1l) $q$);
+  perform t.err('authenticated', $q$ insert into f1seen select count(*) from public.listing_detail((select id from f1l)) $q$);
   return (select n from f1seen);
 end $$;
 select t.ok(not exists (select 1 from public.visible_listings(null) v where (v.listing).id = (select id from f1l)),

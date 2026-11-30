@@ -91,7 +91,7 @@ select t.ok((select user_id from public.push_tokens where token = 'ExponentPushT
 -- New request -> the owner is told, with no name in the outbox.
 select t.as_member('00000000-0000-0000-0000-0000000000e2');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-0000000000e1'), 'Привіт')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-0000000000e1'), 'Привіт')
 $q$) is null, 'fran sends erin a request');
 reset role;
 select t.ok(t.outbox('00000000-0000-0000-0000-0000000000e1', 'request_received') = 1, 'a new request queues a notification for the owner');
@@ -191,7 +191,7 @@ insert into public.listings (owner_id, status, title, country_code, city, approx
 values ('00000000-0000-0000-0000-0000000000e3', 'active', 'Listing e3', 'PL', 'Gdańsk', 54.35, 18.65);
 select t.as_member('00000000-0000-0000-0000-0000000000e2');
 select t.err('authenticated', $q$
-  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-0000000000e3'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-0000000000e3'), 'Hi')
 $q$);
 select t.err('authenticated', $q$
   select public.withdraw_request((select id from public.connection_requests where owner_id = '00000000-0000-0000-0000-0000000000e3'))
@@ -214,7 +214,7 @@ update public.profiles set is_suspended = false where id = '00000000-0000-0000-0
 -- Nothing about a suspended account reaches the other woman (board B1).
 select t.as_member('00000000-0000-0000-0000-0000000000e3');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-0000000000e1'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-0000000000e1'), 'Hi')
 $q$) is null, 'gwen sends erin a request');
 reset role;
 set session_replication_role = replica; -- suspend without the triggers that close her requests

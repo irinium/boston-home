@@ -1,25 +1,23 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
-import { blockUser, signedPhotoUrls } from '@/lib/api';
+import { signedPhotoUrls } from '@/lib/api';
 import { listingCache } from '@/lib/listing-cache';
-import { supabase } from '@/lib/supabase';
+import { fetchListingDetail, supabaseListingActions } from '@/features/listing-detail/api';
 
-import { ME, signIn, signOutState } from '../auth-mock';
+import { signIn, signOutState } from '../auth-mock';
 import { mockRouter, setParams } from '../expo-router-mock';
 import { listing } from '../fixtures';
 import ListingScreen from '@/app/listing/[id]';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
 jest.mock('@/lib/api');
-jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn() } }));
+jest.mock('@/features/listing-detail/api', () => ({
+  fetchListingDetail: jest.fn(),
+  supabaseListingActions: { block: jest.fn(async () => {}), report: jest.fn() },
+}));
 
-const from = supabase.from as jest.Mock;
-
-function row(data: unknown) {
-  const q = { select: () => q, eq: () => q, maybeSingle: () => Promise.resolve({ data }) };
-  return q;
-}
+const detail = fetchListingDetail as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -28,7 +26,7 @@ beforeEach(() => {
   listingCache.put([
     listing({ target_city: 'Milano', target_country_code: 'IT', distance_band: '10_25', looking_for: 'Someone kind.' }),
   ]);
-  from.mockReturnValue(row({ owner_id: 'owner-1', photo_paths: ['owner-1/a.jpg'] }));
+  detail.mockResolvedValue({ photoPaths: ['owner-1/a.jpg'] });
   (signedPhotoUrls as jest.Mock).mockResolvedValue(['https://signed/a.jpg']);
 });
 
@@ -43,7 +41,8 @@ it('shows text to guests, hides photos and sends them to sign-in', async () => {
   expect(screen.getByText('Looking for a calm home')).toBeOnTheScreen();
   expect(screen.getByText('Milano, IT')).toBeOnTheScreen();
   expect(screen.getByText('Someone kind.')).toBeOnTheScreen();
-  expect(from).not.toHaveBeenCalled();
+  expect(detail).not.toHaveBeenCalled();
+  expect(screen.getByText(/visible after you sign in/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('I’d like to meet'));
   expect(mockRouter.push).toHaveBeenCalledWith('/sign-in');
 });
@@ -52,30 +51,32 @@ it('shows photos, report and block to trusted members', async () => {
   signIn();
   await render(<ListingScreen />);
   await screen.findByText('Block');
+  expect(detail).toHaveBeenCalledWith('l1');
   expect(signedPhotoUrls).toHaveBeenCalledWith('listing-photos', ['owner-1/a.jpg']);
 
   await fireEvent.press(screen.getByText('I’d like to meet'));
   expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/request/[listingId]', params: { listingId: 'l1' } });
 
   await fireEvent.press(screen.getByText('Report'));
-  expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/report', params: { reportedId: 'owner-1', listingId: 'l1' } });
+  expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/report', params: { listingId: 'l1' } });
 
   const alert = jest.spyOn(Alert, 'alert');
   await fireEvent.press(screen.getByText('Block'));
   const buttons = alert.mock.calls[0][2]!;
   await act(async () => buttons[1].onPress!());
-  expect(blockUser).toHaveBeenCalledWith(ME, 'owner-1');
+  expect(supabaseListingActions.block).toHaveBeenCalledWith('l1');
   expect(mockRouter.back).toHaveBeenCalled();
 });
 
-it('handles a listing row that is not visible and listings without optional text', async () => {
+it('handles a listing without photos or optional text', async () => {
   signIn();
-  from.mockReturnValue(row(null));
+  detail.mockResolvedValue(null);
   listingCache.put([listing({ id: 'l2', about: '', looking_for: '', has_children: false, photo_count: 0, age_band: null })]);
   setParams({ id: 'l2' });
   await render(<ListingScreen />);
   expect(screen.getByText('No children')).toBeOnTheScreen();
-  expect(screen.queryByText('Block')).toBeNull();
+  await waitFor(() => expect(detail).toHaveBeenCalledWith('l2'));
+  expect(signedPhotoUrls).not.toHaveBeenCalled();
 });
 
 it('shows household conditions as chips', async () => {
@@ -112,4 +113,25 @@ it('hides the conditions card when nothing is set', async () => {
   setParams({ id: 'l4' });
   await render(<ListingScreen />);
   expect(screen.queryByText('Conditions')).toBeNull();
+});
+
+it('explains the daily limit and keeps report and block', async () => {
+  signIn();
+  detail.mockRejectedValue(new Error('rate_limited'));
+  await render(<ListingScreen />);
+  expect(await screen.findByText(/opened many listings today/)).toBeOnTheScreen();
+  // Report and block do not depend on the budget.
+  expect(screen.getByText('Block')).toBeOnTheScreen();
+  expect(screen.getByText('Report')).toBeOnTheScreen();
+  expect(screen.queryByText(/visible after you sign in/)).toBeNull();
+});
+
+it('keeps the text and the actions when photos fail to load', async () => {
+  signIn();
+  detail.mockRejectedValue(new Error('offline'));
+  await render(<ListingScreen />);
+  expect(screen.getByText('Looking for a calm home')).toBeOnTheScreen();
+  await waitFor(() => expect(detail).toHaveBeenCalled());
+  expect(screen.getByText('Block')).toBeOnTheScreen();
+  expect(screen.queryByText(/opened many listings today/)).toBeNull();
 });
