@@ -75,7 +75,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T48] task | todo | - | - | Production environment and release runbook — Supabase project in the EU region, all secrets and Vault entries, pg_cron jobs, Daily webhook registration, EAS build profiles and env per environment, step-by-step release checklist from the docs' release checks
 - [T49] task | todo | - | - | Processor agreements — DPAs with Supabase, Daily, Expo, Google (Maps), Resend and Cloudflare signed by the ТОВ, listed in the privacy policy (with T40)
 - [T50] task | todo | - | - | Pre-release security test and device test — manual pentest of IDOR, limits, photo access and video tokens (plan section 7), and camera and microphone in the in-app browser on a real iPhone and Android phone (release blocker)
-- [T51] task | review | legal-agent | #37 | Dependency hygiene — Dependabot for npm and GitHub Actions, pinned versions, npm audit in CI
+- [T51] task | done | legal-agent | #37 | Dependency hygiene — Dependabot for npm and GitHub Actions, pinned versions, npm audit in CI
 
 ## Epic E9 — Product decisions waiting for Iryna
 - [D1] decision | done | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings — decided: met = both joined the call (Daily webhooks) -> T33
