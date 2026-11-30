@@ -6,13 +6,15 @@ import { View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Chip, Field, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { supabaseListingActions } from '@/features/listing-detail/api';
 import { report, type ReportReason } from '@/lib/api';
 import { useAuth } from '@/providers/auth';
 
 const REASONS: ReportReason[] = ['is_man', 'threat', 'harassment', 'stalking', 'fake', 'inappropriate', 'underage', 'scam', 'other'];
 
 export default function ReportScreen() {
-  const params = useLocalSearchParams<{ reportedId: string; listingId?: string; requestId?: string; meetingId?: string }>();
+  // From the listing screen only listingId is known; the server finds the owner.
+  const params = useLocalSearchParams<{ reportedId?: string; listingId?: string; requestId?: string; meetingId?: string }>();
   const { t } = useTranslation();
   const router = useRouter();
   const { session } = useAuth();
@@ -23,6 +25,12 @@ export default function ReportScreen() {
   const onSubmit = async () => {
     if (!session || !reason) return;
     try {
+      if (!params.reportedId) {
+        if (!params.listingId) return;
+        await supabaseListingActions.report(params.listingId, reason, details);
+        router.dismissTo('/');
+        return;
+      }
       await report({
         me: session.user.id,
         reportedId: params.reportedId,

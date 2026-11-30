@@ -16,13 +16,16 @@ select id, 1 from public.profiles where id::text like '00000000-0000-0000-0000-0
 insert into public.listings (owner_id, status, title, country_code, city, approx_lat, approx_lng, has_children, children_count, smoking, photo_paths)
 values
   ('00000000-0000-0000-0000-0000000000d1', 'active', 'Mia', 'PT', 'Lisboa', 38.7223, -9.1393, false, 0, 'no', '{}'),
-  ('00000000-0000-0000-0000-0000000000d2', 'active', 'Lisboa home', 'PT', 'Lisboa', 38.7223, -9.1393, true, 1, 'no', '{e2/a.jpg}'),
+  ('00000000-0000-0000-0000-0000000000d2', 'active', 'Lisboa home', 'PT', 'Lisboa', 38.7223, -9.1393, true, 1, 'no', '{00000000-0000-0000-0000-0000000000d2/a.jpg}'),
   ('00000000-0000-0000-0000-0000000000d3', 'active', 'Porto home', 'PT', 'Porto', 41.1579, -8.6291, false, 0, 'yes', '{}'),
   ('00000000-0000-0000-0000-0000000000d4', 'active', 'Fiji home', 'FJ', 'Taveuni', -16.85, 179.9, false, 0, 'no', '{}');
+-- Cards list only approved photos (T24).
+insert into public.photo_reviews (bucket_id, path, owner_id, status, decided_at)
+  values ('listing-photos', '00000000-0000-0000-0000-0000000000d2/a.jpg', '00000000-0000-0000-0000-0000000000d2', 'approved', now());
 create temp table map_ids (title text);
 grant all on map_ids to authenticated;
 -- Listing ids by title, readable whatever RLS would show the viewer.
-create temp table map_lid as select id, title from public.listings where owner_id::text like '00000000-0000-0000-0000-0000000000d_';
+create temp table map_lid as select id, title, approx_lat, approx_lng from public.listings where owner_id::text like '00000000-0000-0000-0000-0000000000d_';
 grant select on map_lid to authenticated;
 
 select t.as_user(null);
@@ -49,7 +52,7 @@ select t.ok(t.err('authenticated', $q$ select * from public.map_listings(30, -20
   'longitudes outside -180..180 are rejected');
 
 select t.err('authenticated', $q$ insert into map_ids select l.title from public.map_listings(36, -10, 43, -6) m
-  join public.listings l on l.id = m.id and l.approx_lat = m.approx_lat and l.approx_lng = m.approx_lng $q$);
+  join map_lid l on l.id = m.id and l.approx_lat = m.approx_lat and l.approx_lng = m.approx_lng $q$);
 select t.ok((select array_agg(title order by title) from map_ids) = '{"Lisboa home","Porto home"}',
   'the map returns the stored obfuscated points inside the box, without the viewer''s own');
 truncate map_ids;
@@ -61,11 +64,11 @@ select t.ok(t.err('authenticated', $q$
     end if;
   end $d$ $q$) is null, 'map points carry no text and no photos');
 select t.err('authenticated', $q$ insert into seen select count(*) from public.map_listings(38.7223, -9.1393, 38.7223, -9.1393) m
-  join public.listings l using (id) where l.title = 'Lisboa home' $q$);
+  join map_lid l using (id) where l.title = 'Lisboa home' $q$);
 select t.ok((select n from seen) = 1, 'a point-sized box is widened to 10 km');
 truncate seen;
 select t.err('authenticated', $q$ insert into seen select count(*) from public.map_listings(-20, 179.5, -14, -179.5) m
-  join public.listings l using (id) where l.title = 'Fiji home' $q$);
+  join map_lid l using (id) where l.title = 'Fiji home' $q$);
 select t.ok((select n from seen) = 1, 'a box across the antimeridian works');
 truncate seen;
 select t.err('authenticated', $q$ insert into seen select count(*) from public.map_listings(36, -10, 43, -6, p_no_smoking => true) $q$);
@@ -82,7 +85,7 @@ truncate seen;
 select t.err('authenticated', $q$ insert into map_ids select title || '|' || distance_band || '|' || array_to_string(photo_paths, ',')
   from public.map_listing_cards((select array_agg(id) from map_lid where title in ('Lisboa home', 'Mia')),
     p_lat => 38.7223, p_lng => -9.1393) $q$);
-select t.ok((select array_agg(title) from map_ids) = '{"Lisboa home|lt_10|e2/a.jpg"}',
+select t.ok((select array_agg(title) from map_ids) = '{"Lisboa home|lt_10|00000000-0000-0000-0000-0000000000d2/a.jpg"}',
   'map cards carry photos and a distance band, never the viewer''s own listing');
 truncate map_ids;
 select t.ok(t.err('authenticated', $q$ select * from public.map_listing_cards(array_fill(gen_random_uuid(), array[21])) $q$)
@@ -106,11 +109,11 @@ select t.ok(t.err('authenticated', $q$
          except
          select id from public.search_listings(p_country => f.country, p_has_children => f.has_children,
            p_no_pets => f.no_pets, p_no_smoking => f.no_smoking, p_languages => f.languages, p_limit => 30)
-         where approx_lat is not null)
+         where t.has_point(id))
         union all
         (select id from public.search_listings(p_country => f.country, p_has_children => f.has_children,
            p_no_pets => f.no_pets, p_no_smoking => f.no_smoking, p_languages => f.languages, p_limit => 30)
-         where approx_lat is not null
+         where t.has_point(id)
          except
          select id from public.map_listings(-90, -180, 90, 180, p_country => f.country, p_has_children => f.has_children,
            p_no_pets => f.no_pets, p_no_smoking => f.no_smoking, p_languages => f.languages))
@@ -124,7 +127,7 @@ reset role;
 insert into public.blocks (blocker_id, blocked_id) values ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000d1');
 select t.as_user('00000000-0000-0000-0000-0000000000d1');
 select t.err('authenticated', $q$ insert into seen select count(*) from public.map_listings(36, -10, 43, -6) m
-  join public.listings l using (id) where l.title = 'Lisboa home' $q$);
+  join map_lid l using (id) where l.title = 'Lisboa home' $q$);
 select t.ok((select n from seen) = 0, 'a block hides the listing from the map');
 truncate seen;
 select t.err('authenticated', $q$ insert into seen select count(*) from public.map_listing_cards(

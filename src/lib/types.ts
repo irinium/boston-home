@@ -6,7 +6,7 @@ export type ListingStatus = 'draft' | 'active' | 'paused' | 'hidden';
 export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'withdrawn';
 export type DistanceBand = 'lt_10' | '10_25' | '25_50' | '50_100' | '100_plus';
 
-/** A row from `search_listings`. Photos and coordinates are null for guests and accounts that are not trusted yet. */
+/** A row from `search_listings` (photos and coordinates always null; T27) or `map_listing_cards` (with them). */
 export type ListingSummary = Conditions & {
   id: string;
   title: string;

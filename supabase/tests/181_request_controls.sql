@@ -34,12 +34,13 @@ create temp table kyiv as select id from public.listings where owner_id = '00000
 grant select on kyiv to anon, authenticated;
 create temp table rc (who text, sees_search boolean, sees_row boolean, request text);
 grant all on rc to anon, authenticated;
--- Records what one member gets: Kyiv home in search, the listing row, and a request attempt.
+-- Records what one member gets: Kyiv home in search, the listing screen, and a request attempt.
 create function t.probe(p_who text, p_try_request boolean default true) returns void language plpgsql as $$
 declare row_visible boolean := false;
 begin
   if current_user <> 'anon' then
-    execute 'select exists (select 1 from public.listings l where l.id = (select id from kyiv))' into row_visible;
+    -- The listing screen (T27: the table itself is owner-only).
+    execute 'select exists (select 1 from public.listing_detail((select id from kyiv)))' into row_visible;
   end if;
   insert into rc values (p_who,
     exists (select 1 from public.search_listings(p_country => 'UA') s where s.id = (select id from kyiv)),

@@ -41,7 +41,7 @@ select t.ok(t.err('authenticated', $q$ select public.enqueue_email(auth.uid(), '
 
 -- A new request to her listing
 select t.as_user('00000000-0000-0000-0000-000000000062');
-select t.err('authenticated', $q$ select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000061'), 'Hi') $q$);
+select t.err('authenticated', $q$ select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000061'), 'Hi') $q$);
 reset role;
 select t.ok(t.queued('00000000-0000-0000-0000-000000000061', 'request_received') = 1, 'a new request queues an email to the owner');
 create temp table claimed as select * from public.claim_email_batch(200);
@@ -66,7 +66,7 @@ select t.ok(t.err('anon', format('select public.unsubscribe_emails(%L)',
   (select unsubscribe_token from public.email_preferences where user_id = '00000000-0000-0000-0000-000000000061'))) is null, 'the unsubscribe link works without signing in');
 select t.ok(t.err('anon', $q$ select public.unsubscribe_emails(gen_random_uuid()) $q$) is null, 'an unknown link answers the same way');
 select t.as_user('00000000-0000-0000-0000-000000000063');
-select t.err('authenticated', $q$ select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000061'), 'Hello') $q$);
+select t.err('authenticated', $q$ select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000061'), 'Hello') $q$);
 reset role;
 select t.ok(not exists (select 1 from public.claim_email_batch(200) where to_email = 'gala@example.com' and kind = 'request_received'),
   'after unsubscribing she gets no request emails');
