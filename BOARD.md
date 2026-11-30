@@ -78,7 +78,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T51] task | done | legal-agent | #37 | Dependency hygiene — Dependabot for npm and GitHub Actions, pinned versions, npm audit in CI
 - [T52] task | done | deps-agent | #56 | Block major TypeScript and eslint updates in Dependabot — ignore semver-major for typescript and eslint in / and /admin (TS 7 and eslint 10 broke CI in #49, #51, #52, closed)
 - [T53] task | done | supabase-agent | #57 | Connect the app and admin to the hosted Supabase project (EU, ref qzwzlatgefiqnohibilj): public URL and publishable key in committed .env files, a manual GitHub Actions workflow that applies supabase/migrations with GitHub Secrets (part of T48)
-- [T54] task | review | deps-agent | #58 | Keep Dependabot inside Expo SDK 58 pins — also ignore patch updates of packages the SDK pins exactly, add @sentry/react-native and react-native-webview to the SDK list, ignore semver-major @types/node (CI runs Node 22); #54 and #55 closed
+- [T54] task | done | deps-agent | #58 | Keep Dependabot inside Expo SDK 58 pins — also ignore patch updates of packages the SDK pins exactly, add @sentry/react-native and react-native-webview to the SDK list, ignore semver-major @types/node (CI runs Node 22); #54 and #55 closed
 
 ## Epic E9 — Product decisions waiting for Iryna
 - [D1] decision | done | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings — decided: met = both joined the call (Daily webhooks) -> T33
