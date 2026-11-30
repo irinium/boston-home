@@ -72,7 +72,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T45] task | done | push-agent | #39 | Support contact and moderator alerts — support email and in-app contact screen (App Store 1.2), and an alert to moderators for new serious reports so the 24 h response target holds
 - [T46] task | done | moderation-agent | #40 | Privacy-friendly analytics — aggregated product events only (sign-ups, listings published, requests, meetings met), no ad SDKs or trackers, stored in our own database
 - [T47] task | done | credits-agent | #41 | Monitoring and crash reports — error reporting for app and Edge Functions with an EU processor, alerts on cron failures (cron.job_run_details), stale_room_closures above 0, push and email outbox backlogs
-- [T48] task | todo | - | - | (deadline: before the first tester joins, Iryna 2026-11-30; until then dev shares the hosted project, see #57) Production environment and release runbook — Supabase project in the EU region, all secrets and Vault entries, pg_cron jobs, Daily webhook registration, EAS build profiles and env per environment, step-by-step release checklist from the docs' release checks
+- [T48] task | todo | - | - | (deadline: before the public soft launch, Iryna 2026-11-30; until then dev shares the hosted project, see #57) Production environment and release runbook — Supabase project in the EU region, all secrets and Vault entries, pg_cron jobs, Daily webhook registration, EAS build profiles and env per environment, step-by-step release checklist from the docs' release checks
 - [T49] task | todo | - | - | Processor agreements — DPAs with Supabase, Daily, Expo, Google (Maps), Resend and Cloudflare signed by the ТОВ, listed in the privacy policy (with T40)
 - [T50] task | todo | - | - | Pre-release security test and device test — manual pentest of IDOR, limits, photo access and video tokens (plan section 7), and camera and microphone in the in-app browser on a real iPhone and Android phone (release blocker)
 - [T51] task | done | legal-agent | #37 | Dependency hygiene — Dependabot for npm and GitHub Actions, pinned versions, npm audit in CI
@@ -104,15 +104,15 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [D13] decision | done | Iryna | #2 | Pausing refunds pairs that already met. Rec: no refund once the pair has met; only future meetings are cancelled — decided: yes -> T33
 - [D14] decision | done | Iryna | #2 | Paid meeting cancelled after the start by the other woman (no-show). Rec: refund the payer; with D1 a no-show is not "met" — decided: yes -> T33
 
-- [D15] decision | done | Iryna | - | Legal entity: closed testing (TestFlight, Play closed testing, known testers) under her ФОП, free, paid mode off; a Ukrainian ТОВ before the public release so the app ships from the company (UK Ltd rejected: КІК reports, two accountants, director public anyway)
+- [D15] decision | done | Iryna | - | Legal entity: closed testing (TestFlight, Play closed testing, known testers) under her ФОП, free, paid mode off; a Ukrainian ТОВ before the public release so the app ships from the company (UK Ltd rejected: КІК reports, two accountants, director public anyway) — Updated 2026-11-30 by Iryna: no formal closed test. Own device check (T50), then a public soft launch under the ФОП in one city, free (paid mode off, no ads) until there is a real user base. Move to a company (UK Ltd if she is UK resident by then, else ТОВ) before payments, ads, other cities, ~1,000 MAU or her move, whichever comes first. iOS can go first: Google personal accounts need 12 testers for 14 days.
 
 ## Epic E11 — Legal entity and liability
 - [T37] task | todo | - | - | Accountant and lawyer consult before registering the ТОВ: director-founder without salary, tax system (3rd group or general), paying foreign services (Supabase, Daily, Apple); controller role, DPIA for special-category data, EU representative (GDPR art. 27)
 - [T38] task | todo | - | - | Register the ТОВ in Diia about a month before release, open a bank account, request a D-U-N-S number, enrol Apple Developer and Google Play as an organisation (Apple review can take weeks)
 - [T39] task | todo | - | - | Move ownership and billing of Supabase, Daily, Expo/EAS, Cloudflare, Resend to the ТОВ; accept each provider's DPA; check the Supabase region is in the EU
 - [T40] task | done | legal-agent | #36 | Privacy policy and terms from the ТОВ: controller name and contact (privacy@ address, not a home address), processors list, retention, limitation of liability
-- [T41] task | todo | - | - | Keep paid_requests_enabled off until the ТОВ exists and B20-B23 are fixed; create the credit products in App Store Connect and Play Console only under the ТОВ accounts
-- [T42] task | todo | - | - | If any public release happens under the ФОП account: plan the Sign in with Apple user transfer (transfer identifiers) and team-scoped push and App Attest keys before moving the app to the ТОВ
+- [T41] task | todo | - | - | Keep paid_requests_enabled off until the company (UK Ltd or ТОВ, D15) exists and B20-B23 are fixed; create the credit products in App Store Connect and Play Console only under the ТОВ accounts
+- [T42] task | todo | - | - | Needed: the soft launch goes public under the ФОП (D15 update). Prepare before the move to the company: plan the Sign in with Apple user transfer (transfer identifiers) and team-scoped push and App Attest keys before moving the app to the ТОВ
 
 ## Bugs
 (QA agent appends here: `- [B1] bug | in_progress | push-agent | - | title — repro steps`)
