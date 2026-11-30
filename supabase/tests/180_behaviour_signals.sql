@@ -40,7 +40,7 @@ $$;
 -- (app_settings), so sending all of it within an hour is the burst; 11 could never be reached.
 select t.as_user('00000000-0000-0000-0000-000000000021');
 select t.err('authenticated', format($q$ select public.send_connection_request(
-    (select id from public.listings where owner_id = '00000000-0000-0000-0000-0000000000%s'),
+    t.lid('00000000-0000-0000-0000-0000000000%s'),
     'Hello dear! I would love to share a home with you.') $q$, o))
 from unnest(array['31','32','33','34','35','36','37','38','39']) o;
 reset role;
@@ -48,7 +48,7 @@ select t.ok((select count(*) from public.connection_requests where requester_id 
   and t.signals('21') = '{}', 'nine requests in an hour are not flagged');
 select t.as_user('00000000-0000-0000-0000-000000000021');
 select t.ok(t.err('authenticated', $q$ select public.send_connection_request(
-    (select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000040'),
+    t.lid('00000000-0000-0000-0000-000000000040'),
     'hello dear, i would love to share a home with you') $q$) is null, 'she sends her tenth request');
 reset role;
 select t.ok(t.signals('21') = '{request_burst}', 'her whole daily limit within an hour flags a burst');
@@ -152,7 +152,7 @@ reset role;
 -- an open signal does not limit her; a confirmed one does
 select t.as_user('00000000-0000-0000-0000-000000000022');
 select t.ok(t.err('authenticated', $q$ select public.send_connection_request(
-    (select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000033'), '') $q$) is null,
+    t.lid('00000000-0000-0000-0000-000000000033'), '') $q$) is null,
   'an account with an open signal still sends requests');
 select t.ok(t.err('authenticated', $q$ select public.admin_decide_signal((select id from sigs where kind = 'reports'), true,
   'scam reports') $q$) like '%not_admin%', 'members cannot decide signals');
@@ -164,7 +164,7 @@ select t.ok(t.err('authenticated', $q$ select public.admin_decide_signal((select
 select t.ok(public.is_request_restricted('00000000-0000-0000-0000-000000000022'), 'a confirmed signal limits her');
 select t.as_user('00000000-0000-0000-0000-000000000022');
 select t.ok(t.err('authenticated', $q$ select public.send_connection_request(
-    (select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000034'), '') $q$) like '%rate_limited%',
+    t.lid('00000000-0000-0000-0000-000000000034'), '') $q$) like '%rate_limited%',
   'a confirmed signal lowers her daily limit');
 select t.as_user('00000000-0000-0000-0000-000000000010');
 update public.behaviour_signals set decided_at = now() - interval '31 days'

@@ -8,7 +8,7 @@ insert into public.credit_ledger (user_id, delta, reason) values ('00000000-0000
 
 select t.as_user('00000000-0000-0000-0000-00000000000d');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-00000000000a'), 'Hello')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-00000000000a'), 'Hello')
 $q$) is null, 'paid request spends a credit');
 select t.err('authenticated', 'insert into seen select public.my_credit_balance()');
 select t.ok((select n from seen) = 1, 'balance after spending is 1');

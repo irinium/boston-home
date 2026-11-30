@@ -15,6 +15,7 @@ import { filters } from './filters';
 import { inbox } from './inbox';
 import { legal } from './legal';
 import { listing } from './listing';
+import { listingDetail } from './listing-detail';
 import { map } from './map';
 import { meetings } from './meetings';
 import { notifications } from './notifications';
@@ -46,6 +47,7 @@ export const namespaces = {
   inbox,
   legal,
   listing,
+  listingDetail,
   map,
   meetings,
   notifications,

@@ -8,10 +8,11 @@ import { ConditionsList } from '@/components/conditions-list';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
-import { blockUser, signedPhotoUrls } from '@/lib/api';
+import { supabaseListingActions } from '@/features/listing-detail/api';
+import { useListingDetail } from '@/features/listing-detail/use-listing-detail';
+import { signedPhotoUrls } from '@/lib/api';
 import { ageBandLabel } from '@/lib/format';
 import { listingCache } from '@/lib/listing-cache';
-import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth';
 
 export default function ListingScreen() {
@@ -21,23 +22,20 @@ export default function ListingScreen() {
   const { session, account } = useAuth();
   const item = listingCache.get(id);
   const trusted = account?.trusted === true;
+  // Photos come from the server under the daily budget; guests never get them. Report and block
+  // work by listing id, so they never depend on that budget.
+  const detailState = useListingDetail(id, trusted && !!item);
+  const detail = detailState.kind === 'ready' ? detailState.detail : null;
   const [photos, setPhotos] = useState<string[]>([]);
-  const [ownerId, setOwnerId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!trusted) return;
-    // Members may read the listing row (RLS); guests never get the owner's id or photos.
-    supabase
-      .from('listings')
-      .select('owner_id, photo_paths')
-      .eq('id', id)
-      .maybeSingle()
-      .then(async ({ data }) => {
-        if (!data) return;
-        setOwnerId(data.owner_id);
-        setPhotos(await signedPhotoUrls('listing-photos', data.photo_paths ?? []));
-      });
-  }, [id, trusted]);
+    if (!detail || detail.photoPaths.length === 0) return;
+    let current = true;
+    signedPhotoUrls('listing-photos', detail.photoPaths).then((urls) => current && setPhotos(urls));
+    return () => {
+      current = false;
+    };
+  }, [detail]);
 
   if (!item) {
     return (
@@ -48,14 +46,14 @@ export default function ListingScreen() {
   }
 
   const onBlock = () => {
-    if (!session || !ownerId) return;
+    if (!session || !item) return;
     Alert.alert(t('listing.block'), '', [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('listing.block'),
         style: 'destructive',
         onPress: async () => {
-          await blockUser(session.user.id, ownerId);
+          await supabaseListingActions.block(item.id);
           router.back();
         },
       },
@@ -71,13 +69,18 @@ export default function ListingScreen() {
               <Image key={uri} source={{ uri }} style={{ width: 260, height: 320, borderRadius: Radius.medium }} />
             ))}
           </ScrollView>
-        ) : item.photo_count > 0 ? (
+        ) : !trusted && item.photo_count > 0 ? (
           <Card style={{ height: 160, alignItems: 'center', justifyContent: 'center' }}>
             <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
               {t('showcase.guestBanner')}
             </ThemedText>
           </Card>
         ) : null}
+        {detailState.kind === 'rate_limited' && (
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('listingDetail.rateLimited')}
+          </ThemedText>
+        )}
 
         <View style={{ gap: Spacing.one }}>
           <ThemedText type="smallBold" themeColor="textSecondary">
@@ -125,12 +128,12 @@ export default function ListingScreen() {
               : router.push('/sign-in')
           }
         />
-        {ownerId && (
+        {session && trusted && (
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: Spacing.four }}>
             <Button
               label={t('listing.report')}
               variant="danger"
-              onPress={() => router.push({ pathname: '/report', params: { reportedId: ownerId, listingId: item.id } })}
+              onPress={() => router.push({ pathname: '/report', params: { listingId: item.id } })}
             />
             <Button label={t('listing.block')} variant="danger" onPress={onBlock} />
           </View>

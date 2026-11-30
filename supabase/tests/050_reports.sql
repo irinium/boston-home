@@ -4,7 +4,7 @@
 -- ---------------------------------------------------------------- report: "this is a man"
 select t.as_user('00000000-0000-0000-0000-00000000000d');
 select t.err('authenticated', $q$
-  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000002'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000002'), 'Hi')
 $q$);
 select t.as_user('00000000-0000-0000-0000-000000000002');
 select t.ok(t.err('authenticated', $q$
@@ -20,7 +20,7 @@ select t.ok((select snapshot ->> 'display_name' = 'User d' from public.reports l
 
 select t.as_user('00000000-0000-0000-0000-00000000000d');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request((select id from public.listings where owner_id = '00000000-0000-0000-0000-000000000003'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000003'), 'Hi')
 $q$) like '%verification_required%', 'suspended accounts cannot send requests');
 select t.err('authenticated', $q$ insert into seen select count(*) from public.search_listings() where photo_paths is not null $q$);
 select t.ok((select n from seen) = 0, 'suspended accounts lose access to photos');

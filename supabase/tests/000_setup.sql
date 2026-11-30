@@ -24,6 +24,11 @@ exception when others then
   reset role;
   return sqlerrm;
 end $$;
+-- A listing id by owner, whatever RLS would show the caller.
+create function t.lid(p_owner uuid) returns uuid language sql security definer as
+  $$ select id from public.listings where owner_id = p_owner $$;
+create function t.has_point(p_id uuid) returns boolean language sql security definer as
+  $$ select approx_lat is not null from public.listings where id = p_id $$;
 grant usage on schema t to anon, authenticated, service_role;
 grant execute on all functions in schema t to anon, authenticated, service_role;
 
