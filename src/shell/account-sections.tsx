@@ -27,6 +27,11 @@ function RequestSettings() {
   return account?.has_listing ? <OpenButton label="requestControls.open" href="/request-settings" /> : null;
 }
 
+function HideCountries() {
+  const { account } = useAuth();
+  return account?.has_listing ? <OpenButton label="hideCountries.open" href="/hide-countries" /> : null;
+}
+
 function Availability() {
   return <OpenButton label="availability.open" href="/availability" />;
 }
@@ -42,6 +47,7 @@ function Support() {
 export const accountSections: AccountSection[] = [
   { key: 'availability', order: 40, Section: Availability },
   { key: 'emails', order: 10, Section: EmailSettings },
+  { key: 'hide-countries', order: 35, Section: HideCountries },
   { key: 'legal', order: 70, Section: PrivacyCard },
   { key: 'listing', order: 20, Section: MyListing },
   { key: 'notifications', order: 60, Section: PushToggle },

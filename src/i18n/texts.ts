@@ -13,6 +13,7 @@ import { devSignIn } from './dev-sign-in';
 import { editor } from './editor';
 import { emails } from './emails';
 import { filters } from './filters';
+import { hideCountries } from './hide-countries';
 import { inbox } from './inbox';
 import { legal } from './legal';
 import { listing } from './listing';
@@ -46,6 +47,7 @@ export const namespaces = {
   editor,
   emails,
   filters,
+  hideCountries,
   inbox,
   legal,
   listing,

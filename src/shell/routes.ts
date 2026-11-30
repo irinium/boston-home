@@ -20,6 +20,7 @@ export const routes: Route[] = [
   { name: 'credits', title: 'credits.title', access: 'members' },
   { name: 'editor', title: 'editor.title', access: 'members' },
   { name: 'filters', title: 'filters.title', modal: true, access: 'everyone' },
+  { name: 'hide-countries', title: 'hideCountries.title', access: 'members' },
   { name: 'inbox', title: 'inbox.title', access: 'members' },
   { name: 'listing/[id]', access: 'everyone' },
   { name: 'report', title: 'report.title', modal: true, access: 'members' },
