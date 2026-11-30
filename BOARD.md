@@ -77,6 +77,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 - [T50] task | todo | - | - | Pre-release security test and device test — manual pentest of IDOR, limits, photo access and video tokens (plan section 7), and camera and microphone in the in-app browser on a real iPhone and Android phone (release blocker)
 - [T51] task | done | legal-agent | #37 | Dependency hygiene — Dependabot for npm and GitHub Actions, pinned versions, npm audit in CI
 - [T52] task | review | deps-agent | #56 | Block major TypeScript and eslint updates in Dependabot — ignore semver-major for typescript and eslint in / and /admin (TS 7 and eslint 10 broke CI in #49, #51, #52, closed)
+- [T53] task | in_progress | supabase-agent | - | Connect the app and admin to the hosted Supabase project (EU, ref qzwzlatgefiqnohibilj): public URL and publishable key in committed .env files, a manual GitHub Actions workflow that applies supabase/migrations with GitHub Secrets (part of T48)
 
 ## Epic E9 — Product decisions waiting for Iryna
 - [D1] decision | done | Iryna | - | Should "met" mean both joined the call (Daily webhooks) instead of 12 h after the start? Affects free vs paid repeat meetings — decided: met = both joined the call (Daily webhooks) -> T33
