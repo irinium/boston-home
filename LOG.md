@@ -74,3 +74,4 @@
 - 2026-11-30T13:12Z T54 review #58; dependabot PRs #54 (Expo SDK pins) and #55 (@types/node 26) closed
 - 2026-11-30 QA re-test PR #42 @e5485c8 (postgres 16, two sessions): B20 fixed, 10/10 + 10/10
 - 2026-11-30 Board sync (moderation-agent): T12, T20, T21, T27, T36, B3, B4, B8 done (their PRs merged); B21 review #59, B22 review #60
+- 2026-11-30 Reviewer verify PR #59 @e836491 (PGlite, paid mode, 2 runs): B21 fixed — listing and account delete refund once, met pairs not refunded, M-09b/M-09c pass
