@@ -107,7 +107,7 @@ it('owners of accepted requests are pointed to their free time', async () => {
 
 it('lists upcoming meetings, hides booking for them and cancels', async () => {
   (myMeetings as jest.Mock).mockResolvedValue([
-    { id: 'm1', request_id: 'r2', owner_id: 'owner-2', requester_id: ME, starts_at: '2026-12-01T10:00:00Z', ends_at: '2026-12-01T10:30:00Z', status: 'scheduled' },
+    { id: 'm1', request_id: 'r2', owner_id: 'owner-2', requester_id: ME, starts_at: new Date(Date.now() + 86_400_000).toISOString(), ends_at: new Date(Date.now() + 88_200_000).toISOString(), status: 'scheduled' },
   ]);
   await render(<InboxScreen />);
   expect(await screen.findByText('Upcoming meetings')).toBeOnTheScreen();
