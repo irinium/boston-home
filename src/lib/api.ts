@@ -264,11 +264,16 @@ export async function meetingPrice(requestId: string): Promise<number> {
   return (data as number | null) ?? 0;
 }
 
-/** Books a meeting; the database reserves the window (60 minutes) and charges a repeat meeting. */
-export async function bookMeeting(requestId: string, startsAt: Date): Promise<string> {
+/**
+ * Books a meeting; the database reserves the window (60 minutes) and charges a repeat meeting.
+ * `price` is the price she saw and confirmed: if it no longer matches, the database refuses
+ * with `price_changed` and charges nothing.
+ */
+export async function bookMeeting(requestId: string, startsAt: Date, price: number): Promise<string> {
   const { data, error } = await supabase.rpc('book_meeting', {
     p_request_id: requestId,
     p_starts_at: startsAt.toISOString(),
+    p_expected_price: price,
   });
   fail(error);
   return data as string;

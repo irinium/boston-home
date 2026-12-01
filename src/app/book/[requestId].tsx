@@ -12,7 +12,7 @@ import { bookableStarts, bookMeeting, meetingPrice } from '@/lib/api';
 import { errorCode } from '@/lib/format';
 import { useAuth } from '@/providers/auth';
 
-const KNOWN_ERRORS = ['slot_taken', 'slot_unavailable', 'too_soon', 'meeting_exists', 'insufficient_credits', 'cannot_meet', 'request_not_accepted'] as const;
+const KNOWN_ERRORS = ['slot_taken', 'slot_unavailable', 'too_soon', 'meeting_exists', 'insufficient_credits', 'cannot_meet', 'request_not_accepted', 'price_changed'] as const;
 
 export default function BookMeetingScreen() {
   const { requestId } = useLocalSearchParams<{ requestId: string }>();
@@ -56,17 +56,19 @@ export default function BookMeetingScreen() {
   const paid = known && price > 0;
 
   const submit = async () => {
-    if (!starts || choice === null || !known) return;
+    if (!starts || choice === null || typeof price !== 'number') return;
     if (!(await rulesGate.ensure())) return;
     setBusy(true);
     setStatus(null);
     try {
-      await bookMeeting(requestId, starts[Number(choice)]);
+      await bookMeeting(requestId, starts[Number(choice)], price);
       if (paid) await refreshAccount();
       setStatus(t('meetings.booked'));
       router.back();
     } catch (e) {
       const code = errorCode(e);
+      // The price changed since she saw it: read it again, so the next tap shows it and asks.
+      if (code === 'price_changed') retryPrice();
       setStatus(
         code && (KNOWN_ERRORS as readonly string[]).includes(code)
           ? t(`meetings.errors.${code as (typeof KNOWN_ERRORS)[number]}`)
