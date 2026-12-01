@@ -88,3 +88,4 @@
 - 2026-12-01 B24 claimed by b24-agent
 - 2026-12-01 B24 review #65: after_block refunds the request credit once by the pause rule (D13); DB suite passes on PostgreSQL 16
 - 2026-12-01 T64 added and claimed by deps-agent: cross-spawn critical advisory fails npm audit in CI (seen on #65)
+- 2026-12-01 T64 review #67 (cross-spawn 7.1.2 in both lockfiles, inbox test date made relative); #65 to be rebased once it lands
