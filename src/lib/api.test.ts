@@ -316,8 +316,8 @@ describe('availability and meetings', () => {
   it('books and cancels meetings through RPCs', async () => {
     rpc.mockResolvedValue({ data: 'm1', error: null });
     const start = new Date('2026-12-01T10:00:00Z');
-    await expect(bookMeeting('r1', start)).resolves.toBe('m1');
-    expect(rpc).toHaveBeenCalledWith('book_meeting', { p_request_id: 'r1', p_starts_at: start.toISOString() });
+    await expect(bookMeeting('r1', start, 1)).resolves.toBe('m1');
+    expect(rpc).toHaveBeenCalledWith('book_meeting', { p_request_id: 'r1', p_starts_at: start.toISOString(), p_expected_price: 1 });
     rpc.mockResolvedValue({ error: null });
     await cancelMeeting('m1');
     expect(rpc).toHaveBeenLastCalledWith('cancel_meeting', { p_meeting_id: 'm1' });

@@ -45,8 +45,9 @@ it('offers the starts the database allows and books one', async () => {
   expect(bookMeeting).not.toHaveBeenCalled();
   await fireEvent.press(options[1]);
   await fireEvent.press(screen.getByText('Book'));
-  const [requestId, start] = (bookMeeting as jest.Mock).mock.calls[0];
+  const [requestId, start, price] = (bookMeeting as jest.Mock).mock.calls[0];
   expect(requestId).toBe('r1');
+  expect(price).toBe(0);
   expect(start.getHours()).toBe(10);
   expect(start.getMinutes()).toBe(30);
   expect(mockRouter.back).toHaveBeenCalled();
@@ -87,8 +88,25 @@ it('shows the price of a repeat meeting, asks first and refreshes the balance', 
   expect(bookMeeting).not.toHaveBeenCalled();
   expect(alert.mock.calls[0][0]).toBe('Book for 1 credit?');
   await act(async () => alert.mock.calls[0][2]![1].onPress!());
-  expect(bookMeeting).toHaveBeenCalled();
+  expect((bookMeeting as jest.Mock).mock.calls[0][2]).toBe(1);
   expect(mockAuth.refreshAccount).toHaveBeenCalled();
+});
+
+it('reads the price again when it changed after she saw it, and asks before the next booking', async () => {
+  (meetingPrice as jest.Mock).mockResolvedValueOnce(0).mockResolvedValueOnce(1);
+  (bookMeeting as jest.Mock).mockRejectedValueOnce(new ApiError('price_changed'));
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await render(<BookMeetingScreen />);
+  await fireEvent.press((await screen.findAllByRole('checkbox'))[0]);
+  await fireEvent.press(screen.getByText('Book'));
+  expect((bookMeeting as jest.Mock).mock.calls[0][2]).toBe(0);
+  expect(await screen.findByText(/price of this meeting just changed/)).toBeOnTheScreen();
+  expect(await screen.findByText(/costs 1 credit/)).toBeOnTheScreen();
+  expect(meetingPrice).toHaveBeenCalledTimes(2);
+  expect(mockRouter.back).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Book'));
+  expect(alert.mock.calls[0][0]).toBe('Book for 1 credit?');
+  expect(bookMeeting).toHaveBeenCalledTimes(1);
 });
 
 it('does not book while the price is unknown, and books once a retry reads it', async () => {
