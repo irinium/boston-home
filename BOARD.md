@@ -21,7 +21,7 @@ Format per line: `- [ID] type | status | owner | PR | title`
 
 ## Epic E3 — Credits
 - [T4] task | done | credits-agent | #7 | Credit purchases
-- [T63] task | in_progress | legal-agent | - | Confirmed price on booking — book_meeting takes the price the user confirmed and raises price_changed when meeting_cost differs, the booking screen reloads the price and asks again; needed before paid mode is switched on (T41)
+- [T63] task | review | legal-agent | #66 | Confirmed price on booking — book_meeting takes the price the user confirmed and raises price_changed when meeting_cost differs, the booking screen reloads the price and asks again; needed before paid mode is switched on (T41)
 
 ## Epic E4 — Push notifications
 - [T5] task | done | push-agent | #8 | Push notifications
