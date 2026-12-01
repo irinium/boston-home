@@ -90,3 +90,4 @@
 - 2026-12-01 T64 added and claimed by deps-agent: cross-spawn critical advisory fails npm audit in CI (seen on #65)
 - 2026-12-01 T64 review #67 (cross-spawn 7.1.2 in both lockfiles, inbox test date made relative); #65 to be rebased once it lands
 - 2026-12-01 #67 merged by the reviewer, T64 done; #65 rebased onto main @7419a56
+- 2026-12-01 #65 merged by the reviewer, B24 done (block refunds pending requests either way, accepted ones only on the owner's block when the pair has not met)
