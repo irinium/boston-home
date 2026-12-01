@@ -85,3 +85,4 @@
 - 2026-11-30 #63 merged by the reviewer, T57 done
 - 2026-11-30 Security alerts task renumbered T60 -> T62 (T60 is the Dependabot task in #64)
 - 2026-11-30 QA main @4912452 (integrated #57 #42 #58 #59 #14 #60 #61 #62 #63 #64): DB 9/10 exploratory passed + repo suite 40/40 files on PGlite, API blocked, WEB blocked, SIM blocked; bugs B24 (T33)
+- 2026-12-01 B24 claimed by b24-agent
