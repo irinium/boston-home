@@ -117,14 +117,18 @@ select t.ok(public.meeting_cost((select id from att_req)) = 1, 'after meeting in
 
 -- Pausing the listing of a pair that has met (D13): a future meeting is cancelled and refunded,
 -- the request is declined, but the request credit is not given back.
+-- The owner's block above already gave this reused request's credit back once (B24), so the check
+-- is that the pause adds no refund of its own.
 select t.paid_meeting('bh-att-7', now() - interval '1 minute');
 select public.record_meeting_join('bh-att-7', '00000000-0000-0000-0000-000000000002', now() - interval '2 minutes');
+create temp table att_declined_before as
+  select count(*) as n from public.credit_ledger where ref_id = (select id from att_req) and reason = 'refund_declined';
 update public.listings set status = 'paused' where owner_id = '00000000-0000-0000-0000-000000000002';
 select t.ok((select status from public.meetings where video_room_name = 'bh-att-7') = 'cancelled' and t.refunds('bh-att-7') = 1,
   'pausing cancels and refunds a meeting the late payer had not joined yet');
 select t.ok((select status from public.connection_requests where id = (select id from att_req)) = 'declined', 'pausing declines the request');
-select t.ok(not exists (select 1 from public.credit_ledger where ref_id = (select id from att_req) and reason = 'refund_declined'),
-  'pausing does not refund the request credit of a pair that has met');
+select t.ok((select count(*) from public.credit_ledger where ref_id = (select id from att_req) and reason = 'refund_declined')
+  = (select n from att_declined_before), 'pausing does not refund the request credit of a pair that has met');
 update public.listings set status = 'active' where owner_id = '00000000-0000-0000-0000-000000000002';
 update public.app_settings set paid_requests_enabled = false;
 
