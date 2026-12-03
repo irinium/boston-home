@@ -94,3 +94,4 @@
 - 2026-12-01 Iryna: a sender who blocked the owner of an accepted request gets no refund, also if the owner is later suspended after a report (B24, #65 as merged)
 2026-12-03 QA web main @e089985 (guest only, hosted project read-only): DB n/a, API n/a, WEB 16/18 screens passed, SIM n/a; bugs B25 (T53), B26 (T40)
 2026-12-03 Minor web findings filed as B27-B31 at Iryna's request; deploy-database.yml not run: the repo has no SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD secrets, so B25 waits for Iryna
+2026-12-03 B27-B30 claimed by web-bugs-agent
