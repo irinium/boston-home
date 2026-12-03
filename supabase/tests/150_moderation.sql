@@ -147,8 +147,14 @@ select t.ok((select is_suspended and suspended_reason = 'fake photos' from publi
 select t.ok(not exists (select 1 from public.connection_requests
   where '00000000-0000-0000-0000-000000000003' in (owner_id, requester_id) and status in ('pending', 'accepted')),
   'the suspension closes her open requests');
+-- Fixture: a pending request to the suspended owner, which the T9 interaction guard would refuse.
+select t.ok(t.err(current_user, $q$ insert into public.connection_requests (listing_id, owner_id, requester_id, message)
+  values ((select id from ml), '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'x') $q$)
+  like '%listing_unavailable%', 'no request can be written to a suspended account (T9 guard)');
+alter table public.connection_requests disable trigger connection_requests_interaction_guard;
 insert into public.connection_requests (listing_id, owner_id, requester_id, message)
   values ((select id from ml), '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'again');
+alter table public.connection_requests enable trigger connection_requests_interaction_guard;
 select t.as_user('00000000-0000-0000-0000-000000000003');
 select t.ok(t.err('authenticated', $q$ select public.respond_to_request(
     (select id from public.connection_requests where owner_id = auth.uid() and status = 'pending'), true) $q$)
