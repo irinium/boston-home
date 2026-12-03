@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 import { searchListings } from '@/lib/api';
 import { filterStore } from '@/lib/filter-store';
@@ -91,4 +92,19 @@ it('leaves a clean address alone', async () => {
   await render(<ShowcaseScreen />);
   await screen.findByText('Looking for a calm home');
   expect(mockRouter.setParams).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['web', 16],
+  ['ios', 0],
+])('pads the header links from the right edge only on %s where the header does not', async (os, padding) => {
+  const original = Platform.OS;
+  Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
+  try {
+    await render(<ShowcaseScreen />);
+    await screen.findByText('Looking for a calm home');
+    expect(screen.getByTestId('header-actions')).toHaveStyle({ paddingRight: padding });
+  } finally {
+    Object.defineProperty(Platform, 'OS', { value: original, configurable: true });
+  }
 });
