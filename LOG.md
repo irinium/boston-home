@@ -95,3 +95,4 @@
 2026-12-03 QA web main @e089985 (guest only, hosted project read-only): DB n/a, API n/a, WEB 16/18 screens passed, SIM n/a; bugs B25 (T53), B26 (T40)
 2026-12-03 Minor web findings filed as B27-B31 at Iryna's request; deploy-database.yml not run: the repo has no SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD secrets, so B25 waits for Iryna
 2026-12-03 B27-B30 claimed by web-bugs-agent
+2026-12-03 B27-B30 review: #74 (header link padding on web), #70 (app not-found screen), #68 (listings Try again), #72 (clean address after guest redirect); #68, #72 and #74 all touch src/app/index.tsx, later ones get rebased as earlier ones land
