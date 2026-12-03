@@ -66,3 +66,15 @@ it('shows an error and recovers on pull-to-refresh', async () => {
   expect(await screen.findByText('Looking for a calm home')).toBeOnTheScreen();
   expect(screen.queryByText(/Something went wrong/)).toBeNull();
 });
+
+it('shows a retry button on error that repeats the search', async () => {
+  search.mockRejectedValueOnce(new Error('offline'));
+  await render(<ShowcaseScreen />);
+  expect(await screen.findByText(/Something went wrong/)).toBeOnTheScreen();
+  expect(search).toHaveBeenCalledTimes(1);
+  await fireEvent.press(screen.getByText('Try again'));
+  expect(await screen.findByText('Looking for a calm home')).toBeOnTheScreen();
+  expect(search).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText(/Something went wrong/)).toBeNull();
+  expect(screen.queryByText('Try again')).toBeNull();
+});
