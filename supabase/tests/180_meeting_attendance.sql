@@ -3,6 +3,13 @@
 
 -- Owner 2 and requester 3 have an accepted request; each paid meeting below is set up directly.
 reset role;
+-- Earlier files leave blocks between owner 2 and requester 3; set them aside, since the
+-- T9 interaction guard refuses requests and meetings for a blocked pair, and for the block cases.
+create temp table att_saved_blocks as select * from public.blocks
+  where (blocker_id, blocked_id) in (('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003'),
+                                     ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002'));
+delete from public.blocks b using att_saved_blocks s where b.blocker_id = s.blocker_id and b.blocked_id = s.blocked_id;
+
 update public.app_settings set paid_requests_enabled = true;
 create temp table att_req as
   with r as (
@@ -82,12 +89,6 @@ select t.paid_meeting('bh-att-5c', now() - interval '1 minute');
 select public.record_meeting_join('bh-att-5c', '00000000-0000-0000-0000-000000000002', now() - interval '2 minutes');
 update public.meetings set status = 'cancelled' where video_room_name = 'bh-att-5c';
 select t.ok(t.refunds('bh-att-5c') = 1, 'a meeting ended by a block or a suspension after the other woman joined refunds the late payer');
-
--- Earlier files leave blocks between owner 2 and requester 3; set them aside for the block cases.
-create temp table att_saved_blocks as select * from public.blocks
-  where (blocker_id, blocked_id) in (('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003'),
-                                     ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002'));
-delete from public.blocks b using att_saved_blocks s where b.blocker_id = s.blocker_id and b.blocked_id = s.blocked_id;
 
 -- The owner joined, then the late payer blocks her: no refund (a block by the payer counts as her cancel).
 select t.paid_meeting('bh-att-5d', now() - interval '1 minute');

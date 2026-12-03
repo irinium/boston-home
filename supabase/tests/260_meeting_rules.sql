@@ -71,10 +71,13 @@ select t.ok(public.booking_start_problem(owner, requester, at + interval '61 min
   'a start whose reserved hour runs past her free time is unavailable') from t11_slot;
 select t.ok(public.booking_start_problem(owner, requester, at + interval '1 hour') is null, 'the last start that fits is free')
   from t11_slot;
+-- Fixture: her other meeting, written directly for a pair the T9 interaction guard would refuse.
+alter table public.meetings disable trigger meetings_interaction_guard;
 insert into public.meetings (request_id, owner_id, requester_id, starts_at, ends_at)
   select (select id from public.connection_requests r where r.owner_id = s.owner and r.requester_id = s.requester limit 1),
          owner, '00000000-0000-0000-0000-000000000002', at, at + interval '1 hour'
   from t11_slot s;
+alter table public.meetings enable trigger meetings_interaction_guard;
 select t.ok(public.booking_start_problem(owner, requester, at + interval '30 minutes') = 'slot_taken', 'an overlap with her other meeting is taken')
   from t11_slot;
 select t.ok(public.booking_start_problem(owner, requester, at + interval '1 hour') is null, 'back-to-back with it is free')

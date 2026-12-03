@@ -3,8 +3,9 @@
 
 -- Pausing a listing ends its requests: declined, senders refunded, meetings cancelled.
 reset role;
+-- The sender is an active member: since T9 no request can be written for a suspended account.
 insert into public.connection_requests (listing_id, owner_id, requester_id, message)
-  select l.id, l.owner_id, '00000000-0000-0000-0000-00000000000d', ''
+  select l.id, l.owner_id, '00000000-0000-0000-0000-000000000002', ''
   from public.listings l where l.owner_id = '00000000-0000-0000-0000-00000000000a';
 create temp table pause_req as
   select r.id, r.requester_id from public.connection_requests r
