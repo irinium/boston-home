@@ -92,3 +92,4 @@
 - 2026-12-01 #67 merged by the reviewer, T64 done; #65 rebased onto main @7419a56
 - 2026-12-01 #65 merged by the reviewer, B24 done (block refunds pending requests either way, accepted ones only on the owner's block when the pair has not met)
 - 2026-12-01 Iryna: a sender who blocked the owner of an accepted request gets no refund, also if the owner is later suspended after a report (B24, #65 as merged)
+2026-12-03 QA web main @e089985 (guest only, hosted project read-only): DB n/a, API n/a, WEB 16/18 screens passed, SIM n/a; bugs B25 (T53), B26 (T40)
