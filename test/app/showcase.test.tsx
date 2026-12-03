@@ -5,7 +5,7 @@ import { filterStore } from '@/lib/filter-store';
 import { listingCache } from '@/lib/listing-cache';
 
 import { mockAuth, signIn, signOutState } from '../auth-mock';
-import { mockRouter } from '../expo-router-mock';
+import { mockRouter, setParams } from '../expo-router-mock';
 import { listing } from '../fixtures';
 import ShowcaseScreen from '@/app/index';
 
@@ -65,4 +65,18 @@ it('shows an error and recovers on pull-to-refresh', async () => {
   await act(async () => list.props.refreshControl.props.onRefresh());
   expect(await screen.findByText('Looking for a calm home')).toBeOnTheScreen();
   expect(screen.queryByText(/Something went wrong/)).toBeNull();
+});
+
+it('drops params left in the address by a redirect from a member-only screen', async () => {
+  setParams({ listingId: 'l1', requestId: 'r1' });
+  await render(<ShowcaseScreen />);
+  await screen.findByText('Looking for a calm home');
+  expect(mockRouter.setParams).toHaveBeenCalledWith({ listingId: undefined, requestId: undefined });
+  setParams({});
+});
+
+it('leaves a clean address alone', async () => {
+  await render(<ShowcaseScreen />);
+  await screen.findByText('Looking for a calm home');
+  expect(mockRouter.setParams).not.toHaveBeenCalled();
 });

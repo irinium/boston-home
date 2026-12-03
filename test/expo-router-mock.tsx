@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 
 export const mockRouter = {
   push: jest.fn(),
+  setParams: jest.fn(),
   back: jest.fn(),
   canGoBack: jest.fn(() => true),
   dismissTo: jest.fn(),
