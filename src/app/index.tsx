@@ -103,7 +103,12 @@ export default function ShowcaseScreen() {
               onPress={() => router.push('/filters')}
             />
             {loading && <ActivityIndicator testID="loading" />}
-            {error && <ThemedText>{t('common.error')}</ThemedText>}
+            {error && (
+              <>
+                <ThemedText>{t('common.error')}</ThemedText>
+                {!loading && <Button label={t('common.retry')} variant="secondary" onPress={reload} />}
+              </>
+            )}
           </View>
         }
         ListEmptyComponent={!loading && !error ? <ThemedText themeColor="textSecondary">{t('showcase.empty')}</ThemedText> : undefined}
