@@ -20,6 +20,7 @@ function fakeDaily(answers: Record<string, ReturnType<typeof res>[]>) {
 function ports(daily: DailyApi, over: Partial<JoinPorts> = {}): JoinPorts {
   return {
     meetingForJoin: async () => ({ data: ROW, error: null }),
+    joinErrors: async () => ['meeting_not_found', 'meeting_not_active', 'too_early', 'meeting_over'],
     daily,
     now: () => NOW,
     log: jest.fn(),
@@ -90,6 +91,25 @@ describe('joinMeeting', () => {
     const p = ports(daily, { meetingForJoin: async () => ({ data: null, error: { message: 'connection reset' } }) });
     await expect(joinMeeting(p, 'u', 'm1')).resolves.toEqual({ status: 500, body: { error: 'failed' } });
     expect(p.log).toHaveBeenCalledWith('meeting_for_join failed', 'connection reset');
+  });
+
+  it('passes on only the codes the database rules list', async () => {
+    const { daily } = fakeDaily({});
+    const p = ports(daily, {
+      meetingForJoin: async () => ({ data: null, error: { message: 'too_early' } }),
+      joinErrors: async () => ['meeting_over'],
+    });
+    await expect(joinMeeting(p, 'u', 'm1')).resolves.toEqual({ status: 500, body: { error: 'failed' } });
+  });
+
+  it('answers 500 when the rules cannot be read', async () => {
+    const { daily } = fakeDaily({});
+    const p = ports(daily, {
+      meetingForJoin: async () => ({ data: null, error: { message: 'too_early' } }),
+      joinErrors: async () => Promise.reject(new Error('down')),
+    });
+    await expect(joinMeeting(p, 'u', 'm1')).resolves.toEqual({ status: 500, body: { error: 'failed' } });
+    expect(p.log).toHaveBeenCalledWith('meeting_for_join failed', 'too_early');
   });
 
   it('answers 404 when the database returns no row', async () => {

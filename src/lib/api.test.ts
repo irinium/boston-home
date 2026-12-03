@@ -306,11 +306,11 @@ describe('availability and meetings', () => {
   it('lists scheduled meetings', async () => {
     const q = query({ data: [{ id: 'm1' }], error: null });
     from.mockReturnValue(q);
-    await expect(myMeetings()).resolves.toEqual([{ id: 'm1' }]);
+    await expect(myMeetings(43_200_000)).resolves.toEqual([{ id: 'm1' }]);
     expect(q.eq).toHaveBeenCalledWith('status', 'scheduled');
     expect(q.gt).toHaveBeenCalledWith('starts_at', expect.any(String));
     from.mockReturnValue(query({ data: null, error: null }));
-    await expect(myMeetings()).resolves.toEqual([]);
+    await expect(myMeetings(43_200_000)).resolves.toEqual([]);
   });
 
   it('books and cancels meetings through RPCs', async () => {

@@ -1,6 +1,6 @@
 // Use cases behind the video Edge Functions. They depend only on the small ports below,
 // so the Deno entry points stay thin and this logic is covered by Jest.
-import { joinErrorCode, joinUrl, roomRequest, tokenRequest } from './daily.ts';
+import { joinUrl, roomRequest, tokenRequest } from './daily.ts';
 
 /** Calls the Daily REST API: a path such as `/rooms/x`, with optional method and JSON body. */
 export type DailyApi = (path: string, init?: { method?: string; body?: unknown }) => Promise<{
@@ -14,6 +14,8 @@ export type JoinRow = { room_name: string; starts_at: string; display_name: stri
 export type JoinPorts = {
   /** `meeting_for_join` with the service role: checks participant, window, blocks and suspensions. */
   meetingForJoin(meetingId: string, userId: string): Promise<{ data: JoinRow | null; error: { message: string } | null }>;
+  /** The join error codes the database defines (`meeting_rules().join_errors`); the app explains each. */
+  joinErrors(): Promise<string[]>;
   daily: DailyApi;
   now(): Date;
   log(message: string, detail?: unknown): void;
@@ -43,7 +45,8 @@ export async function joinMeeting(ports: JoinPorts, userId: string, meetingId: u
 
   const { data, error } = await ports.meetingForJoin(meetingId, userId);
   if (error) {
-    const code = joinErrorCode(error.message);
+    const codes = await ports.joinErrors().catch(() => [] as string[]);
+    const code = codes.find((known) => error.message.includes(known));
     if (code) return fail(code === 'meeting_not_found' ? 404 : 403, code);
     ports.log('meeting_for_join failed', error.message);
     return fail(500, 'failed');

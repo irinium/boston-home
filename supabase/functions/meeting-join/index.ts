@@ -37,6 +37,11 @@ Deno.serve(withErrorReporting('meeting-join', reporter, async (req) => {
         const { data, error } = await admin.rpc('meeting_for_join', { p_meeting_id: id, p_user: user });
         return { data: Array.isArray(data) ? data[0] ?? null : data, error };
       },
+      joinErrors: async () => {
+        const { data, error } = await admin.rpc('meeting_rules');
+        if (error) throw new Error(error.message);
+        return (data as { join_errors?: string[] } | null)?.join_errors ?? [];
+      },
       daily: dailyApi(Deno.env.get('DAILY_API_KEY')!, Deno.env.get('DAILY_API_URL')),
       now: () => new Date(),
       log: (message, detail) => console.error(message, detail),

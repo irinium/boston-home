@@ -1,7 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
-import { MEETING_OVER_MS } from '@/lib/meeting-time';
 import { supabase } from '@/lib/supabase';
 import type {
   AvailabilitySlot,
@@ -237,13 +236,16 @@ export async function deleteSlot(id: string): Promise<void> {
   fail(error);
 }
 
-/** Scheduled meetings whose room is still open (until 12 hours after the start). */
-export async function myMeetings(): Promise<Meeting[]> {
+/**
+ * Scheduled meetings whose room is still open: `joinClosesAfterMs` is the window from the
+ * database rules (`meeting_rules`, see features/meeting-rules).
+ */
+export async function myMeetings(joinClosesAfterMs: number): Promise<Meeting[]> {
   const { data, error } = await supabase
     .from('meetings')
     .select(MEETING_COLUMNS)
     .eq('status', 'scheduled')
-    .gt('starts_at', new Date(Date.now() - MEETING_OVER_MS).toISOString())
+    .gt('starts_at', new Date(Date.now() - joinClosesAfterMs).toISOString())
     .order('starts_at')
     .limit(50);
   fail(error);
@@ -265,7 +267,7 @@ export async function meetingPrice(requestId: string): Promise<number> {
 }
 
 /**
- * Books a meeting; the database reserves the window (60 minutes) and charges a repeat meeting.
+ * Books a meeting; the database reserves the window (`meeting_rules`) and charges a repeat meeting.
  * `price` is the price she saw and confirmed: if it no longer matches, the database refuses
  * with `price_changed` and charges nothing.
  */

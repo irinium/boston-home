@@ -39,3 +39,14 @@ export function listing(overrides: Partial<ListingSummary> = {}): ListingSummary
     ...overrides,
   };
 }
+
+/** The meeting rules as `meeting_rules()` returns them today (features/meeting-rules). */
+export const MEETING_RULES = {
+  joinOpensBeforeMs: 10 * 60_000,
+  joinClosesAfterMs: 12 * 3_600_000,
+  reservedMs: 60 * 60_000,
+  bookingNoticeMs: 30 * 60_000,
+  bookingStepMs: 30 * 60_000,
+  joinErrors: ['meeting_not_found', 'meeting_not_active', 'too_early', 'meeting_over'],
+  bookingErrors: ['too_soon', 'slot_taken'],
+};
