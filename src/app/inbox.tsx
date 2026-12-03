@@ -10,9 +10,10 @@ import { Spacing } from '@/constants/theme';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { useFirstMeetingGate } from '@/features/safety/use-first-meeting-gate';
 import { MeetingCheckins } from '@/features/after-meeting';
+import { hasText, joinState, loadMeetingRules, minutes, type MeetingRules } from '@/features/meeting-rules';
+import { meetings as meetingTexts } from '@/i18n/meetings';
 import { cancelMeeting, displayNames, joinMeeting, myMeetings, myRequests, respondToRequest } from '@/lib/api';
 import { errorCode } from '@/lib/format';
-import { isJoinErrorCode, joinState } from '@/lib/meeting-time';
 import type { ConnectionRequest, Meeting } from '@/lib/types';
 import { useAuth } from '@/providers/auth';
 
@@ -26,6 +27,9 @@ export default function InboxScreen() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [now, setNow] = useState(() => Date.now());
+  const [rules, setRules] = useState<MeetingRules | null>(null);
+  // The rules or the meetings could not be read: say so, rather than show no meetings.
+  const [meetingsFailed, setMeetingsFailed] = useState(false);
   const safety = useFirstMeetingGate(me);
   const rulesGate = useRulesGate();
 
@@ -38,14 +42,24 @@ export default function InboxScreen() {
   const load = useCallback(() => {
     setNow(Date.now());
     myRequests().then(setItems).catch(() => setItems([]));
-    myMeetings()
+    // The meetings are read with the rules of the same load, so a failed read is retried on the
+    // next focus or by the retry button, and the list is never shown without its rules.
+    loadMeetingRules()
+      .then((r) => {
+        setRules(r);
+        return myMeetings(r.joinClosesAfterMs);
+      })
       .then((next) => {
         setMeetings(next);
+        setMeetingsFailed(false);
         const others = next.map((m) => (m.owner_id === me ? m.requester_id : m.owner_id));
         // Names are a nicety: if they fail to load, the meetings stay listed without them.
         displayNames([...new Set(others)]).then(setNames).catch(() => {});
       })
-      .catch(() => setMeetings([]));
+      .catch(() => {
+        setMeetings([]);
+        setMeetingsFailed(true);
+      });
   }, [me]);
   useFocusEffect(load);
 
@@ -75,13 +89,18 @@ export default function InboxScreen() {
             await WebBrowser.openBrowserAsync(await joinMeeting(id));
           } catch (e) {
             const code = errorCode(e);
-            Alert.alert(isJoinErrorCode(code) ? t(`meetings.joinErrors.${code}`) : t('common.error'));
+            Alert.alert(
+              hasText(meetingTexts.en.joinErrors, code)
+                ? t(`meetings.joinErrors.${code}`, { minutes: rules ? minutes(rules.joinOpensBeforeMs) : '' })
+                : t('common.error'),
+            );
           }
         },
       },
     ]);
 
-  const visible = meetings.filter((m) => joinState(m.starts_at, now) !== 'over');
+  // Meetings are loaded only with the rules, so they are known whenever there is one to show.
+  const visible = rules ? meetings.filter((m) => joinState(rules, m.starts_at, now) !== 'over') : [];
 
   const confirm = (message: string, label: string, action: () => Promise<void>) =>
     Alert.alert(message, '', [
@@ -93,6 +112,12 @@ export default function InboxScreen() {
     <Screen>
       {safety.element}
       <MeetingCheckins me={me} />
+      {meetingsFailed && (
+        <Card>
+          <ThemedText>{t('meetings.loadFailed')}</ThemedText>
+          <Button label={t('common.retry')} onPress={load} />
+        </Card>
+      )}
       {visible.length > 0 && (
         <Card>
           <ThemedText type="smallBold">{t('meetings.upcoming')}</ThemedText>
@@ -101,11 +126,11 @@ export default function InboxScreen() {
               <ThemedText>
                 {[names[other(m)] || t('meetings.with'), when(m.starts_at)].join(' · ')}
               </ThemedText>
-              {joinState(m.starts_at, now) === 'open' ? (
+              {rules && joinState(rules, m.starts_at, now) === 'open' ? (
                 <Button label={t('meetings.join')} onPress={() => safety.check(m, () => join(m.id))} />
               ) : (
                 <ThemedText type="small" themeColor="textSecondary">
-                  {t('meetings.opensAt')}
+                  {t('meetings.opensAt', { minutes: rules ? minutes(rules.joinOpensBeforeMs) : '' })}
                 </ThemedText>
               )}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>

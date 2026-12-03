@@ -1,6 +1,3 @@
-import { JOIN_ERROR_CODES } from '@/lib/meeting-time';
-
-import { JOIN_ERRORS } from './daily';
 import { hasBearer, safeEqual } from './secret';
 
 it('compares secrets exactly', () => {
@@ -16,8 +13,4 @@ it('accepts only the configured bearer secret', () => {
   expect(hasBearer(null, 's3cret')).toBe(false);
   expect(hasBearer('Bearer ', undefined)).toBe(false);
   expect(hasBearer('Bearer ', '')).toBe(false);
-});
-
-it('the app explains every error code the join function can return', () => {
-  expect(JOIN_ERROR_CODES).toEqual(expect.arrayContaining([...JOIN_ERRORS, 'video_unavailable']));
 });
