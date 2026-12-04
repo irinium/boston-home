@@ -14,8 +14,8 @@ const uk: LegalDocument = {
     {
       heading: '1. Хто відповідає за ваші дані',
       paragraphs: [
-        'Контролер даних: фізична особа-підприємець [повне ім’я], [адреса для листування]. Контакт з питань приватності: privacy@[домен].',
-        'Так буде під час закритого тестування. До публічного релізу контролером стане ТОВ «[назва]» (код ЄДРПОУ [код], [юридична адреса]) з тим самим контактом privacy@[домен]. Ми оновимо цю політику і повідомимо вас про це в застосунку.',
+        'Контролер даних: фізична особа-підприємець [повне ім’я], [адреса для листування]. Контакт з питань приватності: privacy@boston-home.com.',
+        'Так буде під час закритого тестування. До публічного релізу контролером стане ТОВ «[назва]» (код ЄДРПОУ [код], [юридична адреса]) з тим самим контактом privacy@boston-home.com. Ми оновимо цю політику і повідомимо вас про це в застосунку.',
         'Ця політика пояснює, які дані збирає застосунок Boston Home, навіщо, де вони зберігаються і які у вас права за Загальним регламентом ЄС про захист даних (GDPR) та швейцарським Законом про захист даних (FADP).',
       ],
     },
@@ -80,7 +80,7 @@ const uk: LegalDocument = {
       paragraphs: [
         'Ви можете отримати копію своїх даних: «Мій профіль» → «Експортувати мої дані». Ви отримаєте файл JSON; посилання на фото в ньому діють одну годину.',
         'Ви можете виправити дані у профілі й оголошенні, а також видалити обліковий запис: «Мій профіль» → «Видалити обліковий запис».',
-        'Ви маєте право заперечити проти обробки або обмежити її, написавши на privacy@[домен]. Ми відповідаємо протягом місяця.',
+        'Ви маєте право заперечити проти обробки або обмежити її, написавши на privacy@boston-home.com. Ми відповідаємо протягом місяця.',
         'Ви можете подати скаргу до наглядового органу: в Україні — Уповноважений Верховної Ради України з прав людини, у Швейцарії — Федеральний уповноважений із захисту даних та інформації (FDPIC), в ЄС — орган вашої країни.',
       ],
     },
@@ -105,8 +105,8 @@ const en: LegalDocument = {
     {
       heading: '1. Who is responsible for your data',
       paragraphs: [
-        'Controller: [full name], a sole proprietor (FOP) registered in Ukraine, [postal address]. Privacy contact: privacy@[domain].',
-        'This applies during closed testing. Before the public release the controller becomes [company name] LLC (TOV, EDRPOU code [code], [registered address]), with the same privacy@[domain] contact. We will update this policy and tell you in the app.',
+        'Controller: [full name], a sole proprietor (FOP) registered in Ukraine, [postal address]. Privacy contact: privacy@boston-home.com.',
+        'This applies during closed testing. Before the public release the controller becomes [company name] LLC (TOV, EDRPOU code [code], [registered address]), with the same privacy@boston-home.com contact. We will update this policy and tell you in the app.',
         'This policy explains what data the Boston Home app collects, why, where it is stored, and your rights under the EU General Data Protection Regulation (GDPR) and the Swiss Federal Act on Data Protection (FADP).',
       ],
     },
@@ -171,7 +171,7 @@ const en: LegalDocument = {
       paragraphs: [
         'You can get a copy of your data: My profile → Export my data. You receive a JSON file; the photo links in it work for one hour.',
         'You can correct your data in your profile and listing, and delete your account: My profile → Delete account.',
-        'You can object to or restrict processing by writing to privacy@[domain]. We answer within one month.',
+        'You can object to or restrict processing by writing to privacy@boston-home.com. We answer within one month.',
         'You can complain to a supervisory authority: in Ukraine the Ukrainian Parliament Commissioner for Human Rights, in Switzerland the Federal Data Protection and Information Commissioner (FDPIC), in the EU the authority of your country.',
       ],
     },
