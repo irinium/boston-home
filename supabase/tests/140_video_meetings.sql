@@ -47,6 +47,8 @@ select t.ok(exists (select 1 from public.video_room_closures v join public.meeti
 select t.ok(t.err('authenticated', $q$ select * from public.video_room_closures $q$) like '%permission denied%',
   'clients cannot read the closure queue');
 
+-- Fixtures: scheduled meetings for the blocked pair, which the T9 interaction guard would refuse.
+alter table public.meetings disable trigger meetings_interaction_guard;
 insert into public.meetings (request_id, owner_id, requester_id, starts_at, ends_at, status, video_room_name)
   select request_id, owner_id, requester_id, now() + interval '1 day', now() + interval '1 day 1 hour', 'scheduled', 'bh-suspension-test'
   from public.meetings where id = (select id from jm);
@@ -70,6 +72,7 @@ update public.video_room_closures set closed_at = now();
 insert into public.meetings (request_id, owner_id, requester_id, starts_at, ends_at, status, video_room_name)
   select request_id, owner_id, requester_id, now() + interval '2 days', now() + interval '2 days 1 hour', 'scheduled', 'bh-delete-test'
   from public.meetings where id = (select id from jm);
+alter table public.meetings enable trigger meetings_interaction_guard;
 delete from public.meetings where video_room_name = 'bh-delete-test';
 select t.ok(exists (select 1 from public.video_room_closures where room_name = 'bh-delete-test' and closed_at is null),
   'a deleted scheduled meeting (account deletion) closes its room too');

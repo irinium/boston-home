@@ -8,7 +8,7 @@
 - **Chat (product decision).** Daily's in-call chat is on and is not filtered by `contains_contact_info`: exchanging contacts during or after the call is the users' own responsibility. Before joining, the app shows a safety warning (as marketplaces and dating apps do): contacts at your own risk, no documents or address, never send money. Reports still work on the person.
 - **Privacy policy.** Daily.co (Daily Co., Inc.) is a data processor for video and audio; nothing is recorded. It must be named in the privacy policy with its DPA.
 - **Room names.** Clients cannot read `meetings.video_room_name`, but a participant sees her room's name in the join URL. That is harmless: the room is private and needs a token. `meeting_for_join` stays service-role only because it takes the user id as a parameter; granted to clients, anyone could act as any participant.
-- **Who may meet.** `can_meet(a, b)` (neither suspended, no block between them) guards booking, the free-time list and joining. A suspension (often for safety) also cancels her scheduled meetings, declines requests to her listing (the other women get their credit back) and withdraws the requests she sent; lifting it restores nothing; deleting a meeting (account deletion) closes its room too.
+- **Who may meet.** `can_meet(a, b)`, the pair form of the [interaction guard](interaction-guard.md) (neither suspended, no block between them), guards booking, the free-time list and joining. A suspension (often for safety) also cancels her scheduled meetings, declines requests to her listing (the other women get their credit back) and withdraws the requests she sent; lifting it restores nothing; deleting a meeting (account deletion) closes its room too.
 
 ## Release checks
 
