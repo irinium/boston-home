@@ -7,12 +7,12 @@ import { SingleChoice } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { hasText, minutes, useMeetingRules } from '@/features/meeting-rules';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
+import { meetings as meetingTexts } from '@/i18n/meetings';
 import { bookableStarts, bookMeeting, meetingPrice } from '@/lib/api';
 import { errorCode } from '@/lib/format';
 import { useAuth } from '@/providers/auth';
-
-const KNOWN_ERRORS = ['slot_taken', 'slot_unavailable', 'too_soon', 'meeting_exists', 'insufficient_credits', 'cannot_meet', 'request_not_accepted', 'price_changed'] as const;
 
 export default function BookMeetingScreen() {
   const { requestId } = useLocalSearchParams<{ requestId: string }>();
@@ -28,6 +28,7 @@ export default function BookMeetingScreen() {
   const [priceAttempt, setPriceAttempt] = useState(0);
   const { refreshAccount } = useAuth();
   const rulesGate = useRulesGate();
+  const rules = useMeetingRules();
 
   useEffect(() => {
     let active = true;
@@ -69,9 +70,10 @@ export default function BookMeetingScreen() {
       const code = errorCode(e);
       // The price changed since she saw it: read it again, so the next tap shows it and asks.
       if (code === 'price_changed') retryPrice();
+      // The codes come from book_meeting (meeting_rules().booking_errors); too_soon names the notice.
       setStatus(
-        code && (KNOWN_ERRORS as readonly string[]).includes(code)
-          ? t(`meetings.errors.${code as (typeof KNOWN_ERRORS)[number]}`)
+        hasText(meetingTexts.en.errors, code) && (code !== 'too_soon' || rules)
+          ? t(`meetings.errors.${code}`, { minutes: rules ? minutes(rules.bookingNoticeMs) : '' })
           : t('common.error'),
       );
     } finally {
@@ -118,6 +120,11 @@ export default function BookMeetingScreen() {
                 })
               }
             />
+            {rules && (
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('meetings.reserves', { minutes: minutes(rules.reservedMs) })}
+              </ThemedText>
+            )}
             {price === null && <ThemedText themeColor="textSecondary">{t('meetings.priceLoading')}</ThemedText>}
             {price === 'failed' && (
               <>
