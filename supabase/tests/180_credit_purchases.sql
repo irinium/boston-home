@@ -76,7 +76,7 @@ $q$) like '%purchase_revoked%', 'a refunded transaction cannot be granted again'
 select t.ok(t.err('service_role', $q$
   insert into public.credit_ledger (user_id, delta, reason, ref_id)
   select user_id, 15, 'purchase', id from public.credit_purchases where purchase_id = 'tx-1'
-$q$) like '%credit_ledger_purchase_once_idx%', 'the ledger holds at most one grant per purchase');
+$q$) like '%credit_ledger_ref_reason_once%', 'the ledger holds at most one grant per purchase');
 
 -- B18: the store refunds between our receipt lookup and grant_purchase. The refund leaves a
 -- record, and the late grant is refused under the same lock, so no credits stay.
