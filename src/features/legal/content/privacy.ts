@@ -1,6 +1,5 @@
-// Privacy Policy (GDPR, Swiss FADP). DRAFT: Iryna approves the text and fills in the
-// [bracketed] details before release; then set `draft: false`. The address is the registered or
-// business address of the ФОП / ТОВ, never a home address; the contact is the privacy@ mailbox.
+// Privacy Policy (GDPR, Swiss FADP). DRAFT: Iryna approves the text and sets `draft: false`. The
+// postal address is a PO box, never a home address. The contact is the privacy@ mailbox.
 // Release check (T49): the DPA sentence in section 5 may stay only once those DPAs are signed.
 import type { LegalDocument, LegalLanguage } from '../domain/documents';
 
@@ -14,9 +13,10 @@ const uk: LegalDocument = {
     {
       heading: '1. Хто відповідає за ваші дані',
       paragraphs: [
-        'Контролер даних: фізична особа-підприємець [повне ім’я], [адреса для листування]. Контакт з питань приватності: privacy@boston-home.com.',
-        'Так буде під час закритого тестування. До публічного релізу контролером стане ТОВ «[назва]» (код ЄДРПОУ [код], [юридична адреса]) з тим самим контактом privacy@boston-home.com. Ми оновимо цю політику і повідомимо вас про це в застосунку.',
-        'Ця політика пояснює, які дані збирає застосунок Boston Home, навіщо, де вони зберігаються і які у вас права за Загальним регламентом ЄС про захист даних (GDPR) та швейцарським Законом про захист даних (FADP).',
+        'Контролер даних: фізична особа-підприємець Швець Ірина Василівна, поштова адреса: а/с 6, вул. Данила Щербаківського, 60, м. Київ, 04111, Україна. Контакт з питань приватності: privacy@boston-home.com.',
+        'Якщо контролер зміниться, наприклад сервіс перейде до компанії, ми оновимо цю політику і заздалегідь повідомимо вас про це в застосунку.',
+        'Ця політика пояснює, які дані збирає застосунок Boston Home, навіщо, де вони зберігаються і які у вас права за Загальним регламентом ЄС про захист даних (GDPR), Законом України «Про захист персональних даних» та швейцарським Законом про захист даних (FADP).',
+        'Дані облікового запису (ідентифікатор і email) потрібні, щоб укласти і виконати договір: без них сервісом користуватися неможливо.',
       ],
     },
     {
@@ -71,14 +71,14 @@ const uk: LegalDocument = {
       paragraphs: [
         'Поки існує ваш обліковий запис. Запити без відповіді закінчуються автоматично. Через 30 днів після завершення запиту текст повідомлення в ньому видаляється; лишається тільки запис про те, що ви контактували, бо він потрібен для безпеки (блокування і скарги).',
         'Якщо ви не відкриваєте застосунок 12 місяців, ми надсилаємо лист-попередження і починається пільговий період 6 місяців. Якщо за цей час ви увійдете, обліковий запис збережеться. Інакше його буде видалено разом з невикористаними кредитами. Облікові записи, щодо яких триває розгляд скарги або які призупинено, не видаляються, поки розгляд не завершено.',
-        'Записи про покупки ми зберігаємо в псевдонімізованому вигляді стільки, скільки вимагає бухгалтерський облік.',
+        'Записи про покупки ми зберігаємо в псевдонімізованому вигляді стільки, скільки вимагає бухгалтерський облік (юридичний обов’язок, ст. 6(1)(c) GDPR).',
         'Після видалення облікового запису профіль, оголошення, фото, запити, зустрічі, кредити, перевірки пристрою, відбитки фото, сигнали та зв’язки між обліковими записами видаляються одразу. Скарги на інших учасниць зберігаються для модерації без зв’язку з вашим обліковим записом. Позначка пристрою після призупинення зберігається в Apple чи Google, а не в нас, і ми не враховуємо її довше ніж 12 місяців.',
       ],
     },
     {
       heading: '7. Ваші права',
       paragraphs: [
-        'Ви можете отримати копію своїх даних: «Мій профіль» → «Експортувати мої дані». Ви отримаєте файл JSON; посилання на фото в ньому діють одну годину.',
+        'Ви можете отримати копію своїх даних, зокрема щоб перенести їх до іншого сервісу (право на перенесення даних): «Мій профіль» → «Експортувати мої дані». Ви отримаєте файл JSON; посилання на фото в ньому діють одну годину.',
         'Ви можете виправити дані у профілі й оголошенні, а також видалити обліковий запис: «Мій профіль» → «Видалити обліковий запис».',
         'Ви маєте право заперечити проти обробки або обмежити її, написавши на privacy@boston-home.com. Ми відповідаємо протягом місяця.',
         'Ви можете подати скаргу до наглядового органу: в Україні — Уповноважений Верховної Ради України з прав людини, у Швейцарії — Федеральний уповноважений із захисту даних та інформації (FDPIC), в ЄС — орган вашої країни.',
@@ -105,9 +105,10 @@ const en: LegalDocument = {
     {
       heading: '1. Who is responsible for your data',
       paragraphs: [
-        'Controller: [full name], a sole proprietor (FOP) registered in Ukraine, [postal address]. Privacy contact: privacy@boston-home.com.',
-        'This applies during closed testing. Before the public release the controller becomes [company name] LLC (TOV, EDRPOU code [code], [registered address]), with the same privacy@boston-home.com contact. We will update this policy and tell you in the app.',
-        'This policy explains what data the Boston Home app collects, why, where it is stored, and your rights under the EU General Data Protection Regulation (GDPR) and the Swiss Federal Act on Data Protection (FADP).',
+        'Controller: Iryna Vasylivna Shvets, a sole proprietor (FOP) registered in Ukraine, postal address PO Box 6, 60 Danyla Shcherbakivskoho St, Kyiv 04111, Ukraine. Privacy contact: privacy@boston-home.com.',
+        'If the controller changes, for example when a company takes over the service, we will update this policy and tell you in the app in advance.',
+        'This policy explains what data the Boston Home app collects, why, where it is stored, and your rights under the EU General Data Protection Regulation (GDPR), the Law of Ukraine on Personal Data Protection and the Swiss Federal Act on Data Protection (FADP).',
+        'Account data (the identifier and email) is needed to enter into and perform our contract with you: without it you cannot use the service.',
       ],
     },
     {
@@ -162,14 +163,14 @@ const en: LegalDocument = {
       paragraphs: [
         'For as long as your account exists. Unanswered requests expire automatically. 30 days after a request ended, its message is deleted; only the record that you were in contact stays, because safety needs it (blocking and reports).',
         'If you do not open the app for 12 months, we send you a warning email and a 6-month grace period starts. If you sign in during it, your account is kept. Otherwise it is deleted together with any unused credits. Accounts under an open report or suspended are not deleted until the review is finished.',
-        'Purchase records are kept pseudonymised for as long as accounting law requires.',
+        'Purchase records are kept pseudonymised for as long as accounting law requires (legal obligation, GDPR art. 6(1)(c)).',
         'When you delete your account, your profile, listing, photos, requests, meetings, credits, device checks, photo fingerprints, signals and account links are deleted at once. Reports about other members are kept for moderation, no longer linked to your account. A device mark after a suspension is kept by Apple or Google, not by us, and we take it into account for 12 months at most.',
       ],
     },
     {
       heading: '7. Your rights',
       paragraphs: [
-        'You can get a copy of your data: My profile → Export my data. You receive a JSON file; the photo links in it work for one hour.',
+        'You can get a copy of your data, also to move it to another service (data portability): My profile → Export my data. You receive a JSON file; the photo links in it work for one hour.',
         'You can correct your data in your profile and listing, and delete your account: My profile → Delete account.',
         'You can object to or restrict processing by writing to privacy@boston-home.com. We answer within one month.',
         'You can complain to a supervisory authority: in Ukraine the Ukrainian Parliament Commissioner for Human Rights, in Switzerland the Federal Data Protection and Information Commissioner (FDPIC), in the EU the authority of your country.',
