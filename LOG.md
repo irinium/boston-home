@@ -96,3 +96,7 @@
 2026-12-03 Minor web findings filed as B27-B31 at Iryna's request; deploy-database.yml not run: the repo has no SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD secrets, so B25 waits for Iryna
 2026-12-03 B27-B30 claimed by web-bugs-agent
 2026-12-03 B27-B30 review: #74 (header link padding on web), #70 (app not-found screen), #68 (listings Try again), #72 (clean address after guest redirect); #68, #72 and #74 all touch src/app/index.tsx, later ones get rebased as earlier ones land
+2026-12-04 support@ and privacy@boston-home.com live (Cloudflare Email Routing); B31 fixed on fix/B31-support-email (emails in legal texts + EXPO_PUBLIC_SUPPORT_EMAIL in .env), PR not opened yet; B26 split into B32-B36 (controller details, governing law, wording after D15, approve and draft: false, public privacy page)
+2026-12-04 B32 name, B33 (law of Ukraine) and B34 (no closed-testing / LLC wording) done in the working tree for fix/B26-legal-texts; B32 waits for the postal address (PO box recommended, not a home address)
+2026-12-04 Legal review (UA + EU) filed as B37-B44; decision by Iryna: EU launch without a GDPR art. 27 representative for the first year, she becomes it once she lives in the EU; B40, B42, B43 texts done in the working tree for fix/B26-legal-texts
+2026-12-04 Decision: make irinium/boston-home private after the final QA run in the iOS Simulator (GitHub Free drops branch protection and the production reviewer on private repos; consider GitHub Pro)
