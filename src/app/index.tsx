@@ -7,6 +7,7 @@ import { ListingCard } from '@/components/listing-card';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useNoStrayParams } from '@/hooks/use-no-stray-params';
 import { mapAvailable } from '@/features/map/availability';
 import { searchListings } from '@/lib/api';
 import { activeFilterCount, useFilters } from '@/lib/filter-store';
@@ -17,6 +18,7 @@ import { useAuth } from '@/providers/auth';
 export default function ShowcaseScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  useNoStrayParams();
   const { session, account } = useAuth();
   const filters = useFilters();
   const [items, setItems] = useState<ListingSummary[]>([]);
