@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, TextInput, type TextInputProps, View, type ViewP
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { FontFaces, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export function Screen({ children, style, ...rest }: ViewProps) {
@@ -28,8 +28,7 @@ export function Button({
   disabled?: boolean;
 }) {
   const theme = useTheme();
-  const background =
-    variant === 'primary' ? theme.accent : variant === 'danger' ? 'transparent' : theme.backgroundElement;
+  const background = variant === 'primary' ? theme.accent : 'transparent';
   const color = variant === 'primary' ? theme.onAccent : variant === 'danger' ? theme.danger : theme.text;
   return (
     <Pressable
@@ -39,8 +38,9 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: background, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 },
+        variant !== 'primary' && { borderWidth: 1, borderColor: variant === 'danger' ? theme.danger : theme.text },
       ]}>
-      <ThemedText style={{ color, fontWeight: 600 }}>{label}</ThemedText>
+      <ThemedText type="label" style={{ color }}>{label}</ThemedText>
     </Pressable>
   );
 }
@@ -55,11 +55,11 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
       style={[
         styles.chip,
         {
-          backgroundColor: selected ? theme.sage : theme.backgroundElement,
-          borderColor: selected ? theme.sage : theme.border,
+          backgroundColor: selected ? theme.accent : theme.backgroundSelected,
+          borderColor: selected ? theme.accent : theme.backgroundSelected,
         },
       ]}>
-      <ThemedText type="small" style={{ color: selected ? '#FFFFFF' : theme.text }}>
+      <ThemedText type="small" style={{ color: selected ? theme.onAccent : theme.text }}>
         {label}
       </ThemedText>
     </Pressable>
@@ -102,8 +102,8 @@ export function Card({ children, style, ...rest }: ViewProps) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: Spacing.three },
-  button: { borderRadius: Radius.large, paddingVertical: 14, paddingHorizontal: Spacing.four, alignItems: 'center' },
-  chip: { borderRadius: Radius.large, borderWidth: 1, paddingVertical: 6, paddingHorizontal: 12 },
-  input: { borderRadius: Radius.small, borderWidth: 1, padding: 12, fontSize: 16 },
-  card: { borderRadius: Radius.medium, borderWidth: 1, padding: Spacing.three, gap: Spacing.two },
+  button: { borderRadius: Radius.pill, minHeight: 52, paddingHorizontal: Spacing.four, alignItems: 'center', justifyContent: 'center' },
+  chip: { borderRadius: Radius.pill, borderWidth: 1, minHeight: 36, paddingVertical: 8, paddingHorizontal: 14, justifyContent: 'center' },
+  input: { borderRadius: Radius.small, borderWidth: 1, padding: 14, fontSize: 16, fontFamily: FontFaces.body },
+  card: { borderRadius: Radius.medium, borderWidth: 1, padding: Spacing.four, gap: Spacing.two },
 });

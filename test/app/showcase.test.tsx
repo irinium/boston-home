@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
+import { finishWelcome } from '@/features/welcome';
 import { searchListings } from '@/lib/api';
 import { filterStore } from '@/lib/filter-store';
 import { listingCache } from '@/lib/listing-cache';
@@ -18,6 +19,8 @@ const search = searchListings as jest.Mock;
 beforeEach(() => {
   jest.clearAllMocks();
   signOutState();
+  // The welcome screen has its own tests (welcome.test.tsx); these are about the list behind it.
+  finishWelcome();
   search.mockResolvedValue([listing()]);
 });
 

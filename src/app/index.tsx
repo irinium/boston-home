@@ -10,6 +10,7 @@ import { Spacing } from '@/constants/theme';
 import { useNoStrayParams } from '@/hooks/use-no-stray-params';
 import { EmptyListings } from '@/features/early-days/empty-listings';
 import { mapAvailable } from '@/features/map/availability';
+import { finishWelcome, useWelcomeDone, Welcome } from '@/features/welcome';
 import { searchListings } from '@/lib/api';
 import { activeFilterCount, useFilters } from '@/lib/filter-store';
 import { listingCache } from '@/lib/listing-cache';
@@ -47,6 +48,10 @@ export default function ShowcaseScreen() {
   }, [filters, reloadKey]);
 
   const reload = () => setReloadKey((k) => k + 1);
+  const welcomeDone = useWelcomeDone();
+
+  // A guest first sees what the service is; the list loads behind it meanwhile.
+  if (!session && !welcomeDone) return <Welcome onBrowse={finishWelcome} />;
 
   return (
     <Screen style={{ paddingBottom: 0 }}>

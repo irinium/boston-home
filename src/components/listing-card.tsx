@@ -25,7 +25,7 @@ export function ListingCard({ item }: { item: ListingSummary }) {
           <ThemedText type="smallBold" themeColor="textSecondary">
             {item.city}, {item.country_code}
           </ThemedText>
-          <ThemedText style={{ fontSize: 18, fontWeight: 600 }}>{item.title}</ThemedText>
+          <ThemedText type="cardTitle">{item.title}</ThemedText>
           <MetInVideoBadge visible={item.met_in_video} />
           <ThemedText numberOfLines={3} themeColor="textSecondary">
             {item.about}
