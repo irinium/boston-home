@@ -1,7 +1,7 @@
 import { Link, Stack, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, View } from 'react-native';
 
 import { ListingCard } from '@/components/listing-card';
 import { ThemedText } from '@/components/themed-text';
@@ -52,7 +52,8 @@ export default function ShowcaseScreen() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <View style={{ flexDirection: 'row', gap: Spacing.three }}>
+            // The web header puts header items flush against the right edge; native headers add their own margin.
+            <View testID="header-actions" style={{ flexDirection: 'row', gap: Spacing.three, paddingRight: Platform.OS === 'web' ? Spacing.three : 0 }}>
               {mapAvailable() && (
                 <Link href="/map" asChild>
                   <Pressable accessibilityRole="link">
