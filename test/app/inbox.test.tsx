@@ -6,6 +6,9 @@ import { myRulesStatus } from '@/features/rules/api';
 import { ApiError, cancelMeeting, displayNames, joinMeeting, myMeetings, myRequests, respondToRequest } from '@/lib/api';
 import type { ConnectionRequest } from '@/lib/types';
 import { hasMetBefore } from '@/features/safety/api';
+import { loadMeetingRules } from '@/features/meeting-rules/api';
+
+import { MEETING_RULES } from '../fixtures';
 
 import { ME, signIn } from '../auth-mock';
 import { mockRouter } from '../expo-router-mock';
@@ -18,6 +21,10 @@ jest.mock('@/lib/api', () => {
   return { ...mocked, ApiError: actual.ApiError };
 });
 jest.mock('@/features/rules/api', () => ({ myRulesStatus: jest.fn() }));
+jest.mock('@/features/meeting-rules/api', () => ({
+  loadMeetingRules: jest.fn(async () => require('../fixtures').MEETING_RULES),
+  clearMeetingRules: jest.fn(),
+}));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 jest.mock('@/features/safety/api', () => ({ hasMetBefore: jest.fn() }));
@@ -136,6 +143,27 @@ it('shows an empty state when loading fails', async () => {
   (myMeetings as jest.Mock).mockRejectedValue(new Error('offline'));
   await render(<InboxScreen />);
   expect(await screen.findByText('No requests yet.')).toBeOnTheScreen();
+});
+
+it('says when the meeting rules cannot be read, and lists the meetings after a retry', async () => {
+  (loadMeetingRules as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+  (myMeetings as jest.Mock).mockResolvedValue([
+    { id: 'm1', request_id: 'r2', owner_id: 'owner-2', requester_id: ME, starts_at: new Date(Date.now() + 86_400_000).toISOString(), ends_at: new Date(Date.now() + 90_000_000).toISOString(), status: 'scheduled' },
+  ]);
+  await render(<InboxScreen />);
+  expect(await screen.findByText('We could not load your meetings.')).toBeOnTheScreen();
+  expect(screen.queryByText('Upcoming meetings')).toBeNull();
+  await fireEvent.press(screen.getByText('Try again'));
+  expect(await screen.findByText('Upcoming meetings')).toBeOnTheScreen();
+  expect(screen.getByText('Cancel meeting')).toBeOnTheScreen();
+  expect(screen.queryByText('We could not load your meetings.')).toBeNull();
+  expect(myMeetings).toHaveBeenCalledWith(MEETING_RULES.joinClosesAfterMs);
+});
+
+it('says when the meetings cannot be read', async () => {
+  (myMeetings as jest.Mock).mockRejectedValue(new Error('offline'));
+  await render(<InboxScreen />);
+  expect(await screen.findByText('We could not load your meetings.')).toBeOnTheScreen();
 });
 
 it('offers no Cancel for a meeting that has started', async () => {

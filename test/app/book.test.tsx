@@ -16,6 +16,10 @@ jest.mock('@/lib/api', () => ({
   meetingPrice: jest.fn(),
 }));
 jest.mock('@/features/rules/api', () => ({ myRulesStatus: jest.fn() }));
+jest.mock('@/features/meeting-rules/api', () => ({
+  loadMeetingRules: jest.fn(async () => require('../fixtures').MEETING_RULES),
+  clearMeetingRules: jest.fn(),
+}));
 jest.mock('@/providers/auth', () => require('../auth-mock'));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
