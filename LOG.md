@@ -102,3 +102,4 @@
 2026-12-04 Decision: make irinium/boston-home private after the final QA run in the iOS Simulator (GitHub Free drops branch protection and the production reviewer on private repos; consider GitHub Pro)
 - 2026-12-09 #69 merged by the reviewer, T10 done (spend_credit, refund_credit, post_credit; ledger writes once per spend and refund)
 2026-12-09 #68 merged by the reviewer, B29 done; #72 and #74 rebased onto main
+2026-12-09 #70 merged by the reviewer, B28 done
