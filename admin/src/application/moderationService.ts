@@ -1,6 +1,7 @@
 import type { AccountSummary } from '../domain/account';
 import type { AuditEntry } from '../domain/auditLog';
 import type { ModerationErrorCode } from '../domain/errors';
+import { parseMemberNotice, type MemberNotice } from '../domain/memberNotice';
 import { parseNote, parseReason, type Reason } from '../domain/reason';
 import type { QueuedReport, ReportDecision, ReportStatus } from '../domain/report';
 import { fail, ok, type Result } from '../domain/result';
@@ -38,16 +39,17 @@ export class ModerationService {
     return this.gateway.account(userId);
   }
 
-  suspendAccount(userId: string, reason: string): Outcome {
-    return this.withReason(reason, (why) => this.gateway.suspendAccount(userId, why));
+  /** The reason is internal (the log); the rule and the statement are what the member is told. */
+  suspendAccount(userId: string, reason: string, ground: string, statement: string): Outcome {
+    return this.withReason(reason, (why) => this.withNotice(ground, statement, (notice) => this.gateway.suspendAccount(userId, why, notice)));
   }
 
   unsuspendAccount(userId: string, reason: string): Outcome {
     return this.withReason(reason, (why) => this.gateway.unsuspendAccount(userId, why));
   }
 
-  hideListing(listingId: string, reason: string): Outcome {
-    return this.withReason(reason, (why) => this.gateway.hideListing(listingId, why));
+  hideListing(listingId: string, reason: string, ground: string, statement: string): Outcome {
+    return this.withReason(reason, (why) => this.withNotice(ground, statement, (notice) => this.gateway.hideListing(listingId, why, notice)));
   }
 
   unhideListing(listingId: string, reason: string): Outcome {
@@ -66,6 +68,11 @@ export class ModerationService {
     const rows = result.value;
     const last = rows.at(-1);
     return ok({ rows, next: rows.length === this.pageSize && last ? last.id : null });
+  }
+
+  private async withNotice(ground: string, statement: string, action: (notice: MemberNotice) => GatewayResult<void>): Outcome {
+    const notice = parseMemberNotice(ground, statement);
+    return notice.ok ? action(notice.value) : fail(notice.error);
   }
 
   private async withReason(input: string, action: (reason: Reason) => GatewayResult<void>): Outcome {

@@ -26,6 +26,12 @@ describe('renderEmail', () => {
     expect(renderEmail(row({ kind: 'credits_purchased', locale: 'uk', data: { credits: 'x', at: 'bad' } }), url).text).toContain('додано: 0');
   });
 
+  it('points a suspension and a hidden listing to the reason in the app (B44)', () => {
+    expect(renderEmail(row({ kind: 'account_suspended', locale: 'en' }), url).text).toContain('how to contest it are in the app');
+    expect(renderEmail(row({ kind: 'listing_paused', locale: 'uk', data: { hidden: true } }), url).text).toContain('як його оскаржити');
+    expect(renderEmail(row({ kind: 'listing_paused', locale: 'en', data: { hidden: false } }), url).text).not.toContain('contest');
+  });
+
   it('adds a footer link and one-click headers to optional emails only', () => {
     const optional = renderEmail(row({ kind: 'request_received', locale: 'en', unsubscribe_token: 'tok' }), url);
     expect(optional.text).toContain('https://fn/email-unsubscribe?t=tok');

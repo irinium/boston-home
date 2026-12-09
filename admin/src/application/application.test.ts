@@ -40,20 +40,29 @@ describe('ModerationService', () => {
   });
 
   it('validates the reason before calling the backend', async () => {
-    expect(await service.suspendAccount('user-1', ' x ')).toEqual({ ok: false, error: 'reason_required' });
+    expect(await service.suspendAccount('user-1', ' x ', 'fake_profile', 'Your photos are stock images.')).toEqual({ ok: false, error: 'reason_required' });
     expect(gateway.calls).toEqual([]);
   });
 
+  it('validates the rule and the text for the member before calling the backend', async () => {
+    expect(await service.suspendAccount('user-1', 'fake photos', 'nonsense', 'x')).toEqual({ ok: false, error: 'invalid_ground' });
+    expect(await service.suspendAccount('user-1', 'fake photos', 'fake_profile', '   ')).toEqual({ ok: false, error: 'statement_required' });
+    expect(await service.hideListing('listing-1', 'phone', 'commerce', 'x'.repeat(1001))).toEqual({ ok: false, error: 'statement_too_long' });
+    expect(gateway.calls).toEqual([]);
+    expect((await service.suspendAccount('user-1', 'fake photos', 'fake_profile', '  Stock photos.  ')).ok).toBe(true);
+    expect(gateway.notices).toEqual([{ ground: 'fake_profile', statement: 'Stock photos.' }]);
+  });
+
   it('suspends and unsuspends with a trimmed reason', async () => {
-    expect((await service.suspendAccount('user-1', '  fake photos  ')).ok).toBe(true);
+    expect((await service.suspendAccount('user-1', '  fake photos  ', 'fake_profile', 'Your photos are stock images.')).ok).toBe(true);
     expect(gateway.accounts.get('user-1')?.suspendedReason).toBe('fake photos');
-    expect(await service.suspendAccount('user-1', 'again')).toEqual({ ok: false, error: 'already_suspended' });
+    expect(await service.suspendAccount('user-1', 'again', 'fake_profile', 'Your photos are stock images.')).toEqual({ ok: false, error: 'already_suspended' });
     expect((await service.unsuspendAccount('user-1', 'appeal accepted')).ok).toBe(true);
     expect(gateway.accounts.get('user-1')?.isSuspended).toBe(false);
   });
 
   it('hides and unhides a listing', async () => {
-    expect((await service.hideListing('listing-1', 'contact details')).ok).toBe(true);
+    expect((await service.hideListing('listing-1', 'contact details', 'commerce', 'Your listing has a phone number.')).ok).toBe(true);
     expect(gateway.accounts.get('user-1')?.listing?.status).toBe('hidden');
     expect((await service.unhideListing('listing-1', 'fixed now')).ok).toBe(true);
     expect(gateway.accounts.get('user-1')?.listing?.status).toBe('paused');
@@ -68,9 +77,9 @@ describe('ModerationService', () => {
   });
 
   it('pages the audit log by id', async () => {
-    await service.suspendAccount('user-1', 'one');
+    await service.suspendAccount('user-1', 'one', 'fake_profile', 'Your photos are stock images.');
     await service.unsuspendAccount('user-1', 'two');
-    await service.suspendAccount('user-1', 'three');
+    await service.suspendAccount('user-1', 'three', 'fake_profile', 'Your photos are stock images.');
     const first = await service.loadAuditLog();
     expect(first.ok && first.value.rows.map((e) => e.reason)).toEqual(['three', 'two']);
     const next = first.ok ? first.value.next : null;

@@ -1,6 +1,7 @@
 import type { AuditQuery, GatewayResult, ModerationGateway, QueueQuery } from '../application/ports';
 import type { AccountSummary } from '../domain/account';
 import type { AuditEntry } from '../domain/auditLog';
+import type { MemberNotice } from '../domain/memberNotice';
 import type { Reason } from '../domain/reason';
 import type { QueuedReport, ReportDecision } from '../domain/report';
 import { callRpc, type RpcClient } from './rpc';
@@ -24,16 +25,20 @@ export class SupabaseModerationGateway implements ModerationGateway {
     return callRpc(this.client, 'admin_account', { p_user_id: userId }, accountSchema);
   }
 
-  suspendAccount(userId: string, reason: Reason): GatewayResult<void> {
-    return callRpc(this.client, 'admin_suspend_account', { p_user_id: userId, p_reason: reason }, voidSchema);
+  suspendAccount(userId: string, reason: Reason, notice: MemberNotice): GatewayResult<void> {
+    return callRpc(this.client, 'admin_suspend_account', {
+      p_user_id: userId, p_reason: reason, p_ground: notice.ground, p_statement: notice.statement,
+    }, voidSchema);
   }
 
   unsuspendAccount(userId: string, reason: Reason): GatewayResult<void> {
     return callRpc(this.client, 'admin_unsuspend_account', { p_user_id: userId, p_reason: reason }, voidSchema);
   }
 
-  hideListing(listingId: string, reason: Reason): GatewayResult<void> {
-    return callRpc(this.client, 'admin_hide_listing', { p_listing_id: listingId, p_reason: reason }, voidSchema);
+  hideListing(listingId: string, reason: Reason, notice: MemberNotice): GatewayResult<void> {
+    return callRpc(this.client, 'admin_hide_listing', {
+      p_listing_id: listingId, p_reason: reason, p_ground: notice.ground, p_statement: notice.statement,
+    }, voidSchema);
   }
 
   unhideListing(listingId: string, reason: Reason): GatewayResult<void> {

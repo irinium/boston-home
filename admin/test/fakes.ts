@@ -7,6 +7,7 @@ import type { AdminAccess, TotpEnrollment } from '../src/domain/access';
 import type { AccountSummary } from '../src/domain/account';
 import type { AuditEntry, ModerationAction } from '../src/domain/auditLog';
 import type { ModerationErrorCode } from '../src/domain/errors';
+import type { MemberNotice } from '../src/domain/memberNotice';
 import type { Reason } from '../src/domain/reason';
 import type { QueuedReport, ReportDecision } from '../src/domain/report';
 import { fail, ok } from '../src/domain/result';
@@ -64,6 +65,7 @@ export class FakeModerationGateway implements ModerationGateway {
   reports: QueuedReport[] = [];
   accounts = new Map<string, AccountSummary>();
   log: AuditEntry[] = [];
+  notices: MemberNotice[] = [];
   failWith: ModerationErrorCode | null = null;
   readonly calls: string[] = [];
 
@@ -90,7 +92,8 @@ export class FakeModerationGateway implements ModerationGateway {
     return account ? ok(account) : fail('account_not_found');
   }
 
-  async suspendAccount(userId: string, reason: Reason): GatewayResult<void> {
+  async suspendAccount(userId: string, reason: Reason, notice: MemberNotice): GatewayResult<void> {
+    this.notices.push(notice);
     return this.updateAccount(userId, 'suspend_account', reason, (a) => {
       if (a.isSelf) return 'self_moderation';
       if (a.isSuspended) return 'already_suspended';
@@ -103,7 +106,8 @@ export class FakeModerationGateway implements ModerationGateway {
       a.isSuspended ? { ...a, isSuspended: false, suspendedReason: null } : 'not_suspended');
   }
 
-  async hideListing(listingId: string, reason: Reason): GatewayResult<void> {
+  async hideListing(listingId: string, reason: Reason, notice: MemberNotice): GatewayResult<void> {
+    this.notices.push(notice);
     return this.updateListing(listingId, 'hide_listing', reason, 'hidden');
   }
 

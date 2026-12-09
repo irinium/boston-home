@@ -21,6 +21,7 @@ import { listing } from './listing';
 import { listingDetail } from './listing-detail';
 import { map } from './map';
 import { meetings } from './meetings';
+import { moderationNotices } from './moderation-notices';
 import { notFound } from './not-found';
 import { notifications } from './notifications';
 import { options } from './options';
@@ -57,6 +58,7 @@ export const namespaces = {
   listingDetail,
   map,
   meetings,
+  moderationNotices,
   notFound,
   notifications,
   options,

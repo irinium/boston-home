@@ -204,7 +204,12 @@ describe('account panel', () => {
     const { user } = await openAccount();
     await user.click(screen.getByRole('button', { name: 'Suspend' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Give a reason (at least 3 characters).');
-    await user.type(within(screen.getByRole('form', { name: 'Suspend' })).getByRole('textbox'), 'fake photos');
+    const suspendForm = within(screen.getByRole('form', { name: 'Suspend' }));
+    await user.type(suspendForm.getByLabelText('Reason (at least 3 characters)'), 'fake photos');
+    await user.click(screen.getByRole('button', { name: 'Suspend' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose the rule the decision rests on.');
+    await user.selectOptions(suspendForm.getByLabelText('Rule (the member sees it)'), 'fake_profile');
+    await user.type(suspendForm.getByLabelText('What the member is told (the facts)'), 'Your photos are stock images.');
     await user.click(screen.getByRole('button', { name: 'Suspend' }));
     expect(await screen.findByText('Suspended: fake photos')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Done.');
@@ -217,7 +222,10 @@ describe('account panel', () => {
 
   it('hides and restores the listing', async () => {
     const { user } = await openAccount();
-    await user.type(within(screen.getByRole('form', { name: 'Hide listing' })).getByRole('textbox'), 'phone number in text');
+    const hideForm = within(screen.getByRole('form', { name: 'Hide listing' }));
+    await user.type(hideForm.getByLabelText('Reason (at least 3 characters)'), 'phone number in text');
+    await user.selectOptions(hideForm.getByLabelText('Rule (the member sees it)'), 'commerce');
+    await user.type(hideForm.getByLabelText('What the member is told (the facts)'), 'Your listing shows a phone number.');
     await user.click(screen.getByRole('button', { name: 'Hide listing' }));
     expect(await screen.findByText('Listing: Квартира в Києві (hidden)')).toBeInTheDocument();
     await user.type(within(screen.getByRole('form', { name: 'Restore listing (paused)' })).getByRole('textbox'), 'text fixed');

@@ -5,6 +5,7 @@ import type { AccountLink } from '../domain/accountLink';
 import type { AuditEntry } from '../domain/auditLog';
 import type { PhotoBucket, QueuedPhoto } from '../domain/photo';
 import type { ModerationErrorCode } from '../domain/errors';
+import type { MemberNotice } from '../domain/memberNotice';
 import type { Reason } from '../domain/reason';
 import type { QueuedReport, ReportDecision, ReportStatus } from '../domain/report';
 import type { Result } from '../domain/result';
@@ -42,9 +43,9 @@ export interface AuditQuery {
 export interface ModerationGateway {
   reportQueue(query: QueueQuery): GatewayResult<QueuedReport[]>;
   account(userId: string): GatewayResult<AccountSummary>;
-  suspendAccount(userId: string, reason: Reason): GatewayResult<void>;
+  suspendAccount(userId: string, reason: Reason, notice: MemberNotice): GatewayResult<void>;
   unsuspendAccount(userId: string, reason: Reason): GatewayResult<void>;
-  hideListing(listingId: string, reason: Reason): GatewayResult<void>;
+  hideListing(listingId: string, reason: Reason, notice: MemberNotice): GatewayResult<void>;
   unhideListing(listingId: string, reason: Reason): GatewayResult<void>;
   setReportStatus(reportId: string, status: ReportDecision, note: string): GatewayResult<void>;
   auditLog(query: AuditQuery): GatewayResult<AuditEntry[]>;

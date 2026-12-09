@@ -74,16 +74,16 @@ export function AccountPanel({ userId, onClose, onChanged }: Props) {
           {notice ? <p role="status">{t('moderation.account.done')}</p> : null}
 
           {actions.suspend ? (
-            <ReasonForm danger submitLabel={t('moderation.account.suspend')}
-              onSubmit={(reason) => moderation.suspendAccount(account.id, reason)} onDone={done} />
+            <ReasonForm danger withNotice submitLabel={t('moderation.account.suspend')}
+              onSubmit={(reason, ground, statement) => moderation.suspendAccount(account.id, reason, ground, statement)} onDone={done} />
           ) : null}
           {actions.unsuspend ? (
             <ReasonForm submitLabel={t('moderation.account.unsuspend')} hint={t('moderation.account.unsuspendHint')}
               onSubmit={(reason) => moderation.unsuspendAccount(account.id, reason)} onDone={done} />
           ) : null}
           {listing && actions.hideListing ? (
-            <ReasonForm danger submitLabel={t('moderation.account.hideListing')}
-              onSubmit={(reason) => moderation.hideListing(listing.id, reason)} onDone={done} />
+            <ReasonForm danger withNotice submitLabel={t('moderation.account.hideListing')}
+              onSubmit={(reason, ground, statement) => moderation.hideListing(listing.id, reason, ground, statement)} onDone={done} />
           ) : null}
           {listing && actions.unhideListing ? (
             <ReasonForm submitLabel={t('moderation.account.unhideListing')}
