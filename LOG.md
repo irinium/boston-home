@@ -105,3 +105,4 @@
 2026-12-09 #70 merged by the reviewer, B28 done
 2026-12-09 #72 merged by the reviewer, B30 done
 2026-12-09 #74 merged by the reviewer, B27 done
+2026-12-09 #75 (B31) and #76 (B26: B32, B33, B34, B40, B42, B43) merged; legal texts stay draft: true until B35 (after B41, B44)
