@@ -72,7 +72,7 @@ export default function RootLayout() {
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
   const theme = {
     ...base,
-    colors: { ...base.colors, primary: colors.accent, background: colors.background, card: colors.background, text: colors.text, border: colors.border },
+    colors: { ...base.colors, primary: colors.accentText, background: colors.background, card: colors.background, text: colors.text, border: colors.border },
   };
 
   if (!fontsReady) return null;

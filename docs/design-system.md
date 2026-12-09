@@ -1,6 +1,6 @@
 # Design system: "Editorial" (T65)
 
-Chosen from the design directions canvas (direction D). Calm and editorial: warm white paper, near-black ink, large photos, serif headings, rounded pills. One source of truth: `src/constants/theme.ts`; screens use the shared components in `src/components` and never hard-code colours or fonts.
+Chosen from the design directions canvas (direction D). Calm and editorial: warm white paper, near-black ink, a teal accent (T67), large photos, serif headings, rounded pills. One source of truth: `src/constants/theme.ts`; screens use the shared components in `src/components` and never hard-code colours or fonts.
 
 ## Tokens
 
@@ -11,7 +11,9 @@ Chosen from the design directions canvas (direction D). Calm and editorial: warm
 | `backgroundSelected` | `#F0ECE6` | `#2E2B28` | chips, quiet fills |
 | `text` | `#1B1B1B` | `#F4F1EC` | text |
 | `textSecondary` | `#5D564F` | `#B9B3AC` | hints, meta |
-| `accent` / `onAccent` | `#1B1B1B` / `#F7F5F2` | `#F4F1EC` / `#151413` | primary buttons, selected chips |
+| `accent` / `onAccent` | `#0ABAB5` / `#1B1B1B` | `#3FD0CA` / `#151413` | primary buttons, selected chips, the active welcome dot, map clusters |
+| `accentText` | `#007571` | `#3FD0CA` | teal text on paper: section labels, header buttons, the met-in-video badge (5.1:1 on paper) |
+| `accentSoft` | `#D5F2F0` | `#133B39` | photo covers, tags, the "About me" card |
 | `sage` | `#4F6F5A` | `#9CC0A6` | a second quiet colour (map pins, the third welcome card) |
 | `border` | `#E4DED6` | `#35312D` | hairlines |
 | `danger` | `#B3261E` | `#F2B8B5` | errors, destructive actions |
@@ -50,3 +52,11 @@ Two swallows flying towards each other: our own mark (`assets/brand/swallows.svg
 A guest opening the app first sees `src/features/welcome`: the mark, the headline, three swipeable step cards (listing, request, video meeting), each with a photo on top, with dots, then "Browse listings" and "Sign in". Browsing hides it for the rest of that run of the app; a signed-in member never sees it.
 
 The step photos are `assets/images/welcome-listing.jpg`, `welcome-request.jpg` and `welcome-meeting.jpg`: stored in the repository and bundled into the app (nothing is loaded from the internet), resized to 1200 px wide. Free stock photos licensed for commercial use without attribution. Replace a photo by overwriting its file.
+
+## Teal (T67)
+
+A light turquoise accent. White text on it fails contrast (2.4:1), so text on teal is always ink (`onAccent`, 7.1:1), and teal used as text on paper is the darker `accentText`. We call it `teal` in code and texts: the brand name of the shade is a trademark.
+
+- `ListingCover`: where photos are not shown (guests, members without a profile photo, listings without photos) a card shows the swallows on `accentSoft` and a "📷 3" count instead of an empty space.
+- `Tag`: a read-only pill with an emoji icon for listing facts and conditions (👤 age, 👶 children, 🐾 pets, 🚭 smoking, 📍 distance, ✨ match). Screen readers read only the label.
+- Listing page: "About me" on `accentSoft`, "Looking for" on white, both with teal labels.
