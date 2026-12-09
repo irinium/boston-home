@@ -2,11 +2,11 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { MultiChoice, SingleChoice, Toggle } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Field, Screen } from '@/components/ui';
+import { Button, Field, FormScroll, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { ConsentToggle } from '@/features/consent/components/consent-toggle';
 import { CountryField } from '@/features/countries';
@@ -125,7 +125,7 @@ export default function EditorScreen() {
 
   return (
     <Screen style={{ padding: 0 }}>
-      <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
+      <FormScroll contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
         <Field label={t('editor.titleField')} value={draft.title} onChangeText={(v) => set('title', v)} maxLength={80} />
         <Field label={t('editor.about')} value={draft.about} onChangeText={(v) => set('about', v)} maxLength={2000} multiline />
         <Field
@@ -312,7 +312,7 @@ export default function EditorScreen() {
           <Button label={t('editor.saveDraft')} variant="secondary" onPress={() => save(false)} disabled={busy} />
         )}
         {error && <ThemedText themeColor="danger">{t('common.error')}</ThemedText>}
-      </ScrollView>
+      </FormScroll>
     </Screen>
   );
 }

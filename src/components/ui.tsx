@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, TextInput, type TextInputProps, View, type ViewProps } from 'react-native';
+import {
+  Pressable, ScrollView, type ScrollViewProps, StyleSheet, TextInput, type TextInputProps, View, type ViewProps,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -13,6 +15,18 @@ export function Screen({ children, style, ...rest }: ViewProps) {
         {children}
       </View>
     </SafeAreaView>
+  );
+}
+
+/**
+ * A scrolling form. The keyboard insets it (iOS), so the focused field and the button under it can
+ * be scrolled into view, and a tap on a button works while the keyboard is open.
+ */
+export function FormScroll({ children, ...rest }: ScrollViewProps) {
+  return (
+    <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" {...rest}>
+      {children}
+    </ScrollView>
   );
 }
 
