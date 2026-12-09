@@ -8,7 +8,7 @@ const load = myModerationNotices as jest.Mock;
 
 const notice = (over = {}) => ({
   id: 'n1', restriction: 'account_suspended', ground: 'threats', statement: 'You wrote threatening messages.',
-  automated: false, createdAt: '2027-01-02T10:00:00Z', liftedAt: null, ...over,
+  automated: false, createdAt: '2027-01-02T10:00:00Z', liftedAt: null, reviewedAt: null, ...over,
 });
 
 const env = process.env.EXPO_PUBLIC_SUPPORT_EMAIL;
@@ -40,6 +40,15 @@ it('says an automatic decision was automatic, without facts, and falls back for 
   expect(screen.queryByText(/What we found/)).toBeNull();
   expect(screen.getByText(/made automatically/)).toBeOnTheScreen();
   expect(screen.getByText(/through Support within six months/)).toBeOnTheScreen();
+  expect(screen.queryByText(/reviewed this decision/)).toBeNull();
+});
+
+it('says when a moderator reviewed an automatic decision', async () => {
+  load.mockResolvedValue([notice({ automated: true, ground: 'harassment', reviewedAt: '2027-01-03T10:00:00Z' })]);
+  await render(<ModerationNotices />);
+  await act(async () => {});
+  expect(screen.getByText(/made automatically/)).toBeOnTheScreen();
+  expect(screen.getByText(/A moderator reviewed this decision on/)).toBeOnTheScreen();
 });
 
 it('shows a lifted decision with its date and without the appeal', async () => {

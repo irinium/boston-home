@@ -140,6 +140,8 @@ describe('SupabaseModerationGateway', () => {
   it.each([
     ['suspendAccount', 'admin_suspend_account', { p_user_id: 'u1', p_reason: reason, p_ground: 'threats', p_statement: 'Threats in requests.' }],
     ['hideListing', 'admin_hide_listing', { p_listing_id: 'u1', p_reason: reason, p_ground: 'threats', p_statement: 'Threats in requests.' }],
+    ['explainSuspension', 'admin_explain_suspension', { p_user_id: 'u1', p_reason: reason, p_ground: 'threats', p_statement: 'Threats in requests.' }],
+    ['explainHiddenListing', 'admin_explain_hidden_listing', { p_listing_id: 'u1', p_reason: reason, p_ground: 'threats', p_statement: 'Threats in requests.' }],
   ] as const)('%s calls %s with the rule and the text for the member', async (method, fn, args) => {
     const rpc = client({ data: null, error: null });
     const notice = parseMemberNotice('threats', 'Threats in requests.');

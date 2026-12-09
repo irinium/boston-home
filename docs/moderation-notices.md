@@ -11,3 +11,7 @@ When her account is suspended or her listing is hidden, a member is told why (EU
 **Emails** stay neutral (no reason in an inbox), but the suspension email and the hide email (`listing_paused` with `hidden: true`) say the reason and how to contest it are in the app.
 
 To add a rule: add it to the `ground` check and `require_notice` in a migration, to `GROUNDS` in `admin/src/domain/memberNotice.ts` with its admin texts, and to `moderationNotices.grounds` in `src/i18n/moderation-notices.ts`. The app shows "a breach of the Terms of Use" for a rule it does not know yet.
+
+## Explaining a restriction already in force
+
+An automatic suspension (serious reports, a device ban) and any restriction older than this feature start without facts. In the admin panel a moderator opens the account and uses **Explain the suspension to her** or **Explain the hidden listing to her**: a reason for the log, the rule and the facts. `admin_explain_suspension` / `admin_explain_hidden_listing` update the open notice and stamp `reviewed_at`; the restriction itself does not change and no email goes out. The member's card then also says when a moderator reviewed the decision.

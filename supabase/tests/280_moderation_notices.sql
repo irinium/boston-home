@@ -126,6 +126,32 @@ select t.ok((select count(*) = 1 and bool_and(ground = 'threats' and automated)
   from public.moderation_notices where user_id = '00000000-0000-0000-0000-000000b44a03'),
   'an automatic suspension after a report takes the rule from the report reason');
 
+-- ---------------------------------------------------------------- explaining a restriction in force
+select t.as_user('00000000-0000-0000-0000-000000b44a04');
+select t.ok(t.err('authenticated', $q$ select public.admin_explain_suspension('00000000-0000-0000-0000-000000b44a03',
+  'checked the report', 'harassment', 'x') $q$) is not null, 'a member cannot explain a suspension');
+select t.as_user('00000000-0000-0000-0000-000000b44a05');
+select t.ok(t.err('authenticated', $q$ select public.admin_explain_suspension('00000000-0000-0000-0000-000000b44a03',
+  'checked the report', 'harassment', 'Repeated insulting messages after she was asked to stop.') $q$) is null,
+  'a moderator adds the rule and the facts to an automatic suspension');
+select t.ok(t.err('authenticated', $q$ select public.admin_explain_suspension('00000000-0000-0000-0000-000000b44a04',
+  'checked', 'other', '') $q$) like '%not_suspended%', 'an account that is not suspended has nothing to explain');
+select t.ok(t.err('authenticated', $q$ select public.admin_explain_hidden_listing((select id from b44_listing),
+  'checked', 'commerce', '') $q$) like '%not_hidden%', 'a listing that is not hidden has nothing to explain');
+reset role;
+select t.ok((select count(*) = 1 and bool_and(ground = 'harassment' and automated and reviewed_at is not null
+    and statement = 'Repeated insulting messages after she was asked to stop.')
+  from public.moderation_notices where user_id = '00000000-0000-0000-0000-000000b44a03'),
+  'the open notice keeps one row, still marked automatic, now with the rule, the facts and the review time');
+select t.ok((select is_suspended from public.profiles where id = '00000000-0000-0000-0000-000000b44a03'),
+  'explaining does not change the suspension');
+select t.ok(exists (select 1 from public.moderation_log where action = 'explain_suspension'
+  and target_user_id = '00000000-0000-0000-0000-000000b44a03'), 'the explanation is in the moderation log');
+select t.as_user('00000000-0000-0000-0000-000000b44a03');
+select t.ok((select reviewed_at is not null and ground = 'harassment' from public.my_moderation_notices()),
+  'she sees the rule and when a moderator reviewed it');
+reset role;
+
 -- ---------------------------------------------------------------- export
 select t.ok(jsonb_array_length(public.export_user_data('00000000-0000-0000-0000-000000b44a03') -> 'moderation_notices') = 1,
   'the data export includes her notices');

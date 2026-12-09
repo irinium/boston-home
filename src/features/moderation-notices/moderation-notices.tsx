@@ -53,6 +53,11 @@ function Notice({ notice }: { notice: ModerationNotice }) {
       <ThemedText type="small" themeColor="textSecondary">
         {t(notice.automated ? 'moderationNotices.automated' : 'moderationNotices.manual')}
       </ThemedText>
+      {notice.automated && notice.reviewedAt ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('moderationNotices.reviewed', { date: date(notice.reviewedAt) })}
+        </ThemedText>
+      ) : null}
       {lifted ? null : (
         <ThemedText type="small" themeColor="textSecondary">
           {email ? t('moderationNotices.appeal', { email }) : t('moderationNotices.appealNoEmail')}

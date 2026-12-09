@@ -115,6 +115,24 @@ export class FakeModerationGateway implements ModerationGateway {
     return this.updateListing(listingId, 'unhide_listing', reason, 'paused');
   }
 
+  async explainSuspension(userId: string, reason: Reason, notice: MemberNotice): GatewayResult<void> {
+    this.notices.push(notice);
+    return this.updateAccount(userId, 'explain_suspension', reason, (a) => {
+      if (a.isSelf) return 'self_moderation';
+      return a.isSuspended ? a : 'not_suspended';
+    });
+  }
+
+  async explainHiddenListing(listingId: string, reason: Reason, notice: MemberNotice): GatewayResult<void> {
+    this.notices.push(notice);
+    this.calls.push('explain_hidden_listing');
+    const account = [...this.accounts.values()].find((a) => a.listing?.id === listingId);
+    if (!account?.listing) return fail('listing_not_found');
+    if (account.listing.status !== 'hidden') return fail('not_hidden');
+    this.record('explain_hidden_listing', reason, account.id);
+    return ok(undefined);
+  }
+
   async setReportStatus(reportId: string, status: ReportDecision, note: string): GatewayResult<void> {
     this.calls.push(`setReportStatus:${status}`);
     if (this.failWith) return fail(this.failWith);

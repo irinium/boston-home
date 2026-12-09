@@ -68,6 +68,20 @@ describe('ModerationService', () => {
     expect(gateway.accounts.get('user-1')?.listing?.status).toBe('paused');
   });
 
+  it('explains a restriction already in force, and only one in force', async () => {
+    expect(await service.explainSuspension('user-1', 'checked', 'threats', 'Threats in requests.')).toEqual({ ok: false, error: 'not_suspended' });
+    expect(await service.explainHiddenListing('listing-1', 'checked', 'commerce', 'A phone number.')).toEqual({ ok: false, error: 'not_hidden' });
+    expect(await service.explainHiddenListing('missing', 'checked', 'commerce', 'A phone number.')).toEqual({ ok: false, error: 'listing_not_found' });
+    expect(await service.explainSuspension('user-1', 'checked', 'threats', ' ')).toEqual({ ok: false, error: 'statement_required' });
+    gateway.accounts.set('user-1', { ...gateway.accounts.get('user-1')!, isSuspended: true, suspendedReason: 'auto: report r1' });
+    expect((await service.explainSuspension('user-1', ' checked ', 'threats', ' Threats in requests. ')).ok).toBe(true);
+    expect(gateway.accounts.get('user-1')?.suspendedReason).toBe('auto: report r1');
+    await service.hideListing('listing-1', 'contact details', 'commerce', 'Your listing has a phone number.');
+    expect((await service.explainHiddenListing('listing-1', 'checked', 'commerce', 'A phone number.')).ok).toBe(true);
+    expect(gateway.notices.at(-1)).toEqual({ ground: 'commerce', statement: 'A phone number.' });
+    expect(gateway.log.map((e) => e.action)).toEqual(['explain_suspension', 'hide_listing', 'explain_hidden_listing']);
+  });
+
   it('decides reports with an optional note', async () => {
     const report = makeReport();
     gateway.reports = [report];

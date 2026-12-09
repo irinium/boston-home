@@ -81,6 +81,10 @@ export function AccountPanel({ userId, onClose, onChanged }: Props) {
             <ReasonForm submitLabel={t('moderation.account.unsuspend')} hint={t('moderation.account.unsuspendHint')}
               onSubmit={(reason) => moderation.unsuspendAccount(account.id, reason)} onDone={done} />
           ) : null}
+          {actions.unsuspend ? (
+            <ReasonForm withNotice submitLabel={t('moderation.account.explainSuspension')} hint={t('moderation.account.explainHint')}
+              onSubmit={(reason, ground, statement) => moderation.explainSuspension(account.id, reason, ground, statement)} onDone={done} />
+          ) : null}
           {listing && actions.hideListing ? (
             <ReasonForm danger withNotice submitLabel={t('moderation.account.hideListing')}
               onSubmit={(reason, ground, statement) => moderation.hideListing(listing.id, reason, ground, statement)} onDone={done} />
@@ -88,6 +92,10 @@ export function AccountPanel({ userId, onClose, onChanged }: Props) {
           {listing && actions.unhideListing ? (
             <ReasonForm submitLabel={t('moderation.account.unhideListing')}
               onSubmit={(reason) => moderation.unhideListing(listing.id, reason)} onDone={done} />
+          ) : null}
+          {listing && actions.unhideListing ? (
+            <ReasonForm withNotice submitLabel={t('moderation.account.explainListing')} hint={t('moderation.account.explainHint')}
+              onSubmit={(reason, ground, statement) => moderation.explainHiddenListing(listing.id, reason, ground, statement)} onDone={done} />
           ) : null}
         </>
       ) : null}

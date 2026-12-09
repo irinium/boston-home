@@ -10,6 +10,8 @@ export type ModerationNotice = {
   automated: boolean;
   createdAt: string;
   liftedAt: string | null;
+  /** When a moderator wrote the rule and the facts for an automatic decision. */
+  reviewedAt: string | null;
 };
 
 type Row = {
@@ -20,6 +22,7 @@ type Row = {
   automated: boolean;
   created_at: string;
   lifted_at: string | null;
+  reviewed_at: string | null;
 };
 
 /** Her restrictions in force, and lifted ones for 30 days, newest first. */
@@ -34,5 +37,6 @@ export async function myModerationNotices(): Promise<ModerationNotice[]> {
     automated: r.automated,
     createdAt: r.created_at,
     liftedAt: r.lifted_at,
+    reviewedAt: r.reviewed_at,
   }));
 }

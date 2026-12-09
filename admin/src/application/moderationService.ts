@@ -56,6 +56,14 @@ export class ModerationService {
     return this.withReason(reason, (why) => this.gateway.unhideListing(listingId, why));
   }
 
+  explainSuspension(userId: string, reason: string, ground: string, statement: string): Outcome {
+    return this.withReason(reason, (why) => this.withNotice(ground, statement, (notice) => this.gateway.explainSuspension(userId, why, notice)));
+  }
+
+  explainHiddenListing(listingId: string, reason: string, ground: string, statement: string): Outcome {
+    return this.withReason(reason, (why) => this.withNotice(ground, statement, (notice) => this.gateway.explainHiddenListing(listingId, why, notice)));
+  }
+
   async decideReport(reportId: string, decision: ReportDecision, note: string = ''): Outcome {
     const parsed = parseNote(note);
     if (!parsed.ok) return parsed;

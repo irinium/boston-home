@@ -228,6 +228,12 @@ describe('account panel', () => {
     await user.type(hideForm.getByLabelText('What the member is told (the facts)'), 'Your listing shows a phone number.');
     await user.click(screen.getByRole('button', { name: 'Hide listing' }));
     expect(await screen.findByText('Listing: Квартира в Києві (hidden)')).toBeInTheDocument();
+    const explain = within(screen.getByRole('form', { name: 'Explain the hidden listing to her' }));
+    await user.type(explain.getByLabelText('Reason (at least 3 characters)'), 'added the facts');
+    await user.selectOptions(explain.getByLabelText('Rule (the member sees it)'), 'commerce');
+    await user.type(explain.getByLabelText('What the member is told (the facts)'), 'A phone number in the text.');
+    await user.click(screen.getByRole('button', { name: 'Explain the hidden listing to her' }));
+    await waitFor(() => expect(moderation.log.map((e) => e.action)).toEqual(['hide_listing', 'explain_hidden_listing']));
     await user.type(within(screen.getByRole('form', { name: 'Restore listing (paused)' })).getByRole('textbox'), 'text fixed');
     await user.click(screen.getByRole('button', { name: 'Restore listing (paused)' }));
     expect(await screen.findByText('Listing: Квартира в Києві (paused)')).toBeInTheDocument();
@@ -246,6 +252,15 @@ describe('account panel', () => {
     expect(screen.getByText('No listing')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Suspend' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Unsuspend' })).toBeInTheDocument();
+    const explain = within(screen.getByRole('form', { name: 'Explain the suspension to her' }));
+    expect(explain.getByText(/The restriction stays as it is/)).toBeInTheDocument();
+    await user.type(explain.getByLabelText('Reason (at least 3 characters)'), 'checked the report');
+    await user.selectOptions(explain.getByLabelText('Rule (the member sees it)'), 'harassment');
+    await user.type(explain.getByLabelText('What the member is told (the facts)'), 'Repeated insulting messages.');
+    await user.click(screen.getByRole('button', { name: 'Explain the suspension to her' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Done.');
+    expect(screen.getByText('Suspended: automatically after a report')).toBeInTheDocument();
+    expect(moderation.log.map((e) => e.action)).toEqual(['explain_suspension']);
   });
 
   it('offers no actions on her own account', async () => {

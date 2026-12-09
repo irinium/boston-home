@@ -47,6 +47,10 @@ export interface ModerationGateway {
   unsuspendAccount(userId: string, reason: Reason): GatewayResult<void>;
   hideListing(listingId: string, reason: Reason, notice: MemberNotice): GatewayResult<void>;
   unhideListing(listingId: string, reason: Reason): GatewayResult<void>;
+  /** Adds the rule and the facts to a suspension already in force; the suspension does not change. */
+  explainSuspension(userId: string, reason: Reason, notice: MemberNotice): GatewayResult<void>;
+  /** Adds the rule and the facts to a listing already hidden; the listing does not change. */
+  explainHiddenListing(listingId: string, reason: Reason, notice: MemberNotice): GatewayResult<void>;
   setReportStatus(reportId: string, status: ReportDecision, note: string): GatewayResult<void>;
   auditLog(query: AuditQuery): GatewayResult<AuditEntry[]>;
 }

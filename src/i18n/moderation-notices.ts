@@ -30,6 +30,7 @@ export const moderationNotices = messages({
     facts: 'Що ми встановили: {{statement}}',
     automated: 'Рішення ухвалено автоматично. Модераторка перевіряє такі рішення, і ви можете попросити перевірку.',
     manual: 'Рішення ухвалила модераторка.',
+    reviewed: 'Модераторка перевірила це рішення {{date}}.',
     appeal:
       'Не згодні? Напишіть на {{email}} протягом шести місяців: рішення перегляне людина, і ми відповімо. Ви також можете звернутися до сертифікованого органу позасудового врегулювання спорів або до суду.',
     appealNoEmail:
@@ -64,6 +65,7 @@ export const moderationNotices = messages({
     facts: 'What we found: {{statement}}',
     automated: 'This decision was made automatically. A moderator reviews such decisions, and you can ask for a review.',
     manual: 'A moderator made this decision.',
+    reviewed: 'A moderator reviewed this decision on {{date}}.',
     appeal:
       'Disagree? Write to {{email}} within six months: a person reviews the decision and we answer. You can also go to a certified out-of-court dispute settlement body or to a court.',
     appealNoEmail:

@@ -45,6 +45,18 @@ export class SupabaseModerationGateway implements ModerationGateway {
     return callRpc(this.client, 'admin_unhide_listing', { p_listing_id: listingId, p_reason: reason }, voidSchema);
   }
 
+  explainSuspension(userId: string, reason: Reason, notice: MemberNotice): GatewayResult<void> {
+    return callRpc(this.client, 'admin_explain_suspension', {
+      p_user_id: userId, p_reason: reason, p_ground: notice.ground, p_statement: notice.statement,
+    }, voidSchema);
+  }
+
+  explainHiddenListing(listingId: string, reason: Reason, notice: MemberNotice): GatewayResult<void> {
+    return callRpc(this.client, 'admin_explain_hidden_listing', {
+      p_listing_id: listingId, p_reason: reason, p_ground: notice.ground, p_statement: notice.statement,
+    }, voidSchema);
+  }
+
   setReportStatus(reportId: string, status: ReportDecision, note: string): GatewayResult<void> {
     return callRpc(this.client, 'admin_set_report_status', { p_report_id: reportId, p_status: status, p_note: note }, voidSchema);
   }

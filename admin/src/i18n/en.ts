@@ -75,6 +75,9 @@ export const en: Messages = {
       unsuspendHint: 'Blocks that members set stay in place.',
       hideListing: 'Hide listing',
       unhideListing: 'Restore listing (paused)',
+      explainSuspension: 'Explain the suspension to her',
+      explainListing: 'Explain the hidden listing to her',
+      explainHint: 'The restriction stays as it is. She sees the rule and the facts in the app, and that a moderator reviewed it.',
       close: 'Close',
       done: 'Done.',
     },
@@ -187,6 +190,8 @@ export const en: Messages = {
       clear_signal: 'Signal cleared',
       confirm_link: 'Accounts confirmed as one person',
       dismiss_link: 'Account link dismissed',
+      explain_suspension: 'Suspension explained to the member',
+      explain_hidden_listing: 'Hidden listing explained to the member',
     },
     grounds: {
       not_a_woman: 'Not a woman (women only)',

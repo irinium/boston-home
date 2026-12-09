@@ -9,6 +9,9 @@
 -- chose. Lifting the restriction stamps `lifted_at`. The member reads her own notices through
 -- `my_moderation_notices()`; the internal `suspended_reason` and the moderation log stay internal.
 
+alter type public.moderation_action add value if not exists 'explain_suspension';
+alter type public.moderation_action add value if not exists 'explain_hidden_listing';
+
 create table public.moderation_notices (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -23,7 +26,10 @@ create table public.moderation_notices (
   statement text check (statement is null or char_length(statement) between 1 and 1000),
   automated boolean not null default false,
   created_at timestamptz not null default now(),
-  lifted_at timestamptz
+  lifted_at timestamptz,
+  -- When a moderator wrote the rule and the facts for a restriction already in force (an automatic
+  -- one, a device ban, or one older than this table).
+  reviewed_at timestamptz
 );
 create index moderation_notices_user on public.moderation_notices (user_id, created_at desc);
 -- At most one open notice per restriction.
@@ -196,6 +202,56 @@ revoke all on function public.admin_hide_listing(uuid, text, text, text) from pu
 grant execute on function public.admin_suspend_account(uuid, text, text, text) to authenticated;
 grant execute on function public.admin_hide_listing(uuid, text, text, text) to authenticated;
 
+-- A restriction already in force (automatic, a device ban, or older than this table) gets its rule
+-- and facts afterwards. The restriction itself does not change and no email goes out.
+create function public.admin_explain_suspension(
+  p_user_id uuid, p_reason text, p_ground text, p_statement text
+) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  admin uuid := public.require_admin();
+  why text := public.require_reason(p_reason);
+  facts text := public.require_notice(p_ground, p_statement);
+begin
+  perform public.forbid_self_moderation(admin, p_user_id);
+  update public.moderation_notices set ground = p_ground, statement = facts, reviewed_at = now()
+  where user_id = p_user_id and restriction = 'account_suspended' and lifted_at is null;
+  if not found then
+    raise exception 'not_suspended' using errcode = '55000';
+  end if;
+  perform public.write_moderation_log(admin, 'explain_suspension', why, p_user := p_user_id,
+    p_details := jsonb_build_object('ground', p_ground));
+end $$;
+
+create function public.admin_explain_hidden_listing(
+  p_listing_id uuid, p_reason text, p_ground text, p_statement text
+) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  admin uuid := public.require_admin();
+  why text := public.require_reason(p_reason);
+  facts text := public.require_notice(p_ground, p_statement);
+  owner uuid;
+begin
+  select owner_id into owner from public.listings where id = p_listing_id;
+  if not found then
+    raise exception 'listing_not_found' using errcode = 'P0002';
+  end if;
+  perform public.forbid_self_moderation(admin, owner);
+  update public.moderation_notices set ground = p_ground, statement = facts, reviewed_at = now()
+  where listing_id = p_listing_id and restriction = 'listing_hidden' and lifted_at is null;
+  if not found then
+    raise exception 'not_hidden' using errcode = '55000';
+  end if;
+  perform public.write_moderation_log(admin, 'explain_hidden_listing', why, p_user := owner,
+    p_listing := p_listing_id, p_details := jsonb_build_object('ground', p_ground));
+end $$;
+
+revoke all on function public.admin_explain_suspension(uuid, text, text, text) from public, anon;
+revoke all on function public.admin_explain_hidden_listing(uuid, text, text, text) from public, anon;
+grant execute on function public.admin_explain_suspension(uuid, text, text, text) to authenticated;
+grant execute on function public.admin_explain_hidden_listing(uuid, text, text, text) to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- What she sees
 -- ---------------------------------------------------------------------------
@@ -204,10 +260,10 @@ grant execute on function public.admin_hide_listing(uuid, text, text, text) to a
 create function public.my_moderation_notices()
 returns table (
   id uuid, restriction text, ground text, statement text, automated boolean,
-  created_at timestamptz, lifted_at timestamptz
+  created_at timestamptz, lifted_at timestamptz, reviewed_at timestamptz
 )
 language sql stable security definer set search_path = '' as $$
-  select n.id, n.restriction, n.ground, n.statement, n.automated, n.created_at, n.lifted_at
+  select n.id, n.restriction, n.ground, n.statement, n.automated, n.created_at, n.lifted_at, n.reviewed_at
   from public.moderation_notices n
   where n.user_id = auth.uid()
     and (n.lifted_at is null or n.lifted_at > now() - interval '30 days')
@@ -363,7 +419,7 @@ begin
     'moderation_notices', coalesce((
       select jsonb_agg(jsonb_build_object(
         'restriction', n.restriction, 'ground', n.ground, 'statement', n.statement,
-        'automated', n.automated, 'created_at', n.created_at, 'lifted_at', n.lifted_at
+        'automated', n.automated, 'created_at', n.created_at, 'lifted_at', n.lifted_at, 'reviewed_at', n.reviewed_at
       ) order by n.created_at)
       from public.moderation_notices n where n.user_id = p_user
     ), '[]')
