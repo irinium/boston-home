@@ -21,7 +21,7 @@ export default function ShowcaseScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   useNoStrayParams();
-  const { session, account } = useAuth();
+  const { ready, session, account } = useAuth();
   const filters = useFilters();
   const [items, setItems] = useState<ListingSummary[]>([]);
   const [error, setError] = useState(false);
@@ -51,12 +51,15 @@ export default function ShowcaseScreen() {
   const welcomeDone = useWelcomeDone();
 
   // A guest first sees what the service is; the list loads behind it meanwhile.
-  if (!session && !welcomeDone) return <Welcome onBrowse={finishWelcome} />;
+  // Only once the session is restored: a member whose token is still refreshing is not a guest.
+  if (ready && !session && !welcomeDone) return <Welcome onBrowse={finishWelcome} />;
 
   return (
     <Screen style={{ paddingBottom: 0 }}>
       <Stack.Screen
         options={{
+          // The welcome screen hides the header on this same route; bring it back.
+          headerShown: true,
           headerRight: () => (
             // The web header puts header items flush against the right edge; native headers add their own margin.
             <View testID="header-actions" style={{ flexDirection: 'row', gap: Spacing.three, paddingRight: Platform.OS === 'web' ? Spacing.three : 0 }}>

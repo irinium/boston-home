@@ -4,8 +4,8 @@ import * as RN from 'react-native';
 import { resetWelcome } from '@/features/welcome';
 import { searchListings } from '@/lib/api';
 
-import { signIn, signOutState } from '../auth-mock';
-import { mockRouter } from '../expo-router-mock';
+import { mockAuth, signIn, signOutState } from '../auth-mock';
+import { mockRouter, mockStackOptions, resetStackOptions } from '../expo-router-mock';
 import { listing } from '../fixtures';
 import ShowcaseScreen from '@/app/index';
 
@@ -15,6 +15,7 @@ jest.mock('@/lib/api');
 beforeEach(() => {
   jest.clearAllMocks();
   resetWelcome();
+  resetStackOptions();
   signOutState();
   (searchListings as jest.Mock).mockResolvedValue([listing()]);
 });
@@ -22,12 +23,14 @@ beforeEach(() => {
 it('shows a guest what the service is, then the listings', async () => {
   await render(<ShowcaseScreen />);
   expect(screen.getByText('A shared home starts with a conversation.')).toBeOnTheScreen();
+  expect(mockStackOptions()).toMatchObject({ headerShown: false });
   expect(screen.getByLabelText('Boston Home: two swallows')).toBeOnTheScreen();
   expect(screen.getByText('Listing')).toBeOnTheScreen();
   expect(screen.getByText('Video meeting')).toBeOnTheScreen();
   expect(screen.queryByText('Looking for a calm home')).toBeNull();
   await act(async () => fireEvent.press(screen.getByText('Browse listings')));
   expect(await screen.findByText('Looking for a calm home')).toBeOnTheScreen();
+  expect(mockStackOptions()).toMatchObject({ headerShown: true });
 });
 
 it('keeps the welcome passed for the rest of the run', async () => {
@@ -67,4 +70,14 @@ it('is never shown to a member', async () => {
   await render(<ShowcaseScreen />);
   expect(screen.queryByText('A shared home starts with a conversation.')).toBeNull();
   expect(await screen.findByText('Looking for a calm home')).toBeOnTheScreen();
+});
+
+it('waits for the session before treating her as a guest', async () => {
+  mockAuth.ready = false;
+  try {
+    await render(<ShowcaseScreen />);
+    expect(screen.queryByText('A shared home starts with a conversation.')).toBeNull();
+  } finally {
+    mockAuth.ready = true;
+  }
 });
