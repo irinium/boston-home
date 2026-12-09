@@ -3,11 +3,11 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, View } from 'react-native';
 
 import { MultiChoice, SingleChoice } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, Field, Screen } from '@/components/ui';
+import { Button, Card, Field, FormScroll, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { usePaidMode } from '@/features/credits/use-paid-mode';
 import { pushService } from '@/features/notifications';
@@ -75,7 +75,7 @@ export default function AccountScreen() {
 
   return (
     <Screen style={{ padding: 0 }}>
-      <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
+      <FormScroll contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
       <Card>
         <ThemedText type="smallBold">{account?.display_name ?? '—'}</ThemedText>
         {paid && (
@@ -110,7 +110,7 @@ export default function AccountScreen() {
       <AccountSections />
       <Button label={t('common.signOut')} variant="secondary" onPress={onSignOut} />
       <Button label={t('account.delete')} variant="danger" onPress={onDelete} />
-      </ScrollView>
+      </FormScroll>
     </Screen>
   );
 }

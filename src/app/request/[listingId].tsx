@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
-import { Button, Field, Screen } from '@/components/ui';
+import { Button, Field, FormScroll, Screen } from '@/components/ui';
+import { Spacing } from '@/constants/theme';
 import { usePaidMode } from '@/features/credits/use-paid-mode';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { recordBlockedMessage, sendRequest } from '@/lib/api';
@@ -67,21 +68,23 @@ export default function RequestScreen() {
   };
 
   return (
-    <Screen>
-      <Field
-        label={t('request.title')}
-        placeholder={t('request.placeholder')}
-        value={message}
-        onChangeText={setMessage}
-        maxLength={300}
-        multiline
-      />
-      <ThemedText type="small" themeColor={hasContact ? 'danger' : 'textSecondary'}>
-        {hasContact ? t('request.errors.contact_info_not_allowed') : t('request.contactWarning')}
-      </ThemedText>
-      <Button label={t('listing.sendRequest')} onPress={onSend} disabled={sending} />
-      {status && <ThemedText>{status}</ThemedText>}
-      {needsPhoto && <Button label={t('request.addPhoto')} variant="secondary" onPress={() => router.push('/account')} />}
+    <Screen style={{ padding: 0 }}>
+      <FormScroll contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
+        <Field
+          label={t('request.title')}
+          placeholder={t('request.placeholder')}
+          value={message}
+          onChangeText={setMessage}
+          maxLength={300}
+          multiline
+        />
+        <ThemedText type="small" themeColor={hasContact ? 'danger' : 'textSecondary'}>
+          {hasContact ? t('request.errors.contact_info_not_allowed') : t('request.contactWarning')}
+        </ThemedText>
+        <Button label={t('listing.sendRequest')} onPress={onSend} disabled={sending} />
+        {status && <ThemedText>{status}</ThemedText>}
+        {needsPhoto && <Button label={t('request.addPhoto')} variant="secondary" onPress={() => router.push('/account')} />}
+      </FormScroll>
     </Screen>
   );
 }

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Button, Chip, Field, Screen } from '@/components/ui';
+import { Button, Chip, Field, FormScroll, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { supabaseListingActions } from '@/features/listing-detail/api';
 import { report, type ReportReason } from '@/lib/api';
@@ -47,17 +47,19 @@ export default function ReportScreen() {
   };
 
   return (
-    <Screen>
-      <ThemedText>{t('report.intro')}</ThemedText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-        {REASONS.map((r) => (
-          <Chip key={r} label={t(`report.reasons.${r}`)} selected={reason === r} onPress={() => setReason(r)} />
-        ))}
-      </View>
-      <Field label={t('report.details')} value={details} onChangeText={setDetails} maxLength={1000} multiline />
-      <ThemedText type="small" themeColor="textSecondary">{t('report.emergency')}</ThemedText>
-      <Button label={t('report.submit')} onPress={onSubmit} disabled={!reason} />
-      {error && <ThemedText themeColor="danger">{t('common.error')}</ThemedText>}
+    <Screen style={{ padding: 0 }}>
+      <FormScroll contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
+        <ThemedText>{t('report.intro')}</ThemedText>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+          {REASONS.map((r) => (
+            <Chip key={r} label={t(`report.reasons.${r}`)} selected={reason === r} onPress={() => setReason(r)} />
+          ))}
+        </View>
+        <Field label={t('report.details')} value={details} onChangeText={setDetails} maxLength={1000} multiline />
+        <ThemedText type="small" themeColor="textSecondary">{t('report.emergency')}</ThemedText>
+        <Button label={t('report.submit')} onPress={onSubmit} disabled={!reason} />
+        {error && <ThemedText themeColor="danger">{t('common.error')}</ThemedText>}
+      </FormScroll>
     </Screen>
   );
 }
