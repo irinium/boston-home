@@ -71,7 +71,8 @@
     "test:db": "scripts/test-db.sh",
     "test:stack": "scripts/test-stack.sh",
     "stub:services": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/stub-services/server.ts",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "build:legal-site": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/legal-site/ts-resolve.mjs scripts/legal-site/build.ts"
   },
   "private": true
 }
