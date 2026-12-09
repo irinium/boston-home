@@ -31,8 +31,8 @@ export function Welcome({ onBrowse }: { onBrowse: () => void }) {
   // Each card has its own colour, so the three read as a sequence.
   const colours = [
     { background: theme.accent, text: theme.onAccent },
+    { background: theme.accentSoft, text: theme.text },
     { background: theme.backgroundElement, text: theme.text },
-    { background: theme.sage, text: theme.onAccent },
   ];
 
   return (
@@ -103,7 +103,7 @@ export function Welcome({ onBrowse }: { onBrowse: () => void }) {
                     width: step === i ? 24 : 8,
                     height: 8,
                     borderRadius: 4,
-                    backgroundColor: step === i ? theme.text : theme.border,
+                    backgroundColor: step === i ? theme.accent : theme.border,
                   }}
                 />
               </Pressable>

@@ -5,10 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, View } from 'react-native';
 
 import { ConditionsList } from '@/components/conditions-list';
+import { ListingCover } from '@/components/listing-cover';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { MetInVideoBadge } from '@/features/after-meeting';
+import { useTheme } from '@/hooks/use-theme';
 import { supabaseListingActions } from '@/features/listing-detail/api';
 import { useListingDetail } from '@/features/listing-detail/use-listing-detail';
 import { signedPhotoUrls } from '@/lib/api';
@@ -19,6 +21,7 @@ import { useAuth } from '@/providers/auth';
 export default function ListingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
+  const theme = useTheme();
   const router = useRouter();
   const { session, account } = useAuth();
   const item = listingCache.get(id);
@@ -70,13 +73,16 @@ export default function ListingScreen() {
               <Image key={uri} source={{ uri }} style={{ width: 260, height: 320, borderRadius: Radius.medium }} />
             ))}
           </ScrollView>
-        ) : !trusted && item.photo_count > 0 ? (
-          <Card style={{ height: 160, alignItems: 'center', justifyContent: 'center' }}>
-            <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-              {t('showcase.guestBanner')}
-            </ThemedText>
-          </Card>
-        ) : null}
+        ) : (
+          <View style={{ gap: Spacing.two }}>
+            <ListingCover photoCount={item.photo_count} height={200} />
+            {!trusted && item.photo_count > 0 && (
+              <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+                {t('showcase.guestBanner')}
+              </ThemedText>
+            )}
+          </View>
+        )}
         {detailState.kind === 'rate_limited' && (
           <ThemedText type="small" themeColor="textSecondary">
             {t('listingDetail.rateLimited')}
@@ -110,16 +116,16 @@ export default function ListingScreen() {
         <ConditionsList item={item} />
 
         {item.about.length > 0 && (
-          <View style={{ gap: Spacing.one }}>
-            <ThemedText type="smallBold">{t('listing.about')}</ThemedText>
+          <Card style={{ backgroundColor: theme.accentSoft, borderColor: theme.accentSoft }}>
+            <ThemedText type="smallBold" themeColor="accentText">{t('listing.about')}</ThemedText>
             <ThemedText>{item.about}</ThemedText>
-          </View>
+          </Card>
         )}
         {item.looking_for.length > 0 && (
-          <View style={{ gap: Spacing.one }}>
-            <ThemedText type="smallBold">{t('listing.lookingFor')}</ThemedText>
+          <Card>
+            <ThemedText type="smallBold" themeColor="accentText">{t('listing.lookingFor')}</ThemedText>
             <ThemedText>{item.looking_for}</ThemedText>
-          </View>
+          </Card>
         )}
 
         <Button
