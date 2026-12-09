@@ -1,4 +1,4 @@
-import { joinErrorCode, joinUrl, roomRequest, tokenRequest } from './daily';
+import { joinUrl, roomRequest, tokenRequest } from './daily';
 
 const start = new Date('2026-12-01T10:00:00Z');
 const startSec = start.getTime() / 1000;
@@ -30,8 +30,6 @@ it('issues a personal token valid for 15 minutes after issue that never ejects f
   expect(tokenRequest('bh-abc', start, 'x'.repeat(60), 'u').properties.user_name).toHaveLength(40);
 });
 
-it('builds the join link and maps database errors', () => {
+it('builds the join link', () => {
   expect(joinUrl('https://x.daily.co/bh-abc', 'a b')).toBe('https://x.daily.co/bh-abc?t=a%20b');
-  expect(joinErrorCode('ERROR: too_early')).toBe('too_early');
-  expect(joinErrorCode('boom')).toBeNull();
 });

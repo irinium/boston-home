@@ -53,10 +53,3 @@ export function tokenRequest(roomName: string, issuedAt: Date, userName: string,
 export function joinUrl(roomUrl: string, token: string): string {
   return `${roomUrl}?t=${encodeURIComponent(token)}`;
 }
-
-/** Database error codes that the app explains to the user. */
-export const JOIN_ERRORS = ['meeting_not_found', 'meeting_not_active', 'too_early', 'meeting_over'] as const;
-
-export function joinErrorCode(message: string): (typeof JOIN_ERRORS)[number] | null {
-  return JOIN_ERRORS.find((code) => message.includes(code)) ?? null;
-}
