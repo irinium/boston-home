@@ -3,7 +3,7 @@ import * as RN from 'react-native';
 
 import { ThemedText } from '../themed-text';
 import { ThemedView } from '../themed-view';
-import { Button, Card, Chip, Field, Screen } from '../ui';
+import { Button, Card, Chip, Field, FormScroll, Screen } from '../ui';
 
 it('renders themed building blocks in light and dark mode', async () => {
   for (const scheme of ['light', 'dark'] as const) {
@@ -61,4 +61,13 @@ it('Field is labelled for screen readers', async () => {
   await render(<Field label="City" value="" onChangeText={onChangeText} multiline />);
   await fireEvent.changeText(screen.getByLabelText('City'), 'Roma');
   expect(onChangeText).toHaveBeenCalledWith('Roma');
+});
+
+it('FormScroll keeps the field and its button reachable above the keyboard', async () => {
+  await render(<FormScroll testID="form"><RN.Text>child</RN.Text></FormScroll>);
+  const form = screen.getByTestId('form');
+  expect(form.props.automaticallyAdjustKeyboardInsets).toBe(true);
+  expect(form.props.keyboardShouldPersistTaps).toBe('handled');
+  expect(form.props.keyboardDismissMode).toBe('interactive');
+  expect(screen.getByText('child')).toBeOnTheScreen();
 });

@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { MultiChoice, SingleChoice, Toggle } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Chip, Field, Screen } from '@/components/ui';
+import { Button, Chip, Field, FormScroll, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { filterStore } from '@/lib/filter-store';
 import { SORTS } from '@/features/saved-filters/domain/saved-filters';
@@ -66,7 +66,7 @@ export default function FiltersScreen() {
 
   return (
     <Screen style={{ padding: 0 }}>
-      <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.four }}>
+      <FormScroll contentContainerStyle={{ padding: Spacing.three, gap: Spacing.four }}>
         <Field
           label={t('showcase.country')}
           value={draft.country ?? ''}
@@ -165,7 +165,7 @@ export default function FiltersScreen() {
         <Button label={t('filters.apply')} onPress={apply} />
         <Button label={t('filters.reset')} variant="secondary" onPress={() => setDraft({})} />
         {session && <Button label={t('bestMatch.savedSets')} variant="secondary" onPress={openSaved} />}
-      </ScrollView>
+      </FormScroll>
     </Screen>
   );
 }
