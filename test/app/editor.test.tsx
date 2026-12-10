@@ -189,7 +189,7 @@ it('shows errors for failed uploads and saves', async () => {
 it('explains why publishing is disabled without a profile photo', async () => {
   signIn({ trusted: false, photo_path: null });
   await render(<EditorScreen />);
-  expect(screen.getByText(/once you add a profile photo/)).toBeOnTheScreen();
+  expect(screen.getByText(/after the selfie check/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Publish'));
   expect(saveMyListing).not.toHaveBeenCalled();
 });
