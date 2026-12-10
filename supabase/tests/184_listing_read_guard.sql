@@ -20,14 +20,15 @@ values
   ('00000000-0000-0000-0000-000000000092', 'active', 'Oslo home with photo', 'NO', 'Oslo', 59.91, 10.75, false, 0,
     '{00000000-0000-0000-0000-000000000092/p.jpg,00000000-0000-0000-0000-000000000092/q.jpg}'),
   ('00000000-0000-0000-0000-000000000093', 'active', 'Bergen home', 'NO', 'Bergen', 60.39, 5.32, false, 0, '{}');
--- p.jpg is approved by a moderator, q.jpg still waits for review (T24).
+-- Both are approved at upload (T70a); q.jpg is then put back in the queue by hand, as reports or
+-- moderator tools may still do, to check that a photo in the queue stays hidden (T24).
 insert into storage.objects (bucket_id, name) values
   ('listing-photos', '00000000-0000-0000-0000-000000000092/p.jpg'),
   ('listing-photos', '00000000-0000-0000-0000-000000000092/q.jpg');
-update public.photo_reviews set status = 'approved', decided_at = now()
-  where path = '00000000-0000-0000-0000-000000000092/p.jpg';
-select t.ok((select status from public.photo_reviews where path = '00000000-0000-0000-0000-000000000092/q.jpg') = 'pending',
-  'setup: the second listing photo waits for review');
+select t.ok((select bool_and(status = 'approved') from public.photo_reviews
+  where path like '00000000-0000-0000-0000-000000000092/%'), 'setup: listing photos are approved at upload');
+update public.photo_reviews set status = 'pending', decided_at = null
+  where path = '00000000-0000-0000-0000-000000000092/q.jpg';
 select t.ok((select (s).photo_count = 1 and (s).photo_paths = '{00000000-0000-0000-0000-000000000092/p.jpg}'
   from (select public.to_listing_summary(l, null, null, null, true) s from public.listings l
         where l.owner_id = '00000000-0000-0000-0000-000000000092') x),
@@ -90,9 +91,11 @@ select t.as_user('00000000-0000-0000-0000-000000000091');
 select t.err('authenticated', $q$ insert into rd select 'blocked', count(*)::text
   from public.listing_detail(t.lid('00000000-0000-0000-0000-000000000093')) $q$);
 select t.ok((select v from rd where label = 'blocked') = '0', 'a blocked member cannot open the listing');
+update public.app_settings set selfie_verification_required = true;  -- untrusted since T70a: no selfie check
 select t.as_user('00000000-0000-0000-0000-00000000000c');
 select t.ok(t.err('authenticated', $q$ select * from public.listing_detail(t.lid('00000000-0000-0000-0000-000000000092')) $q$)
   like '%verification_required%', 'accounts that are not trusted yet cannot open listing details');
+update public.app_settings set selfie_verification_required = false;
 select t.as_user(null);
 select t.ok(t.err('anon', $q$ select * from public.listing_detail(gen_random_uuid()) $q$) like '%permission denied%',
   'guests cannot open listing details');

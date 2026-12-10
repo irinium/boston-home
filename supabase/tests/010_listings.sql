@@ -33,6 +33,9 @@ select t.ok(t.err('authenticated', $q$
 $q$) like '%permission denied%', 'users cannot mint credits');
 
 -- ---------------------------------------------------------------- carol (unverified)
+-- Since T70a a photo is not needed; an untrusted account is one that has not passed the selfie
+-- check while the switch is on.
+update public.app_settings set selfie_verification_required = true;
 select t.as_user('00000000-0000-0000-0000-00000000000c');
 select t.ok(t.err('authenticated', $q$
   insert into public.listings (owner_id, status, title, country_code, city)
@@ -42,6 +45,7 @@ select t.ok(t.err('authenticated', $q$
   insert into public.listings (owner_id, status, title, country_code, city)
   values ('00000000-0000-0000-0000-00000000000c', 'draft', 'Draft listing', 'UA', 'Kyiv')
 $q$) is null, 'unverified account can prepare a draft');
+update public.app_settings set selfie_verification_required = false;
 
 select t.err('authenticated', 'insert into seen select count(*) from public.listings');
 select t.ok((select n from seen) = 1, 'unverified account sees only her own listing directly');
