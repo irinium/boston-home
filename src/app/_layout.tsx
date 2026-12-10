@@ -4,6 +4,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'react-native';
 
+import { ModalClose } from '@/components/modal-close';
 import { Colors } from '@/constants/theme';
 import { startCrashReports } from '@/lib/monitoring';
 import { AuthProvider, useAuth } from '@/providers/auth';
@@ -26,7 +27,10 @@ function RootStack() {
         <Stack.Screen
           key={route.name}
           name={route.name}
-          options={{ title: route.title ? t(route.title) : '', ...(route.modal && { presentation: 'modal' as const }) }}
+          options={{
+            title: route.title ? t(route.title) : '',
+            ...(route.modal && { presentation: 'modal' as const, headerLeft: () => <ModalClose /> }),
+          }}
         />
       ));
 

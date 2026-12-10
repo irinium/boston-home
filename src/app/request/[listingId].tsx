@@ -28,6 +28,7 @@ export default function RequestScreen() {
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [needsPhoto, setNeedsPhoto] = useState(false);
   const hasContact = containsContactInfo(message);
   const rulesGate = useRulesGate();
 
@@ -40,6 +41,7 @@ export default function RequestScreen() {
     if (!(await rulesGate.ensure())) return;
     setSending(true);
     setStatus(null);
+    setNeedsPhoto(false);
     try {
       await sendRequest(listingId, message);
       await refreshAccount();
@@ -47,6 +49,8 @@ export default function RequestScreen() {
       setTimeout(() => router.back(), 1500);
     } catch (e) {
       const code = errorCode(e);
+      // The server asks for a profile photo first: offer the way there instead of a dead end.
+      setNeedsPhoto(code === 'verification_required' || code === 'profile_incomplete');
       if (code === 'contact_info_not_allowed') {
         void recordBlockedMessage(message);
       }
@@ -75,6 +79,7 @@ export default function RequestScreen() {
       </ThemedText>
       <Button label={t('listing.sendRequest')} onPress={onSend} disabled={sending} />
       {status && <ThemedText>{status}</ThemedText>}
+      {needsPhoto && <Button label={t('request.addPhoto')} variant="secondary" onPress={() => router.push('/account')} />}
     </Screen>
   );
 }

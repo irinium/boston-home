@@ -22,9 +22,14 @@ export const useFocusEffect = (effect: () => void) => {
 };
 export const Link = ({ children }: { children: ReactNode }) => children;
 
-type ScreenOptions = { headerRight?: () => ReactNode };
+type ScreenOptions = { headerLeft?: () => ReactNode; headerRight?: () => ReactNode };
 function Screen({ options }: { name?: string; options?: ScreenOptions }) {
-  return options?.headerRight ? options.headerRight() : null;
+  return (
+    <>
+      {options?.headerLeft?.()}
+      {options?.headerRight?.()}
+    </>
+  );
 }
 function Protected({ children, guard }: { children: ReactNode; guard: boolean }) {
   return guard ? children : null;
