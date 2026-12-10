@@ -17,7 +17,7 @@ export const editor = messages({
     pauseWarning: 'Усі запити до вашого оголошення закриються, зокрема прийняті й заброньовані зустрічі, а учасницям, які їх надіслали, повернуться кредити. Цю дію не можна скасувати. Пізніше оголошення можна опублікувати знову.',
     pauseWarningFree:
       'Усі запити до вашого оголошення закриються, зокрема прийняті й заброньовані зустрічі. Цю дію не можна скасувати. Пізніше оголошення можна опублікувати знову.',
-    needsVerification: 'Опублікувати можна після того, як додасте фото профілю. Поки що збережіть чернетку.',
+    needsVerification: 'Опублікувати можна після перевірки селфі. Поки що збережіть чернетку.',
     photosNote: 'Фото без дітей. Метадані (зокрема геолокацію) прибираємо автоматично.',
     addPhoto: 'Додати фото',
   },
@@ -37,7 +37,7 @@ export const editor = messages({
     pauseWarning: 'All requests to your listing will be closed, including accepted ones and booked meetings, and the women who sent them get their credits back. This cannot be undone. You can publish the listing again later.',
     pauseWarningFree:
       'All requests to your listing will be closed, including accepted ones and booked meetings. This cannot be undone. You can publish the listing again later.',
-    needsVerification: 'You can publish once you add a profile photo. Save a draft for now.',
+    needsVerification: 'You can publish after the selfie check. Save a draft for now.',
     photosNote: 'No photos of children. We remove photo metadata (including location) automatically.',
     addPhoto: 'Add photo',
   },

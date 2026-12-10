@@ -11,8 +11,11 @@ select t.as_user('00000000-0000-0000-0000-000000000001');
 select t.ok(t.err('authenticated', $q$ insert into storage.objects (bucket_id, name, version)
   values ('listing-photos', '00000000-0000-0000-0000-000000000001/new.jpg', 'v1') $q$) is null, 'a member uploads a listing photo');
 reset role;
-select t.ok((select status from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/new.jpg') = 'pending',
-  'a new photo waits for review');
+select t.ok((select status from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/new.jpg') = 'approved'
+  and (select decided_by is null from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/new.jpg'),
+  'a new photo is approved at upload, with no moderator (T70a)');
+-- The moderator tools below still work on a photo that is put back in the queue.
+update public.photo_reviews set status = 'pending', decided_at = null where path = '00000000-0000-0000-0000-000000000001/new.jpg';
 update public.listings set photo_paths = array['00000000-0000-0000-0000-000000000001/new.jpg']
   where owner_id = '00000000-0000-0000-0000-000000000001';
 create temp table pr as select id, path from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/new.jpg';
@@ -48,6 +51,9 @@ select t.err('authenticated', $q$ insert into storage.objects (bucket_id, name) 
 select t.as_user('00000000-0000-0000-0000-000000000003');
 select t.err('authenticated', $q$ insert into storage.objects (bucket_id, name) values ('profile-photos', '00000000-0000-0000-0000-000000000003/other.jpg') $q$);
 reset role;
+update public.photo_reviews set status = 'pending', decided_at = null
+  where path in ('00000000-0000-0000-0000-000000000002/copy.jpg', '00000000-0000-0000-0000-000000000001/same.jpg',
+                 '00000000-0000-0000-0000-000000000003/other.jpg');
 update public.listings set photo_paths = array['00000000-0000-0000-0000-000000000002/copy.jpg']
   where owner_id = '00000000-0000-0000-0000-000000000002';
 select t.ok(t.err('service_role', $q$ select public.record_photo_hash((select id from pr), 81985529216486895) $q$) is null,
@@ -126,16 +132,17 @@ select t.ok((select count(*) from storage.objects where name = '00000000-0000-00
   'other members see the photo once it is approved');
 reset role;
 
--- trust needs her own approved profile photo
+-- T70a: trust no longer depends on a profile photo; only the selfie switch and suspension matter.
 reset role;
 update public.profiles set verification_status = 'unverified' where id = '00000000-0000-0000-0000-000000000003';
-select t.ok(public.is_trusted('00000000-0000-0000-0000-000000000003'), 'her own approved profile photo makes her trusted');
+select t.ok(public.is_trusted('00000000-0000-0000-0000-000000000003'), 'with an approved profile photo she is trusted');
 update public.profiles set photo_path = '00000000-0000-0000-0000-000000000003/other.jpg' where id = '00000000-0000-0000-0000-000000000003';
-select t.ok(not public.is_trusted('00000000-0000-0000-0000-000000000003'), 'a pending profile photo does not make her trusted');
-update public.photo_reviews set status = 'rejected', decided_at = now() where path = '00000000-0000-0000-0000-000000000003/other.jpg';
-select t.ok(not public.is_trusted('00000000-0000-0000-0000-000000000003'), 'nor does a rejected one');
-update public.profiles set photo_path = (select path from pr) where id = '00000000-0000-0000-0000-000000000003';
-select t.ok(not public.is_trusted('00000000-0000-0000-0000-000000000003'), 'nor another woman''s approved photo');
+select t.ok(public.is_trusted('00000000-0000-0000-0000-000000000003'), 'a photo in the queue does not change it');
+update public.profiles set photo_path = null where id = '00000000-0000-0000-0000-000000000003';
+select t.ok(public.is_trusted('00000000-0000-0000-0000-000000000003'), 'nor does having no photo at all');
+update public.app_settings set selfie_verification_required = true;
+select t.ok(not public.is_trusted('00000000-0000-0000-0000-000000000003'), 'with the selfie check switched on, an unverified member is not trusted');
+update public.app_settings set selfie_verification_required = false;
 update public.profiles set photo_path = id || '/face.jpg', verification_status = 'verified' where id = '00000000-0000-0000-0000-000000000003';
 
 -- another woman's approved photo on a listing is not shown
@@ -156,9 +163,9 @@ reset role;
 
 -- overwrites and deletes
 update storage.objects set version = 'v2' where name = '00000000-0000-0000-0000-000000000001/new.jpg';
-select t.ok((select status from public.photo_reviews where id = (select id from pr)) = 'pending'
+select t.ok((select status from public.photo_reviews where id = (select id from pr)) = 'approved'
   and (select phash is null from public.photo_reviews where id = (select id from pr)),
-  'overwriting a photo sends it back to review');
+  'overwriting a photo approves the new version at once and clears its hash');
 update public.photo_reviews set status = 'approved' where id = (select id from pr);
 update storage.objects set version = 'v2' where name = '00000000-0000-0000-0000-000000000001/new.jpg';
 select t.ok((select status from public.photo_reviews where id = (select id from pr)) = 'approved',
