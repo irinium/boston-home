@@ -130,21 +130,30 @@ export async function getMyListing(me: string) {
   return data;
 }
 
+/**
+ * Saves her one listing: updates it, or creates it when she has none. Not an upsert: PostgREST's
+ * upsert updates every column it sends, owner_id included, and members may not update owner_id
+ * (init.sql grants), so the database refused every save (B46).
+ */
 export async function saveMyListing(me: string, draft: ListingDraft, publish: boolean): Promise<void> {
-  const { error } = await supabase
-    .from('listings')
-    .upsert(
-      {
-        owner_id: me,
-        ...draft,
-        country_code: draft.country_code.toUpperCase(),
-        target_country_code: draft.target_country_code?.trim().toUpperCase() || null,
-        target_city: draft.target_city?.trim() || null,
-        status: publish ? 'active' : 'draft',
-      },
-      { onConflict: 'owner_id' },
-    );
-  fail(error);
+  const fields = {
+    ...draft,
+    country_code: draft.country_code.toUpperCase(),
+    target_country_code: draft.target_country_code?.trim().toUpperCase() || null,
+    target_city: draft.target_city?.trim() || null,
+    status: publish ? 'active' : 'draft',
+  };
+  const update = () => supabase.from('listings').update(fields).eq('owner_id', me).select('id');
+  const updated = await update();
+  fail(updated.error);
+  if ((updated.data ?? []).length > 0) return;
+  const inserted = await supabase.from('listings').insert({ owner_id: me, ...fields });
+  // Saved twice at once: the other save created it a moment ago, so update that one.
+  if (inserted.error?.code === '23505') {
+    fail((await update()).error);
+    return;
+  }
+  fail(inserted.error);
 }
 
 /**
