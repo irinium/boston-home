@@ -7,7 +7,7 @@ import { Field } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-import { countryName, searchCountries } from './domain';
+import { countryName, exactCountry, searchCountries } from './domain';
 
 type Props = {
   label: string;
@@ -40,6 +40,14 @@ export function CountryField({ label, value, onChange, exclude = [], placeholder
     setQuery(null);
     onChange(code);
   };
+  // Leaving the field: a code or a full name she typed counts as picked; any other text is
+  // dropped and the field shows the chosen country again, so it never shows one it does not hold.
+  const leave = () => {
+    if (query === null) return;
+    const code = exactCountry(query);
+    if (code && !exclude.includes(code)) pick(code);
+    else setQuery(null);
+  };
 
   return (
     <View style={{ gap: Spacing.one }}>
@@ -47,7 +55,7 @@ export function CountryField({ label, value, onChange, exclude = [], placeholder
         label={label}
         value={shown}
         onChangeText={type}
-        onBlur={() => setQuery((q) => (q !== null && q.trim() === '' ? null : q))}
+        onBlur={leave}
         autoCorrect={false}
         autoComplete="off"
         placeholder={placeholder ?? t('countries.placeholder')}

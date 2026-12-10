@@ -1,4 +1,4 @@
-import { countryName, isCountryCode, searchCountries } from './domain';
+import { countryName, exactCountry, isCountryCode, searchCountries } from './domain';
 import { COUNTRY_NAMES } from './names';
 
 it('names a country in English or Ukrainian and shows an unknown code as it is', () => {
@@ -31,4 +31,12 @@ it('puts an exact code first and then names containing a word that starts with t
 it('ignores accents and punctuation and honours the limit', () => {
   expect(searchCountries('cote divoire', 'en')).toEqual(['CI']);
   expect(searchCountries('a', 'en', 3)).toHaveLength(3);
+});
+
+it('recognises a country typed in full, by code or by name in either language', () => {
+  expect(exactCountry('pl')).toBe('PL');
+  expect(exactCountry(' poland ')).toBe('PL');
+  expect(exactCountry('Польща')).toBe('PL');
+  expect(exactCountry('Pol')).toBeNull();
+  expect(exactCountry('EU')).toBeNull();
 });

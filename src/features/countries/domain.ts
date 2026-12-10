@@ -21,6 +21,14 @@ export function countryName(code: string, language: string): string {
   return names ? names[nameIndex(language)] : code;
 }
 
+/** The country she typed in full: its code or its whole name in either language; otherwise null. */
+export function exactCountry(query: string): string | null {
+  const q = fold(query.trim());
+  if (q.length === 2 && isCountryCode(q.toUpperCase())) return q.toUpperCase();
+  const hit = Object.entries(COUNTRY_NAMES).find(([, names]) => names.some((n) => fold(n) === q));
+  return hit ? hit[0] : null;
+}
+
 /**
  * Countries for what she typed: the exact code first, then names in either language that start
  * with the text, then names that contain a word starting with it. Sorted by name in the app
