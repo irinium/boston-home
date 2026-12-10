@@ -9,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Field, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { ConsentToggle } from '@/features/consent/components/consent-toggle';
+import { CountryField } from '@/features/countries';
 import { useListingConsent } from '@/features/consent/use-listing-consent';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { getMyListing, pauseMyListing, saveMyListing, uploadPhoto } from '@/lib/api';
@@ -132,12 +133,10 @@ export default function EditorScreen() {
           maxLength={2000}
           multiline
         />
-        <Field
+        <CountryField
           label={t('editor.country')}
-          value={draft.country_code}
-          onChangeText={(v) => set('country_code', v.toUpperCase())}
-          autoCapitalize="characters"
-          maxLength={2}
+          value={draft.country_code || null}
+          onChange={(code) => set('country_code', code ?? '')}
         />
         <Field label={t('editor.city')} value={draft.city} onChangeText={(v) => set('city', v)} maxLength={80} />
 
@@ -162,12 +161,10 @@ export default function EditorScreen() {
         <ThemedText type="smallBold" themeColor="textSecondary">
           {t('conditions.target')}
         </ThemedText>
-        <Field
+        <CountryField
           label={t('conditions.targetCountry')}
-          value={draft.target_country_code ?? ''}
-          onChangeText={(v) => set('target_country_code', v.toUpperCase() || null)}
-          autoCapitalize="characters"
-          maxLength={2}
+          value={draft.target_country_code}
+          onChange={(code) => set('target_country_code', code)}
         />
         <Field
           label={t('conditions.targetCity')}

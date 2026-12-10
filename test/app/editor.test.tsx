@@ -37,9 +37,11 @@ it('fills a new listing with conditions and publishes it', async () => {
   await fireEvent.changeText(screen.getByLabelText('Title'), 'A calm home');
   await fireEvent.changeText(screen.getByLabelText('About me'), 'About me text');
   await fireEvent.changeText(screen.getByLabelText(/Who I’m looking for/), 'Looking for');
-  await fireEvent.changeText(screen.getByLabelText(/^Country \(code/), 'it');
+  await fireEvent.changeText(screen.getByLabelText('Country'), 'ital');
+  await fireEvent.press(screen.getByText('Italy'));
   await fireEvent.changeText(screen.getByLabelText('City'), 'Roma');
-  await fireEvent.changeText(screen.getByLabelText('Country to live together (code)'), 'pl');
+  await fireEvent.changeText(screen.getByLabelText('Country to live together'), 'pol');
+  await fireEvent.press(screen.getByText('Poland'));
   await fireEvent.changeText(screen.getByLabelText('City to live together'), 'Kraków');
   await fireEvent.press(screen.getByText('Cat'));
   await fireEvent.press(screen.getByText('Non-smoker'));
@@ -87,8 +89,10 @@ it('clears optional choices and target fields again', async () => {
   await render(<EditorScreen />);
   await fireEvent.press(screen.getByText('Partner’s children welcome'));
   await fireEvent.press(screen.getByText('Partner’s children welcome'));
-  await fireEvent.changeText(screen.getByLabelText('Country to live together (code)'), 'pl');
-  await fireEvent.changeText(screen.getByLabelText('Country to live together (code)'), '');
+  await fireEvent.changeText(screen.getByLabelText('Country to live together'), 'Pol');
+  await fireEvent.press(screen.getByText('Poland'));
+  expect(screen.getByLabelText('Country to live together').props.value).toBe('Poland');
+  await fireEvent.changeText(screen.getByLabelText('Country to live together'), '');
   await fireEvent.changeText(screen.getByLabelText('City to live together'), 'K');
   await fireEvent.changeText(screen.getByLabelText('City to live together'), '');
   await fireEvent.press(screen.getByText('Save draft'));

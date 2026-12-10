@@ -9,6 +9,7 @@ import { bestMatch } from './best-match';
 import { common } from './common';
 import { conditions } from './conditions';
 import { consent } from './consent';
+import { countries } from './countries';
 import { credits } from './credits';
 import { devSignIn } from './dev-sign-in';
 import { editor } from './editor';
@@ -46,6 +47,7 @@ export const namespaces = {
   common,
   conditions,
   consent,
+  countries,
   credits,
   devSignIn,
   editor,

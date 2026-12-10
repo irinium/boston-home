@@ -1,31 +1,22 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, Chip, Field, Screen } from '@/components/ui';
+import { Button, Card, Chip, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { addCodes, MAX_HIDDEN_COUNTRIES, parseCountryCodes, removeCode } from '@/features/country-hiding/domain/countries';
+import { countryName, CountryField } from '@/features/countries';
+import { addCodes, MAX_HIDDEN_COUNTRIES, removeCode } from '@/features/country-hiding/domain/countries';
 import { useHiddenCountries } from '@/features/country-hiding/use-hidden-countries';
 import { useAuth } from '@/providers/auth';
 
 export default function HideCountriesScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { session } = useAuth();
   const { state, codes, setCodes, dirty, saving, saveError, justSaved, save, retry } = useHiddenCountries(
     session?.user.id ?? '',
   );
-  const [text, setText] = useState('');
-  const [invalid, setInvalid] = useState<string[]>([]);
-
-  const add = () => {
-    const parsed = parseCountryCodes(text);
-    setInvalid(parsed.invalid);
-    setCodes(addCodes(codes, parsed.codes));
-    setText(parsed.invalid.join(', '));
-  };
 
   return (
     <Screen>
@@ -51,31 +42,22 @@ export default function HideCountriesScreen() {
 
           {!codes.includes(state.saved.ownCountry) && (
             <Button
-              label={t('hideCountries.addMine', { code: state.saved.ownCountry })}
+              label={t('hideCountries.addMine', { country: countryName(state.saved.ownCountry, i18n.language) })}
               variant="secondary"
               onPress={() => setCodes(addCodes(codes, [state.saved.ownCountry]))}
             />
           )}
 
-          <View style={{ gap: Spacing.two }}>
-            <Field
+          {codes.length < MAX_HIDDEN_COUNTRIES && (
+            // A picked country goes straight onto the list, and the field empties for the next one.
+            <CountryField
+              key={codes.length}
               label={t('hideCountries.field')}
-              value={text}
-              onChangeText={setText}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              placeholder="RU, BY"
+              value={null}
+              exclude={codes}
+              onChange={(code) => code && setCodes(addCodes(codes, [code]))}
             />
-            {invalid.length > 0 && (
-              <ThemedText type="small">{t('hideCountries.invalid', { codes: invalid.join(', ') })}</ThemedText>
-            )}
-            <Button
-              label={t('hideCountries.add')}
-              variant="secondary"
-              onPress={add}
-              disabled={text.trim() === '' || codes.length >= MAX_HIDDEN_COUNTRIES}
-            />
-          </View>
+          )}
 
           <View style={{ gap: Spacing.two }}>
             <ThemedText type="smallBold" themeColor="textSecondary">
@@ -83,7 +65,7 @@ export default function HideCountriesScreen() {
             </ThemedText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
               {codes.map((code) => (
-                <Chip key={code} label={`${code} ×`} selected onPress={() => setCodes(removeCode(codes, code))} />
+                <Chip key={code} label={`${countryName(code, i18n.language)} ×`} selected onPress={() => setCodes(removeCode(codes, code))} />
               ))}
             </View>
           </View>
