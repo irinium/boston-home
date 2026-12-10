@@ -199,21 +199,42 @@ describe('listing and photos', () => {
     expect(q.eq).toHaveBeenCalledWith('owner_id', 'me');
   });
 
-  it('saveMyListing upserts, upper-cases the country and sets the status', async () => {
-    const q = query({ error: null });
+  it('saveMyListing updates her listing, upper-cases the country and sets the status', async () => {
+    const q = query({ data: [{ id: 'l1' }], error: null });
     from.mockReturnValue(q);
     const draft = { ...EMPTY_DRAFT, title: 't', country_code: 'it', city: 'Roma' };
     await saveMyListing('me', draft, true);
-    expect(q.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({ owner_id: 'me', country_code: 'IT', status: 'active' }),
-      { onConflict: 'owner_id' },
-    );
-    expect(q.upsert.mock.calls[0][0]).toMatchObject({ target_country_code: null, target_city: null });
+    expect(q.update).toHaveBeenCalledWith(expect.objectContaining({ country_code: 'IT', status: 'active' }));
+    expect(q.update.mock.calls[0][0]).not.toHaveProperty('owner_id');
+    expect(q.update.mock.calls[0][0]).toMatchObject({ target_country_code: null, target_city: null });
+    expect(q.eq).toHaveBeenCalledWith('owner_id', 'me');
+    expect(q.insert).not.toHaveBeenCalled();
+    expect(q.upsert).not.toHaveBeenCalled();
     await saveMyListing('me', { ...draft, target_country_code: ' pl', target_city: ' Kraków ' }, false);
-    expect(q.upsert).toHaveBeenLastCalledWith(
+    expect(q.update).toHaveBeenLastCalledWith(
       expect.objectContaining({ status: 'draft', target_country_code: 'PL', target_city: 'Kraków' }),
-      { onConflict: 'owner_id' },
     );
+  });
+
+  it('saveMyListing creates the listing when she has none', async () => {
+    const none = query({ data: [], error: null });
+    const created = query({ error: null });
+    from.mockReturnValueOnce(none).mockReturnValueOnce(created);
+    await saveMyListing('me', { ...EMPTY_DRAFT, title: 't', country_code: 'ua' }, true);
+    expect(created.insert).toHaveBeenCalledWith(expect.objectContaining({ owner_id: 'me', country_code: 'UA', status: 'active' }));
+  });
+
+  it('saveMyListing updates the listing a parallel save created, and reports other errors', async () => {
+    const none = query({ data: null, error: null });
+    const clash = query({ error: { code: '23505', message: 'duplicate key' } });
+    const retry = query({ data: [{ id: 'l1' }], error: null });
+    from.mockReturnValueOnce(none).mockReturnValueOnce(clash).mockReturnValueOnce(retry);
+    await saveMyListing('me', EMPTY_DRAFT, false);
+    expect(retry.update).toHaveBeenCalled();
+    from.mockReturnValueOnce(query({ data: [], error: null })).mockReturnValueOnce(query({ error: { code: '23514', message: 'no photo' } }));
+    await expect(saveMyListing('me', EMPTY_DRAFT, true)).rejects.toThrow('no photo');
+    from.mockReturnValueOnce(query({ data: null, error: { message: 'offline' } }));
+    await expect(saveMyListing('me', EMPTY_DRAFT, true)).rejects.toThrow('offline');
   });
 
   it('uploadPhoto re-encodes and uploads into the user folder', async () => {
