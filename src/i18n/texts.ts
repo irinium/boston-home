@@ -17,6 +17,7 @@ import { emails } from './emails';
 import { filters } from './filters';
 import { hideCountries } from './hide-countries';
 import { inbox } from './inbox';
+import { language as languageTexts } from './language';
 import { legal } from './legal';
 import { listing } from './listing';
 import { listingDetail } from './listing-detail';
@@ -55,6 +56,7 @@ export const namespaces = {
   filters,
   hideCountries,
   inbox,
+  language: languageTexts,
   legal,
   listing,
   listingDetail,
