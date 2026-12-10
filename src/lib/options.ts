@@ -17,6 +17,8 @@ import type {
 // Choices offered in the editor and filters. Labels live in i18n under `options.<group>.<value>`.
 export const AGE_BANDS: AgeBand[] = ['18_24', '25_34', '35_44', '45_54', '55_plus'];
 export const LANGUAGES = ['uk', 'en', 'pl', 'de', 'fr', 'it', 'es', 'ru'] as const;
+/** In the languages filter only: also keep members who did not say which languages they speak. */
+export const LANGUAGE_UNSET = 'none';
 export const CHILD_AGE_BANDS: ChildAgeBand[] = ['0_3', '4_11', '12_17'];
 export const PARTNER_CHILDREN: PartnerChildren[] = ['welcome', 'no_children', 'any'];
 export const PETS: Pet[] = ['cat', 'dog', 'other'];
