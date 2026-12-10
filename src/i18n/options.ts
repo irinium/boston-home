@@ -3,7 +3,7 @@ import { messages } from './messages';
 export const options = messages({
   uk: {
     age: { '18_24': '18–24', '25_34': '25–34', '35_44': '35–44', '45_54': '45–54', '55_plus': '55+' },
-    language: { uk: 'Українська', en: 'English', pl: 'Polski', de: 'Deutsch', fr: 'Français', it: 'Italiano', es: 'Español', ru: 'Русский' },
+    language: { uk: 'Українська', en: 'English', pl: 'Polski', de: 'Deutsch', fr: 'Français', it: 'Italiano', es: 'Español', ru: 'Русский', none: 'Показувати тих, хто не вказав' },
     childAge: { '0_3': '0–3 роки', '4_11': '4–11 років', '12_17': '12–17 років' },
     partnerChildren: { welcome: 'Діти партнерки — так', no_children: 'Без дітей партнерки', any: 'Неважливо' },
     pet: { cat: 'Кіт', dog: 'Собака', other: 'Інша тварина' },
@@ -19,7 +19,7 @@ export const options = messages({
   },
   en: {
     age: { '18_24': '18–24', '25_34': '25–34', '35_44': '35–44', '45_54': '45–54', '55_plus': '55+' },
-    language: { uk: 'Українська', en: 'English', pl: 'Polski', de: 'Deutsch', fr: 'Français', it: 'Italiano', es: 'Español', ru: 'Русский' },
+    language: { uk: 'Українська', en: 'English', pl: 'Polski', de: 'Deutsch', fr: 'Français', it: 'Italiano', es: 'Español', ru: 'Русский', none: 'Also show those who did not say' },
     childAge: { '0_3': '0–3 years', '4_11': '4–11 years', '12_17': '12–17 years' },
     partnerChildren: { welcome: 'Partner’s children welcome', no_children: 'No partner’s children', any: 'Either way' },
     pet: { cat: 'Cat', dog: 'Dog', other: 'Other pet' },
