@@ -39,7 +39,15 @@ function RootStack() {
       {sessionEffects.map(({ key, Effect }) => (
         <Effect key={key} userId={userId} />
       ))}
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack
+        screenOptions={{
+          headerBackButtonDisplayMode: 'minimal',
+          // On iOS 26 a header with no background of its own becomes the translucent Liquid Glass
+          // bar, and the screen content slides under it (the filters, the inbox tabs and the first
+          // field of every form were hidden). An opaque header in the page colour keeps every
+          // screen below it, as on older iOS versions.
+          headerTransparent: false,
+        }}>
         <Stack.Screen name="index" options={{ title: t('showcase.title') }} />
         {screens('everyone')}
         <Stack.Protected guard={!signedIn}>{screens('guests')}</Stack.Protected>
