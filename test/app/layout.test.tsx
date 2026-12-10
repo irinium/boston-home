@@ -47,3 +47,10 @@ it('runs the session effects with the signed-in user, or none', async () => {
   await render(<RootLayout />);
   expect(mockSeen.at(-1)).toBeNull();
 });
+
+it('gives every sheet a Close button', async () => {
+  signIn();
+  await render(<RootLayout />);
+  // Signed in, the member sheets (booking, filters, report, request, rules) each render one.
+  expect(screen.getAllByRole('button', { name: 'Close' }).length).toBe(5);
+});
