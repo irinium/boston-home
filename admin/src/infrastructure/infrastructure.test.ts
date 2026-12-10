@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { parseMemberNotice } from '../domain/memberNotice';
 import type { Reason } from '../domain/reason';
 import type { RpcClient, RpcResponse } from './rpc';
 import { callRpc, toErrorCode } from './rpc';
@@ -128,13 +129,24 @@ describe('SupabaseModerationGateway', () => {
   });
 
   it.each([
-    ['suspendAccount', 'admin_suspend_account', { p_user_id: 'u1', p_reason: reason }],
     ['unsuspendAccount', 'admin_unsuspend_account', { p_user_id: 'u1', p_reason: reason }],
-    ['hideListing', 'admin_hide_listing', { p_listing_id: 'u1', p_reason: reason }],
     ['unhideListing', 'admin_unhide_listing', { p_listing_id: 'u1', p_reason: reason }],
   ] as const)('%s calls %s', async (method, fn, args) => {
     const rpc = client({ data: null, error: null });
     expect(await new SupabaseModerationGateway(rpc)[method]('u1', reason)).toEqual({ ok: true, value: undefined });
+    expect(rpc.rpc).toHaveBeenCalledWith(fn, args);
+  });
+
+  it.each([
+    ['suspendAccount', 'admin_suspend_account', { p_user_id: 'u1', p_reason: reason, p_ground: 'threats', p_statement: 'Threats in requests.' }],
+    ['hideListing', 'admin_hide_listing', { p_listing_id: 'u1', p_reason: reason, p_ground: 'threats', p_statement: 'Threats in requests.' }],
+    ['explainSuspension', 'admin_explain_suspension', { p_user_id: 'u1', p_reason: reason, p_ground: 'threats', p_statement: 'Threats in requests.' }],
+    ['explainHiddenListing', 'admin_explain_hidden_listing', { p_listing_id: 'u1', p_reason: reason, p_ground: 'threats', p_statement: 'Threats in requests.' }],
+  ] as const)('%s calls %s with the rule and the text for the member', async (method, fn, args) => {
+    const rpc = client({ data: null, error: null });
+    const notice = parseMemberNotice('threats', 'Threats in requests.');
+    if (!notice.ok) throw new Error('bad notice');
+    expect(await new SupabaseModerationGateway(rpc)[method]('u1', reason, notice.value)).toEqual({ ok: true, value: undefined });
     expect(rpc.rpc).toHaveBeenCalledWith(fn, args);
   });
 
