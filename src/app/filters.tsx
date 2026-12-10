@@ -10,7 +10,7 @@ import { Spacing } from '@/constants/theme';
 import { filterStore } from '@/lib/filter-store';
 import { SORTS } from '@/features/saved-filters/domain/saved-filters';
 import { roughLocation } from '@/lib/location';
-import { AGE_BANDS, LANGUAGES, LIVING, MOVE_IN, RADII_KM } from '@/lib/options';
+import { AGE_BANDS, LANGUAGE_UNSET, LANGUAGES, LIVING, MOVE_IN, RADII_KM } from '@/lib/options';
 import type { SearchFilters } from '@/lib/types';
 import { useAuth } from '@/providers/auth';
 
@@ -117,7 +117,7 @@ export default function FiltersScreen() {
         />
         <MultiChoice
           label={t('filters.languages')}
-          options={LANGUAGES}
+          options={[...LANGUAGES, LANGUAGE_UNSET]}
           values={draft.languages ?? []}
           onChange={(languages) => update({ languages })}
           labelFor={(v) => t(`options.language.${v}`)}
