@@ -1,0 +1,51 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development"
+    },
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview"
+    },
+    "production": {
+      "autoIncrement": true,
+      "environment": "production"
+    },
+    "simulator": {
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://gfqlkrcgqvufgoknnxlm.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_LmbXBwyopPsH9Fx3cxVF_g_wvk-i8Jn",
+        "EXPO_PUBLIC_CAPTCHA_PROVIDER": "turnstile",
+        "EXPO_PUBLIC_CAPTCHA_SITE_KEY": "1x00000000000000000000AA",
+        "EXPO_PUBLIC_CAPTCHA_ORIGIN": "https://boston-home.com",
+        "EXPO_PUBLIC_SUPPORT_EMAIL": "support@boston-home.com"
+      }
+    },
+    "testflight": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://gfqlkrcgqvufgoknnxlm.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_LmbXBwyopPsH9Fx3cxVF_g_wvk-i8Jn",
+        "EXPO_PUBLIC_CAPTCHA_PROVIDER": "turnstile",
+        "EXPO_PUBLIC_CAPTCHA_SITE_KEY": "1x00000000000000000000AA",
+        "EXPO_PUBLIC_CAPTCHA_ORIGIN": "https://boston-home.com",
+        "EXPO_PUBLIC_SUPPORT_EMAIL": "support@boston-home.com"
+      }
+    }
+  },
+  "submit": {
+    "production": {},
+    "testflight": {}
+  }
+}
