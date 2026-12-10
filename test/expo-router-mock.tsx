@@ -29,8 +29,11 @@ export const mockStackOptions = () => stackOptions;
 export const resetStackOptions = () => {
   stackOptions = {};
 };
-function Screen({ options }: { name?: string; options?: ScreenOptions }) {
+function rememberOptions(options?: ScreenOptions) {
   if (options) stackOptions = { ...stackOptions, ...options };
+}
+function Screen({ options }: { name?: string; options?: ScreenOptions }) {
+  rememberOptions(options);
   return (
     <>
       {options?.headerLeft?.()}
