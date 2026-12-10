@@ -109,8 +109,8 @@ select t.ok((select photo_paths = '{}' from public.listings where owner_id = '00
   'a rejected photo is removed from her listing');
 select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo((select id from pr), true) $q$) is null,
   'a moderator approves a photo');
-select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo((select id from pr), false, 'changed my mind') $q$)
-  like '%photo_not_pending%', 'a decided photo cannot be decided again');
+select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo((select id from pr), true) $q$)
+  like '%photo_not_pending%', 'a photo a moderator approved cannot be approved again');
 select t.ok(exists (select 1 from public.moderation_log where action = 'reject_photo' and reason = 'stolen photo'
   and target_user_id = '00000000-0000-0000-0000-000000000002')
   and exists (select 1 from public.moderation_log where action = 'approve_photo' and target_user_id = '00000000-0000-0000-0000-000000000001'),
@@ -173,4 +173,38 @@ select t.ok((select status from public.photo_reviews where id = (select id from 
 delete from storage.objects where name = '00000000-0000-0000-0000-000000000001/same.jpg';
 select t.ok(not exists (select 1 from public.photo_reviews where path = '00000000-0000-0000-0000-000000000001/same.jpg'),
   'deleting a photo removes its review');
+
+-- T70a: photos are approved at upload; copies are still hashed and flagged, and a moderator can
+-- take down an approved photo.
+select t.as_user('00000000-0000-0000-0000-000000000003');
+select t.err('authenticated', $q$ insert into storage.objects (bucket_id, name) values ('listing-photos', '00000000-0000-0000-0000-000000000003/copy2.jpg') $q$);
+reset role;
+-- her overwritten photo above lost its hash; give it back so the copy has something to match
+update public.photo_reviews set phash = 81985529216486895 where id = (select id from pr);
+create temp table pr2 as select id from public.photo_reviews where path = '00000000-0000-0000-0000-000000000003/copy2.jpg';
+grant select on pr2 to authenticated, service_role;
+update public.listings set photo_paths = array['00000000-0000-0000-0000-000000000003/copy2.jpg']
+  where owner_id = '00000000-0000-0000-0000-000000000003';
+select t.ok((select status = 'approved' and decided_by is null from public.photo_reviews where id = (select id from pr2)),
+  'setup: the copy is approved at upload');
+select t.ok((select (public.health_report() ->> 'photo_hash_backlog') is not null), 'the hash backlog is still reported');
+select t.ok(t.err('service_role', $q$ select public.record_photo_hash((select id from pr2), 81985529216486895) $q$) is null,
+  'the hasher records an approved photo');
+select t.ok((select duplicate_of = (select id from pr) from public.photo_reviews where id = (select id from pr2)),
+  'an approved photo is still hashed and flagged as a copy of another account''s photo');
+select t.as_user('00000000-0000-0000-0000-000000000010');
+set role authenticated;
+select t.ok(exists (select 1 from public.admin_photo_queue() where id = (select id from pr2)),
+  'a flagged copy approved at upload shows in the moderator queue');
+reset role;
+select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo((select id from pr2), false, 'stolen photo') $q$) is null,
+  'a moderator takes down a photo that was approved at upload');
+select t.ok((select status = 'rejected' from public.photo_reviews where id = (select id from pr2))
+  and (select photo_paths = '{}' from public.listings where owner_id = '00000000-0000-0000-0000-000000000003'),
+  'and it is removed from her listing');
+select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo((select id from pr2), true) $q$)
+  like '%photo_not_pending%', 'a rejected photo stays rejected');
+-- The copy linked the two test accounts; later files count the link queue from a clean state.
+delete from public.account_links where kind = 'same_photo'
+  and user_a = '00000000-0000-0000-0000-000000000001' and user_b = '00000000-0000-0000-0000-000000000003';
 select set_config('request.jwt.claims', '', false);
