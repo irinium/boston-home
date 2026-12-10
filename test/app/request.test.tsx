@@ -87,3 +87,22 @@ it('opens the community rules instead of sending when she has not accepted them'
   expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/rules', params: { need: 'accept' } });
   expect(send).not.toHaveBeenCalled();
 });
+
+it('says the photo is being reviewed instead of asking for one (B48)', async () => {
+  signIn({ trusted: false, photo_status: 'pending' });
+  send.mockRejectedValue(new ApiError('verification_required'));
+  await render(<RequestScreen />);
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'Hello!');
+  await fireEvent.press(screen.getByText('I’d like to meet'));
+  expect(await screen.findByText(/still being reviewed/)).toBeOnTheScreen();
+  expect(screen.queryByText('Please add a profile photo first.')).toBeNull();
+});
+
+it('still asks for a photo when there is none', async () => {
+  signIn({ trusted: false, photo_path: null, photo_status: 'none' });
+  send.mockRejectedValue(new ApiError('verification_required'));
+  await render(<RequestScreen />);
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'Hello!');
+  await fireEvent.press(screen.getByText('I’d like to meet'));
+  expect(await screen.findByText('Please add a profile photo first.')).toBeOnTheScreen();
+});

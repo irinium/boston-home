@@ -24,7 +24,7 @@ export default function RequestScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
   const { t } = useTranslation();
   const router = useRouter();
-  const { refreshAccount } = useAuth();
+  const { account, refreshAccount } = useAuth();
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -50,9 +50,11 @@ export default function RequestScreen() {
       if (code === 'contact_info_not_allowed') {
         void recordBlockedMessage(message);
       }
+      // She has a photo that waits for a moderator: say that, not "add a photo" (B48).
+      const shown = code === 'verification_required' && account?.photo_status === 'pending' ? 'photo_pending' : code;
       setStatus(
-        code && (KNOWN_ERRORS as readonly string[]).includes(code)
-          ? t(`request.errors.${code as (typeof KNOWN_ERRORS)[number]}`)
+        shown === 'photo_pending' || (shown && (KNOWN_ERRORS as readonly string[]).includes(shown))
+          ? t(`request.errors.${shown as (typeof KNOWN_ERRORS)[number] | 'photo_pending'}`)
           : t('common.error'),
       );
     } finally {

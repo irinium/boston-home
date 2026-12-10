@@ -162,3 +162,15 @@ it('links to the credits screen', async () => {
   expect(mockRouter.push).toHaveBeenCalledWith('/credits');
 });
 
+
+it('says where the photo stands in moderation (B48)', async () => {
+  signIn({ trusted: false, photo_status: 'pending' });
+  await render(<AccountScreen />);
+  expect(screen.getByText(/A moderator is reviewing your photo/)).toBeOnTheScreen();
+  signIn({ trusted: false, photo_path: null, photo_status: 'rejected' });
+  await render(<AccountScreen />);
+  expect(screen.getByText(/did not approve your last photo/)).toBeOnTheScreen();
+  signIn({ trusted: true, photo_status: 'approved' });
+  await render(<AccountScreen />);
+  expect(screen.queryByText(/A moderator is reviewing|did not approve/)).toBeNull();
+});

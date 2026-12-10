@@ -84,6 +84,9 @@ export type SearchFilters = {
   metInVideo?: boolean;
 };
 
+/** Where her profile photo stands in moderation (B48). */
+export type PhotoStatus = 'none' | 'pending' | 'approved' | 'rejected';
+
 export type MyAccount = {
   id: string;
   display_name: string | null;
@@ -91,6 +94,8 @@ export type MyAccount = {
   /** May publish and send requests, and sees listing photos and map points. */
   trusted: boolean;
   photo_path: string | null;
+  /** Absent from servers before B48; the app then behaves as before. */
+  photo_status?: PhotoStatus;
   age_band: AgeBand | null;
   languages: string[];
   is_suspended: boolean;

@@ -91,6 +91,12 @@ export default function AccountScreen() {
         {photoPath && photoUrl && (
           <Image source={{ uri: photoUrl }} style={{ width: 120, height: 120, borderRadius: Radius.medium }} />
         )}
+        {account?.photo_status === 'pending' && (
+          <ThemedText type="smallBold">{t('account.photoPending')}</ThemedText>
+        )}
+        {account?.photo_status === 'rejected' && (
+          <ThemedText type="small" themeColor="danger">{t('account.photoRejected')}</ThemedText>
+        )}
         <ThemedText type="small" themeColor="textSecondary">
           {t('account.photoWhy')}
         </ThemedText>

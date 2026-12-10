@@ -300,7 +300,11 @@ export default function EditorScreen() {
         {draft.photo_paths.length < 3 && (
           <Button label={t('editor.addPhoto')} variant="secondary" onPress={addPhoto} disabled={busy} />
         )}
-        {!canPublish && <ThemedText themeColor="textSecondary">{t('editor.needsVerification')}</ThemedText>}
+        {!canPublish && (
+          <ThemedText themeColor="textSecondary">
+            {t(account?.photo_status === 'pending' ? 'editor.photoPending' : 'editor.needsVerification')}
+          </ThemedText>
+        )}
         <ConsentToggle need={consent.need} value={consent.ticked} onChange={consent.setTicked} active={active} />
         <Button
           label={active ? t('common.save') : t('editor.publish')}

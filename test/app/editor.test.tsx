@@ -189,6 +189,13 @@ it('explains why publishing is disabled without a profile photo', async () => {
   expect(saveMyListing).not.toHaveBeenCalled();
 });
 
+it('says the photo waits for a moderator when it does (B48)', async () => {
+  signIn({ trusted: false, photo_status: 'pending' });
+  await render(<EditorScreen />);
+  expect(screen.getByText(/once a moderator approves your profile photo/)).toBeOnTheScreen();
+  expect(screen.queryByText(/once you add a profile photo/)).toBeNull();
+});
+
 it('pauses an active listing only after a warning about the requests', async () => {
   (getMyListing as jest.Mock).mockResolvedValue({ id: 'l1', title: 'Mine', status: 'active', photo_paths: [] });
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
