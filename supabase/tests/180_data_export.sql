@@ -60,7 +60,7 @@ select t.ok((select t.has_keys(doc -> 'profile', array[
   'verification_status', 'verified_at'
 ]) from ex), 'the profile exports exactly the allowlisted columns');
 select t.ok((select t.has_keys(doc, array[
-  'availability', 'blocked_accounts', 'credits', 'listing', 'listing_consents', 'meetings', 'profile', 'reports_filed',
+  'availability', 'blocked_accounts', 'credits', 'listing', 'listing_consents', 'meetings', 'moderation_notices', 'profile', 'reports_filed',
   'requests_received', 'requests_sent', 'rules_acceptances', 'verifications'
 ]) from ex), 'the export has exactly the expected sections');
 select t.ok((select jsonb_array_length(doc -> 'requests_sent') = 1 and doc #>> '{requests_sent,0,message}' = 'erika hello' from ex),

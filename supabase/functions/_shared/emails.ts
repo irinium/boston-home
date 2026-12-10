@@ -75,11 +75,17 @@ const TEXTS: Record<EmailLocale, Record<EmailKind, (data: Record<string, unknown
     }),
     account_suspended: () => ({
       subject: 'Ваш акаунт тимчасово призупинено',
-      body: ['Акаунт призупинено на час перевірки. Поки вона триває, анкета прихована, а запити й зустрічі недоступні.', 'Якщо вважаєте це помилкою, відповідайте на цей лист.'],
+      body: [
+        'Акаунт призупинено на час перевірки. Поки вона триває, анкета прихована, а запити й зустрічі недоступні.',
+        'Причину рішення і як його оскаржити ви знайдете в застосунку: «Мій профіль».',
+        'Якщо вважаєте це помилкою, відповідайте на цей лист.',
+      ],
     }),
-    listing_paused: () => ({
+    listing_paused: (d) => ({
       subject: 'Вашу анкету призупинено',
-      body: ['Вашу анкету більше не показують у пошуку.', 'Подробиці — у застосунку.'],
+      body: d.hidden === true
+        ? ['Вашу анкету більше не показують у пошуку.', 'Причину рішення і як його оскаржити ви знайдете в застосунку: «Мій профіль».']
+        : ['Вашу анкету більше не показують у пошуку.', 'Подробиці — у застосунку.'],
     }),
   },
   en: {
@@ -106,11 +112,17 @@ const TEXTS: Record<EmailLocale, Record<EmailKind, (data: Record<string, unknown
     }),
     account_suspended: () => ({
       subject: 'Your account is suspended for now',
-      body: ['Your account is suspended while we review it. Meanwhile your listing is hidden and requests and meetings are unavailable.', 'If you think this is a mistake, reply to this email.'],
+      body: [
+        'Your account is suspended while we review it. Meanwhile your listing is hidden and requests and meetings are unavailable.',
+        'The reason for the decision and how to contest it are in the app, under My profile.',
+        'If you think this is a mistake, reply to this email.',
+      ],
     }),
-    listing_paused: () => ({
+    listing_paused: (d) => ({
       subject: 'Your listing is paused',
-      body: ['Your listing is no longer shown in search.', 'See the app for details.'],
+      body: d.hidden === true
+        ? ['Your listing is no longer shown in search.', 'The reason for the decision and how to contest it are in the app, under My profile.']
+        : ['Your listing is no longer shown in search.', 'See the app for details.'],
     }),
   },
 };
