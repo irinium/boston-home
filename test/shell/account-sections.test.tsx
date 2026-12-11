@@ -40,6 +40,9 @@ it('shows the sections in screen order', async () => {
     'Safety tips',
     'Help and support',
     'push toggle',
+    'Language · Мова',
+    'Українська',
+    'English',
     'privacy card',
   ]);
 });

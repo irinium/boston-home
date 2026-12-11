@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui';
 import { EmailSettings } from '@/features/emails';
 import { PrivacyCard } from '@/features/legal/components/privacy-card';
+import { LanguagePicker } from '@/features/language';
 import { ModerationNotices } from '@/features/moderation-notices';
 import { PushToggle } from '@/features/notifications';
 import { useAuth } from '@/providers/auth';
@@ -49,6 +50,7 @@ export const accountSections: AccountSection[] = [
   { key: 'availability', order: 40, Section: Availability },
   { key: 'emails', order: 10, Section: EmailSettings },
   { key: 'hide-countries', order: 35, Section: HideCountries },
+  { key: 'language', order: 65, Section: LanguagePicker },
   { key: 'legal', order: 70, Section: PrivacyCard },
   { key: 'listing', order: 20, Section: MyListing },
   { key: 'moderation-notices', order: 5, Section: ModerationNotices },
