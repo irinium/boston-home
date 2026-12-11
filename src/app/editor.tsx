@@ -10,6 +10,7 @@ import { Button, Field, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { ConsentToggle } from '@/features/consent/components/consent-toggle';
 import { CountryField } from '@/features/countries';
+import { usePaidMode } from '@/features/credits/use-paid-mode';
 import { useListingConsent } from '@/features/consent/use-listing-consent';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { getMyListing, pauseMyListing, saveMyListing, uploadPhoto } from '@/lib/api';
@@ -34,6 +35,7 @@ import { useAuth } from '@/providers/auth';
 
 export default function EditorScreen() {
   const { t } = useTranslation();
+  const paid = usePaidMode();
   const router = useRouter();
   const { session, account, refreshAccount } = useAuth();
   const me = session!.user.id;
@@ -85,7 +87,7 @@ export default function EditorScreen() {
 
   /** Pausing ends every open request, so she is told first who loses what. */
   const pause = () =>
-    Alert.alert(t('editor.pauseTitle'), t('editor.pauseWarning'), [
+    Alert.alert(t('editor.pauseTitle'), t(paid ? 'editor.pauseWarning' : 'editor.pauseWarningFree'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('editor.pause'),

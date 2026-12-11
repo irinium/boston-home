@@ -9,6 +9,7 @@ import { MultiChoice, SingleChoice } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Field, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
+import { usePaidMode } from '@/features/credits/use-paid-mode';
 import { pushService } from '@/features/notifications';
 import { deleteAccount, setProfilePhoto, signedPhotoUrls, updateProfile, uploadPhoto } from '@/lib/api';
 import { AGE_BANDS, LANGUAGES } from '@/lib/options';
@@ -19,6 +20,7 @@ import { AccountSections } from '@/shell/account-sections';
 
 export default function AccountScreen() {
   const { t } = useTranslation();
+  const paid = usePaidMode();
   const router = useRouter();
   const { session, account, refreshAccount, signOut } = useAuth();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -76,10 +78,14 @@ export default function AccountScreen() {
       <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
       <Card>
         <ThemedText type="smallBold">{account?.display_name ?? '—'}</ThemedText>
-        <ThemedText>
-          {t('account.credits')}: {account?.credits ?? 0}
-        </ThemedText>
-        <Button label={t('credits.open')} variant="secondary" onPress={() => router.push('/credits')} />
+        {paid && (
+          <>
+            <ThemedText>
+              {t('account.credits')}: {account?.credits ?? 0}
+            </ThemedText>
+            <Button label={t('credits.open')} variant="secondary" onPress={() => router.push('/credits')} />
+          </>
+        )}
       </Card>
       {account ? (
         <ProfileForm key={account.id} account={account} onSaved={refreshAccount} />

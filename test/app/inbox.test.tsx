@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { Alert } from 'react-native';
+import { mockPaidMode } from '../paid-mode-mock';
 
 import { myRulesStatus } from '@/features/rules/api';
 import { ApiError, cancelMeeting, displayNames, joinMeeting, myMeetings, myRequests, respondToRequest } from '@/lib/api';
@@ -128,6 +129,18 @@ it('lists upcoming meetings, hides booking for them and cancels', async () => {
   expect(cancelMeeting).toHaveBeenCalledWith('m1');
   await fireEvent.press(screen.getAllByText('Report')[0]);
   expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/report', params: { reportedId: 'owner-2', requestId: 'r2', meetingId: 'm1' } });
+});
+
+it('does not promise a credit back when cancelling while the app is free', async () => {
+  mockPaidMode.paid = false;
+  (myMeetings as jest.Mock).mockResolvedValue([
+    { id: 'm1', request_id: 'r2', owner_id: 'owner-2', requester_id: ME, starts_at: new Date(Date.now() + 86_400_000).toISOString(), ends_at: new Date(Date.now() + 88_200_000).toISOString(), status: 'scheduled' },
+  ]);
+  await render(<InboxScreen />);
+  await screen.findByText('Upcoming meetings');
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await fireEvent.press(screen.getByText('Cancel meeting'));
+  expect(alert.mock.calls[0][0]).toBe('Cancel the meeting? The other person will see it.');
 });
 
 it('tells the user when an answer fails', async () => {
