@@ -28,7 +28,7 @@ it('shows the guest showcase with a sign-in link and caches results', async () =
   await render(<ShowcaseScreen />);
   expect(await screen.findByText('Looking for a calm home')).toBeOnTheScreen();
   expect(screen.getByText('Sign in')).toBeOnTheScreen();
-  expect(screen.getByText(/visible after you sign in/)).toBeOnTheScreen();
+  expect(screen.getByText(/visible once you sign in/)).toBeOnTheScreen();
   expect(listingCache.get('l1')?.title).toBe('Looking for a calm home');
 });
 
@@ -40,7 +40,7 @@ it('shows inbox and profile links and hides the banner for trusted members', asy
   expect(screen.getByText('· Match 86%')).toBeOnTheScreen();
   expect(screen.getByText('Requests')).toBeOnTheScreen();
   expect(screen.getByText('My profile')).toBeOnTheScreen();
-  expect(screen.queryByText(/visible after you sign in/)).toBeNull();
+  expect(screen.queryByText(/visible once you sign in/)).toBeNull();
   expect(mockAuth.account?.trusted).toBe(true);
 });
 

@@ -98,20 +98,20 @@ it('opens the community rules instead of sending when she has not accepted them'
   expect(send).not.toHaveBeenCalled();
 });
 
-it.each(['verification_required', 'profile_incomplete'])('leads to the profile when the server asks for a photo (%s)', async (code) => {
+it.each(['verification_required', 'profile_incomplete'])('leads to the profile when the server asks for it (%s)', async (code) => {
   send.mockRejectedValue(new ApiError(code));
   await render(<RequestScreen />);
   await fireEvent.changeText(screen.getByDisplayValue(''), 'Hello!');
   await fireEvent.press(screen.getByText('I’d like to meet'));
-  await fireEvent.press(await screen.findByText('Add a profile photo'));
+  await fireEvent.press(await screen.findByText('Open my profile'));
   expect(mockRouter.push).toHaveBeenCalledWith('/account');
 });
 
-it('offers no photo button for other errors', async () => {
+it('offers no profile button for other errors', async () => {
   send.mockRejectedValue(new ApiError('rate_limited'));
   await render(<RequestScreen />);
   await fireEvent.changeText(screen.getByDisplayValue(''), 'Hello!');
   await fireEvent.press(screen.getByText('I’d like to meet'));
   expect(await screen.findByText(/request limit/)).toBeOnTheScreen();
-  expect(screen.queryByText('Add a profile photo')).toBeNull();
+  expect(screen.queryByText('Open my profile')).toBeNull();
 });

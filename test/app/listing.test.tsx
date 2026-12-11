@@ -42,7 +42,7 @@ it('shows text to guests, hides photos and sends them to sign-in', async () => {
   expect(screen.getByText('Milano, IT')).toBeOnTheScreen();
   expect(screen.getByText('Someone kind.')).toBeOnTheScreen();
   expect(detail).not.toHaveBeenCalled();
-  expect(screen.getByText(/visible after you sign in/)).toBeOnTheScreen();
+  expect(screen.getByText(/visible once you sign in/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('I’d like to meet'));
   expect(mockRouter.push).toHaveBeenCalledWith('/sign-in');
 });
@@ -123,7 +123,7 @@ it('explains the daily limit and keeps report and block', async () => {
   // Report and block do not depend on the budget.
   expect(screen.getByText('Block')).toBeOnTheScreen();
   expect(screen.getByText('Report')).toBeOnTheScreen();
-  expect(screen.queryByText(/visible after you sign in/)).toBeNull();
+  expect(screen.queryByText(/visible once you sign in/)).toBeNull();
 });
 
 it('keeps the text and the actions when photos fail to load', async () => {

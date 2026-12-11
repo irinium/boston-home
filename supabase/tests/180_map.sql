@@ -33,11 +33,14 @@ select t.ok(t.err('anon', $q$ select * from public.map_listings(30, -10, 45, 0) 
   'guests cannot load map points');
 select t.ok(t.err('anon', $q$ select * from public.map_listing_cards(array[gen_random_uuid()]) $q$) like '%permission denied%',
   'guests cannot load map cards');
+-- Untrusted since T70a: not past the selfie check while the switch is on (a photo is not needed).
+update public.app_settings set selfie_verification_required = true;
 select t.as_user('00000000-0000-0000-0000-00000000000c');
 select t.ok(t.err('authenticated', $q$ select * from public.map_listings(30, -10, 45, 0) $q$) like '%verification_required%',
   'accounts that are not trusted yet cannot load map points');
 select t.ok(t.err('authenticated', $q$ select * from public.map_listing_cards(array[gen_random_uuid()]) $q$) like '%verification_required%',
   'accounts that are not trusted yet cannot load map cards');
+update public.app_settings set selfie_verification_required = false;
 
 select t.as_user('00000000-0000-0000-0000-0000000000d1');
 select t.ok(t.err('authenticated', $q$ select * from public.visible_listings(null) $q$) like '%permission denied%',
