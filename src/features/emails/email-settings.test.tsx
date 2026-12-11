@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { myEmailSettings, saveEmailSettings } from './api';
 import { EmailSettings } from './email-settings';
+import { mockPaidMode } from '../../../test/paid-mode-mock';
 
 jest.mock('./api', () => ({ myEmailSettings: jest.fn(), saveEmailSettings: jest.fn() }));
 const load = myEmailSettings as jest.Mock;
@@ -40,4 +41,12 @@ it('stays disabled when the setting cannot be loaded', async () => {
   expect(toggle().props.disabled).toBe(true);
   expect(screen.getByText('Could not save. Please try again.')).toBeOnTheScreen();
   await view.unmount();
+});
+
+it('does not mention receipts while the app is free', async () => {
+  mockPaidMode.paid = false;
+  load.mockResolvedValue({ locale: 'en', requestEmails: true });
+  await render(<EmailSettings />);
+  await act(async () => {});
+  expect(screen.getByText('Emails never show names or messages. Account notices are always sent.')).toBeOnTheScreen();
 });

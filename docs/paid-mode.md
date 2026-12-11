@@ -7,6 +7,7 @@ The app reads the switch once per run (`usePaidMode` / `loadPaidMode` in `src/fe
 - the account screen hides the balance and the "Buy credits" button;
 - "Request sent" no longer promises a credit back;
 - the pause warning and the "welcome back" note do not mention credits;
+- the email settings hint does not mention receipts;
 - support's intro does not name credits (in both modes).
 
 Meeting prices were already shown only when the server says a meeting costs a credit. The purchase receipt email is sent only after a purchase, so it never goes out in free mode. Turning the switch on brings every credit screen back without a release.
