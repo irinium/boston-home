@@ -52,10 +52,36 @@ it('opens the filters screen and reloads when filters change', async () => {
   await act(async () => filterStore.set({}));
 });
 
-it('shows an empty state', async () => {
+it('tells a guest she is among the first and leads her to sign in', async () => {
   search.mockResolvedValue([]);
   await render(<ShowcaseScreen />);
-  expect(await screen.findByText(/No listings/)).toBeOnTheScreen();
+  expect(await screen.findByText('You are among the first')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText('Create a listing'));
+  expect(mockRouter.push).toHaveBeenCalledWith('/sign-in');
+});
+
+it('leads a member without a listing to the editor, and offers nothing once she has one', async () => {
+  search.mockResolvedValue([]);
+  signIn();
+  mockAuth.account = { ...mockAuth.account!, has_listing: false };
+  const { unmount } = await render(<ShowcaseScreen />);
+  await fireEvent.press(await screen.findByText('Create a listing'));
+  expect(mockRouter.push).toHaveBeenCalledWith('/editor');
+  await unmount();
+
+  mockAuth.account = { ...mockAuth.account!, has_listing: true };
+  await render(<ShowcaseScreen />);
+  expect(await screen.findByText('You are among the first')).toBeOnTheScreen();
+  expect(screen.queryByText('Create a listing')).toBeNull();
+});
+
+it('offers to clear filters when nobody matches them', async () => {
+  search.mockResolvedValue([]);
+  filterStore.set({ noPets: true });
+  await render(<ShowcaseScreen />);
+  expect(await screen.findByText(/Nobody matches these filters yet/)).toBeOnTheScreen();
+  await act(async () => fireEvent.press(screen.getByText('Clear filters')));
+  expect(filterStore.get()).toEqual({});
 });
 
 it('shows an error and recovers on pull-to-refresh', async () => {

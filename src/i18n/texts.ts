@@ -12,6 +12,7 @@ import { consent } from './consent';
 import { countries } from './countries';
 import { credits } from './credits';
 import { devSignIn } from './dev-sign-in';
+import { earlyDays } from './early-days';
 import { editor } from './editor';
 import { emails } from './emails';
 import { filters } from './filters';
@@ -51,6 +52,7 @@ export const namespaces = {
   countries,
   credits,
   devSignIn,
+  earlyDays,
   editor,
   emails,
   filters,
