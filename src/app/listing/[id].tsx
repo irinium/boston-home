@@ -89,7 +89,7 @@ export default function ListingScreen() {
               .filter(Boolean)
               .join(' · ')}
           </ThemedText>
-          <ThemedText style={{ fontSize: 24, lineHeight: 30, fontWeight: 600 }}>{item.title}</ThemedText>
+          <ThemedText type="heading">{item.title}</ThemedText>
           <MetInVideoBadge visible={item.met_in_video} />
         </View>
 
