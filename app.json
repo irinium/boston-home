@@ -40,7 +40,12 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["uk", "en"]
+        }
+      ],
       [
         "expo-splash-screen",
         {
