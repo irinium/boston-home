@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, Chip, Screen } from '@/components/ui';
+import { Button, Card, Chip, FormScroll, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { countryName, CountryField } from '@/features/countries';
 import { addCodes, MAX_HIDDEN_COUNTRIES, removeCode } from '@/features/country-hiding/domain/countries';
@@ -34,7 +34,7 @@ export default function HideCountriesScreen() {
         </Card>
       )}
       {state.kind === 'ready' && (
-        <ScrollView contentContainerStyle={{ gap: Spacing.four }}>
+        <FormScroll contentContainerStyle={{ gap: Spacing.four }}>
           <ThemedText themeColor="textSecondary">{t('hideCountries.intro')}</ThemedText>
           <Card>
             <ThemedText type="small">{t('hideCountries.howItWorks')}</ThemedText>
@@ -77,7 +77,7 @@ export default function HideCountriesScreen() {
             </ThemedText>
           )}
           <Button label={t('common.save')} onPress={save} disabled={!dirty || saving} />
-        </ScrollView>
+        </FormScroll>
       )}
     </Screen>
   );

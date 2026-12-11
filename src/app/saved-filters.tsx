@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, Field, Screen } from '@/components/ui';
+import { Button, Card, Field, FormScroll, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { MAX_NAME_LENGTH, validName } from '@/features/saved-filters/domain/saved-filters';
 import type { SavedFilter } from '@/features/saved-filters/ports';
@@ -37,7 +37,7 @@ export default function SavedFiltersScreen() {
         </Card>
       )}
       {state.kind === 'ready' && (
-        <ScrollView contentContainerStyle={{ gap: Spacing.four }}>
+        <FormScroll contentContainerStyle={{ gap: Spacing.four }}>
           <Card style={{ gap: Spacing.two }}>
             <ThemedText type="smallBold">{t('bestMatch.saveCurrent')}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
@@ -65,7 +65,7 @@ export default function SavedFiltersScreen() {
               </Card>
             ))}
           </View>
-        </ScrollView>
+        </FormScroll>
       )}
     </Screen>
   );

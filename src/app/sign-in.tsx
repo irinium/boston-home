@@ -2,10 +2,10 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Button, Field, Screen } from '@/components/ui';
+import { Button, Field, FormScroll, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { CaptchaWidget } from '@/features/auth/captcha-widget';
 import { DevPasswordSignIn } from '@/features/auth/dev-password-sign-in';
@@ -86,7 +86,7 @@ export default function SignInScreen() {
 
   return (
     <Screen style={{ padding: 0 }}>
-      <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three, flexGrow: 1, justifyContent: 'center' }}>
+      <FormScroll contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three, flexGrow: 1, justifyContent: 'center' }}>
         <ThemedText type="subtitle">{t('app.name')}</ThemedText>
         <ThemedText themeColor="textSecondary">{t('auth.why')}</ThemedText>
 
@@ -158,7 +158,7 @@ export default function SignInScreen() {
         <DevPasswordSignIn onSignedIn={done} />
 
         <LegalLinks notice={t('legal.signInNotice')} withSupport />
-      </ScrollView>
+      </FormScroll>
     </Screen>
   );
 }
