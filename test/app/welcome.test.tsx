@@ -27,6 +27,9 @@ it('shows a guest what the service is, then the listings', async () => {
   expect(screen.getByLabelText('Boston Home: two swallows')).toBeOnTheScreen();
   expect(screen.getByText('Listing')).toBeOnTheScreen();
   expect(screen.getByText('Video meeting')).toBeOnTheScreen();
+  // Each step shows a photo instead of a number.
+  for (const key of ['listing', 'request', 'meeting']) expect(screen.getByTestId(`welcome-photo-${key}`)).toBeOnTheScreen();
+  expect(screen.queryByText('01')).toBeNull();
   expect(screen.queryByText('Looking for a calm home')).toBeNull();
   await act(async () => fireEvent.press(screen.getByText('Browse listings')));
   expect(await screen.findByText('Looking for a calm home')).toBeOnTheScreen();

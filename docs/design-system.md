@@ -47,4 +47,6 @@ Two swallows flying towards each other: our own mark (`assets/brand/swallows.svg
 
 ## Welcome screen
 
-A guest opening the app first sees `src/features/welcome`: the mark, the headline, three swipeable step cards (listing, request, video meeting) with dots, then "Browse listings" and "Sign in". Browsing hides it for the rest of that run of the app; a signed-in member never sees it.
+A guest opening the app first sees `src/features/welcome`: the mark, the headline, three swipeable step cards (listing, request, video meeting), each with a photo on top, with dots, then "Browse listings" and "Sign in". Browsing hides it for the rest of that run of the app; a signed-in member never sees it.
+
+The step photos are `assets/images/welcome-listing.jpg`, `welcome-request.jpg` and `welcome-meeting.jpg`: stored in the repository and bundled into the app (nothing is loaded from the internet), resized to 1200 px wide. Free stock photos licensed for commercial use without attribution. Replace a photo by overwriting its file.
