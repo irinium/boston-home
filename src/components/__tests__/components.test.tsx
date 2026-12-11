@@ -66,8 +66,23 @@ it('Field is labelled for screen readers', async () => {
 it('FormScroll keeps the field and its button reachable above the keyboard', async () => {
   await render(<FormScroll testID="form"><RN.Text>child</RN.Text></FormScroll>);
   const form = screen.getByTestId('form');
-  expect(form.props.automaticallyAdjustKeyboardInsets).toBe(true);
+  // KeyboardAwareScrollView: scrolls the focused field above the keyboard on iOS and on
+  // edge-to-edge Android, with room for the button under it.
+  expect(form.props.bottomOffset).toBe(96);
   expect(form.props.keyboardShouldPersistTaps).toBe('handled');
   expect(form.props.keyboardDismissMode).toBe('interactive');
   expect(screen.getByText('child')).toBeOnTheScreen();
+});
+
+it('FormScroll is a plain scroll view on the web', async () => {
+  const os = RN.Platform.OS;
+  RN.Platform.OS = 'web';
+  try {
+    await render(<FormScroll testID="form"><RN.Text>child</RN.Text></FormScroll>);
+    const form = screen.getByTestId('form');
+    expect(form.props.bottomOffset).toBeUndefined();
+    expect(form.props.keyboardShouldPersistTaps).toBe('handled');
+  } finally {
+    RN.Platform.OS = os;
+  }
 });
