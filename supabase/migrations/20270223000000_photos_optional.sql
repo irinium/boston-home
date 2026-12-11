@@ -6,8 +6,9 @@
 --   once; reports and the moderator tools still act on it afterwards.
 -- * A request needs a name, not a photo.
 -- * The hasher now hashes every photo that is not rejected (it used to wait for 'pending'), so
---   copies of another account's photo are still flagged; flagged photos approved at upload show in
---   the moderator queue, and a moderator can take down an approved photo.
+--   copies of another account's photo are still flagged. Photos approved at upload show in the
+--   moderator queue when flagged as a copy or when their owner has an open report, and a moderator
+--   can take down an approved photo.
 -- Photos waiting in the old queue are approved.
 
 create or replace function public.is_trusted(p_user uuid) returns boolean
@@ -164,8 +165,13 @@ begin
       from public.photo_reviews r
       -- Photos put back in the queue, and photos approved at upload that the hasher flagged as a
       -- near copy of another account's photo (T70a), so a moderator still sees stolen photos.
+      -- Also photos approved at upload by a member with an open report, so a moderator can take
+      -- down a reported photo that is not a copy (nudity, someone else's face).
       where r.status = 'pending'
          or (r.status = 'approved' and r.decided_by is null and r.duplicate_of is not null)
+         or (r.status = 'approved' and r.decided_by is null and exists (
+               select 1 from public.reports rep
+               where rep.reported_id = r.owner_id and rep.status in ('open', 'reviewing')))
     ) q
     left join public.profiles p on p.id = q.owner_id
     left join public.photo_reviews d on d.id = q.duplicate_of
