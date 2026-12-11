@@ -4,7 +4,7 @@ Pushes never show a name, city, message or time: only a generic line such as "Yo
 
 Setup:
 
-1. `npx eas-cli@latest init` (adds `extra.eas.projectId`), and add APNs and FCM v1 credentials in EAS.
+1. The app is linked to the EAS project `@irinium/boston-home` (`owner` and `extra.eas.projectId` in `app.json`); add APNs and FCM v1 credentials in EAS.
 2. Turn on **enhanced push security** for the Expo project and create an access token. It is required: without it anyone holding a device token could send any text as Boston Home.
 3. Deploy:
 

@@ -84,6 +84,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "irinium",
+    "extra": {
+      "eas": {
+        "projectId": "be3a880a-9f0a-4b5c-b1fb-920cdeefa916"
+      }
     }
   }
 }
