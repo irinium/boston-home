@@ -1,11 +1,14 @@
 import '@/i18n';
 
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'react-native';
 
 import { ModalClose } from '@/components/modal-close';
 import { Colors } from '@/constants/theme';
+import { useAppFonts } from '@/hooks/use-app-fonts';
 import { startCrashReports } from '@/lib/monitoring';
 import { AuthProvider, useAuth } from '@/providers/auth';
 import { routes, type Access } from '@/shell/routes';
@@ -13,6 +16,8 @@ import { sessionEffects } from '@/shell/session-effects';
 
 // Before the first render, so a crash while starting up is reported too.
 startCrashReports();
+// Keep the splash screen until the fonts are in, so text never jumps from the system font.
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function RootStack() {
   const { t } = useTranslation();
@@ -59,12 +64,18 @@ function RootStack() {
 
 export default function RootLayout() {
   const scheme = useColorScheme();
+  const fontsReady = useAppFonts();
+  useEffect(() => {
+    if (fontsReady) void SplashScreen.hideAsync().catch(() => undefined);
+  }, [fontsReady]);
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
   const theme = {
     ...base,
     colors: { ...base.colors, primary: colors.accent, background: colors.background, card: colors.background, text: colors.text, border: colors.border },
   };
+
+  if (!fontsReady) return null;
 
   return (
     <ThemeProvider value={theme}>

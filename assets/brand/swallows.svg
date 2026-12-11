@@ -1,0 +1,5 @@
+<!-- Boston Home mark: two swallows flying towards each other. Source of every icon in assets/images (T65). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <path fill="#1B1B1B" transform="translate(30 82) rotate(-38 50 50)" d="M88 50C86 45 80 44 73 45C64 36 50 18 28 4C40 20 48 32 52 44L46 46L6 35L36 50L6 65L46 54L52 56C48 68 40 80 28 96C50 82 64 64 73 55C80 56 86 55 88 50Z"/>
+  <path fill="#1B1B1B" transform="translate(70 18) rotate(142 50 50)" d="M88 50C86 45 80 44 73 45C64 36 50 18 28 4C40 20 48 32 52 44L46 46L6 35L36 50L6 65L46 54L52 56C48 68 40 80 28 96C50 82 64 64 73 55C80 56 86 55 88 50Z"/>
+</svg>
