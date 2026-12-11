@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import * as RN from 'react-native';
 
 import { ME, signIn, signOutState } from '../auth-mock';
+import { lastStackScreenOptions } from '../expo-router-mock';
 import RootLayout from '@/app/_layout';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
@@ -53,4 +54,10 @@ it('gives every sheet a Close button', async () => {
   await render(<RootLayout />);
   // Signed in, the member sheets (booking, filters, report, request, rules) each render one.
   expect(screen.getAllByRole('button', { name: 'Close' }).length).toBe(5);
+});
+
+it('keeps every screen below an opaque header (iOS 26 makes a header without a background translucent)', async () => {
+  signOutState();
+  await render(<RootLayout />);
+  expect(lastStackScreenOptions).toMatchObject({ headerTransparent: false });
 });

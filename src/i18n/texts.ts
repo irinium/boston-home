@@ -12,11 +12,13 @@ import { consent } from './consent';
 import { countries } from './countries';
 import { credits } from './credits';
 import { devSignIn } from './dev-sign-in';
+import { earlyDays } from './early-days';
 import { editor } from './editor';
 import { emails } from './emails';
 import { filters } from './filters';
 import { hideCountries } from './hide-countries';
 import { inbox } from './inbox';
+import { language as languageTexts } from './language';
 import { legal } from './legal';
 import { listing } from './listing';
 import { listingDetail } from './listing-detail';
@@ -50,11 +52,13 @@ export const namespaces = {
   countries,
   credits,
   devSignIn,
+  earlyDays,
   editor,
   emails,
   filters,
   hideCountries,
   inbox,
+  language: languageTexts,
   legal,
   listing,
   listingDetail,
