@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { ModalClose } from '@/components/modal-close';
 import { Colors } from '@/constants/theme';
@@ -79,9 +80,11 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={theme}>
-      <AuthProvider>
-        <RootStack />
-      </AuthProvider>
+      <KeyboardProvider>
+        <AuthProvider>
+          <RootStack />
+        </AuthProvider>
+      </KeyboardProvider>
     </ThemeProvider>
   );
 }

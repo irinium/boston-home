@@ -3,6 +3,7 @@ process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
 process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'test-anon-key';
 
 jest.mock('expo-router', () => require('./expo-router-mock'));
+jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
 
 beforeAll(async () => {
   const i18n = require('@/i18n').default;

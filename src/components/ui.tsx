@@ -1,6 +1,7 @@
 import {
-  Pressable, ScrollView, type ScrollViewProps, StyleSheet, TextInput, type TextInputProps, View, type ViewProps,
+  Platform, Pressable, ScrollView, type ScrollViewProps, StyleSheet, TextInput, type TextInputProps, View, type ViewProps,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -18,15 +19,26 @@ export function Screen({ children, style, ...rest }: ViewProps) {
   );
 }
 
+/** Space kept between the focused field and the keyboard: one button and its gap. */
+const FORM_BUTTON_ROOM = 96;
+
 /**
- * A scrolling form. The keyboard insets it (iOS), so the focused field and the button under it can
- * be scrolled into view, and a tap on a button works while the keyboard is open.
+ * A scrolling form. On iOS and on edge-to-edge Android (where the window no longer resizes for
+ * the keyboard) it scrolls the focused field above the keyboard with room for the button under
+ * it, and a tap on a button works while the keyboard is open. The web needs none of this.
  */
 export function FormScroll({ children, ...rest }: ScrollViewProps) {
+  if (Platform.OS === 'web') {
+    return (
+      <ScrollView keyboardShouldPersistTaps="handled" {...rest}>
+        {children}
+      </ScrollView>
+    );
+  }
   return (
-    <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" {...rest}>
+    <KeyboardAwareScrollView bottomOffset={FORM_BUTTON_ROOM} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" {...rest}>
       {children}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 
