@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AppState } from 'react-native';
 
+import { loadPaidMode } from '@/features/credits/use-paid-mode';
+
 import { touchActivity } from './api';
 import { reportActivity, shouldTouch } from './domain/activity';
 
@@ -20,7 +22,12 @@ export function useActivityHeartbeat(userId: string | null) {
       void reportActivity({
         touch: touchActivity,
         notifyKept: (deleteAfter) =>
-          Alert.alert(t('retention.keptTitle'), t('retention.kept', { date: new Date(deleteAfter).toLocaleDateString(i18n.language) })),
+          void loadPaidMode().then((paid) =>
+            Alert.alert(
+              t('retention.keptTitle'),
+              t(paid ? 'retention.kept' : 'retention.keptFree', { date: new Date(deleteAfter).toLocaleDateString(i18n.language) }),
+            ),
+          ),
         log: (message, detail) => console.warn(message, detail),
       });
     };
