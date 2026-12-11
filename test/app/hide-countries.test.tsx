@@ -21,24 +21,28 @@ beforeEach(() => {
   save.mockResolvedValue(undefined);
 });
 
-it('adds her own country and typed codes, removes one and saves', async () => {
+it('adds her own country and countries picked by name, removes one and saves', async () => {
   await render(<HideCountriesScreen />);
   expect(await screen.findByText('Your listing is visible in every country.')).toBeOnTheScreen();
   expect(load).toHaveBeenCalledWith(ME);
   expect(screen.getByText(/harder to find from these countries, not impossible/)).toBeOnTheScreen();
 
-  await fireEvent.press(screen.getByText('Add my country (UA)'));
-  expect(screen.queryByText('Add my country (UA)')).toBeNull();
-  await fireEvent.changeText(screen.getByLabelText('Country codes, e.g. RU, BY'), 'ru, by, Russia');
-  await fireEvent.press(screen.getByText('Add'));
-  expect(screen.getByText('Not a country code: RUSSIA')).toBeOnTheScreen();
-  expect(screen.getByLabelText('Country codes, e.g. RU, BY').props.value).toBe('RUSSIA');
+  await fireEvent.press(screen.getByText('Add my country (Ukraine)'));
+  expect(screen.queryByText('Add my country (Ukraine)')).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Add a country'), 'rus');
+  await fireEvent.press(screen.getByText('Russia'));
+  expect(screen.getByLabelText('Add a country').props.value).toBe('');
+  await fireEvent.changeText(screen.getByLabelText('Add a country'), 'Bela');
+  await fireEvent.press(screen.getByText('Belarus'));
+  // Countries already on the list are not suggested again.
+  await fireEvent.changeText(screen.getByLabelText('Add a country'), 'ukr');
+  expect(screen.getByText('No country matches.')).toBeOnTheScreen();
 
-  await fireEvent.press(screen.getByText('BY ×'));
+  await fireEvent.press(screen.getByText('Belarus ×'));
   await fireEvent.press(screen.getByText('Save'));
   expect(save).toHaveBeenCalledWith(ME, ['UA', 'RU']);
   expect(await screen.findByText('Saved.')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByText('RU ×'));
+  await fireEvent.press(screen.getByText('Russia ×'));
   expect(screen.queryByText('Saved.')).toBeNull();
 });
 
@@ -46,7 +50,7 @@ it('shows a save error', async () => {
   load.mockResolvedValue({ codes: ['RU'], ownCountry: 'PL' });
   save.mockRejectedValueOnce(new Error('offline'));
   await render(<HideCountriesScreen />);
-  await fireEvent.press(await screen.findByText('RU ×'));
+  await fireEvent.press(await screen.findByText('Russia ×'));
   await fireEvent.press(screen.getByText('Save'));
   expect(await screen.findByText(/Something went wrong/)).toBeOnTheScreen();
 });

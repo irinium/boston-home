@@ -5,9 +5,10 @@ import { ScrollView, View } from 'react-native';
 
 import { MultiChoice, SingleChoice, Toggle } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Chip, Field, Screen } from '@/components/ui';
+import { Button, Chip, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { filterStore } from '@/lib/filter-store';
+import { CountryField } from '@/features/countries';
 import { SORTS } from '@/features/saved-filters/domain/saved-filters';
 import { roughLocation } from '@/lib/location';
 import { AGE_BANDS, LANGUAGE_UNSET, LANGUAGES, LIVING, MOVE_IN, RADII_KM } from '@/lib/options';
@@ -50,8 +51,7 @@ export default function FiltersScreen() {
     }
   };
 
-  // A half-typed country code would match nothing, so it is dropped.
-  const commit = () => filterStore.set({ ...draft, country: draft.country?.length === 2 ? draft.country : undefined });
+  const commit = () => filterStore.set(draft);
 
   const apply = () => {
     commit();
@@ -67,12 +67,10 @@ export default function FiltersScreen() {
   return (
     <Screen style={{ padding: 0 }}>
       <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.four }}>
-        <Field
+        <CountryField
           label={t('showcase.country')}
-          value={draft.country ?? ''}
-          autoCapitalize="characters"
-          maxLength={2}
-          onChangeText={(v) => update({ country: v.toUpperCase() || undefined })}
+          value={draft.country ?? null}
+          onChange={(code) => update({ country: code ?? undefined })}
         />
 
         <View style={{ gap: Spacing.two }}>
