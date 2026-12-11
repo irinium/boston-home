@@ -10,6 +10,7 @@ import { common } from './common';
 import { conditions } from './conditions';
 import { consent } from './consent';
 import { countries } from './countries';
+import { cover } from './cover';
 import { credits } from './credits';
 import { devSignIn } from './dev-sign-in';
 import { earlyDays } from './early-days';
@@ -51,6 +52,7 @@ export const namespaces = {
   conditions,
   consent,
   countries,
+  cover,
   credits,
   devSignIn,
   earlyDays,

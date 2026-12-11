@@ -37,7 +37,7 @@ it('shows inbox and profile links and hides the banner for trusted members', asy
   search.mockResolvedValue([listing({ match_percent: 86 })]);
   await render(<ShowcaseScreen />);
   await screen.findByText('Looking for a calm home');
-  expect(screen.getByText('· Match 86%')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Match 86%')).toBeOnTheScreen();
   expect(screen.getByText('Requests')).toBeOnTheScreen();
   expect(screen.getByText('My profile')).toBeOnTheScreen();
   expect(screen.queryByText(/visible after you sign in/)).toBeNull();

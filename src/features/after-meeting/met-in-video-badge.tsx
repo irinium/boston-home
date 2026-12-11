@@ -7,7 +7,7 @@ export function MetInVideoBadge({ visible }: { visible: boolean | null | undefin
   const { t } = useTranslation();
   if (!visible) return null;
   return (
-    <ThemedText type="smallBold" themeColor="accent" accessibilityLabel={t('afterMeeting.badgeHint')}>
+    <ThemedText type="smallBold" themeColor="accentText" accessibilityLabel={t('afterMeeting.badgeHint')}>
       ✓ {t('afterMeeting.badge')}
     </ThemedText>
   );
