@@ -5,12 +5,14 @@ import { Switch, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { usePaidMode } from '@/features/credits/use-paid-mode';
 
 import { myEmailSettings, saveEmailSettings } from './api';
 
 /** The one optional email: new requests. Account emails (receipts, deletion, suspension) always go out. */
 export function EmailSettings() {
   const { t } = useTranslation();
+  const paid = usePaidMode();
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -50,7 +52,7 @@ export function EmailSettings() {
         />
       </View>
       <ThemedText type="small" themeColor="textSecondary">
-        {failed ? t('emails.error') : t('emails.hint')}
+        {failed ? t('emails.error') : t(paid ? 'emails.hint' : 'emails.hintFree')}
       </ThemedText>
     </Card>
   );

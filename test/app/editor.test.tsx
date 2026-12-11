@@ -1,6 +1,7 @@
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { mockPaidMode } from '../paid-mode-mock';
 
 import EditorScreen from '@/app/editor';
 import { giveListingConsent, myListingConsent } from '@/features/consent/api';
@@ -191,6 +192,16 @@ it('explains why publishing is disabled without a profile photo', async () => {
   expect(screen.getByText(/once you add a profile photo/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Publish'));
   expect(saveMyListing).not.toHaveBeenCalled();
+});
+
+it('warns about pausing without credits while the app is free', async () => {
+  mockPaidMode.paid = false;
+  (getMyListing as jest.Mock).mockResolvedValue({ id: 'l1', title: 'Mine', status: 'active', photo_paths: [] });
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await render(<EditorScreen />);
+  await fireEvent.press(await screen.findByText('Pause listing'));
+  expect(alert.mock.calls[0][1]).toMatch(/^All requests to your listing will be closed/);
+  expect(alert.mock.calls[0][1]).not.toMatch(/credit/);
 });
 
 it('pauses an active listing only after a warning about the requests', async () => {

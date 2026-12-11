@@ -11,3 +11,9 @@ beforeAll(async () => {
 
 // The Sentry SDK ships ES modules and native code; tests only check what the app passes to it.
 jest.mock('@sentry/react-native', () => ({ init: jest.fn() }));
+
+// Paid mode comes from the server; screens get it from a switch (test/paid-mode-mock.ts).
+jest.mock('@/features/credits/use-paid-mode', () => require('./paid-mode-mock'));
+beforeEach(() => {
+  require('./paid-mode-mock').mockPaidMode.paid = true;
+});

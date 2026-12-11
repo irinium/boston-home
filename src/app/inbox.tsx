@@ -7,6 +7,7 @@ import { Alert, FlatList, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Chip, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { usePaidMode } from '@/features/credits/use-paid-mode';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { useFirstMeetingGate } from '@/features/safety/use-first-meeting-gate';
 import { MeetingCheckins } from '@/features/after-meeting';
@@ -19,6 +20,7 @@ import { useAuth } from '@/providers/auth';
 
 export default function InboxScreen() {
   const { t, i18n } = useTranslation();
+  const paid = usePaidMode();
   const router = useRouter();
   const { session } = useAuth();
   const me = session?.user.id;
@@ -139,7 +141,7 @@ export default function InboxScreen() {
                   <Button
                     label={t('meetings.cancel')}
                     variant="danger"
-                    onPress={() => confirm(t('meetings.cancelConfirm'), t('meetings.cancel'), () => cancelMeeting(m.id))}
+                    onPress={() => confirm(t(paid ? 'meetings.cancelConfirm' : 'meetings.cancelConfirmFree'), t('meetings.cancel'), () => cancelMeeting(m.id))}
                   />
                 )}
                 <Button

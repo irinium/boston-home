@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button, Field, Screen } from '@/components/ui';
+import { usePaidMode } from '@/features/credits/use-paid-mode';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { recordBlockedMessage, sendRequest } from '@/lib/api';
 import { containsContactInfo } from '@/lib/contact-filter';
@@ -23,6 +24,7 @@ const KNOWN_ERRORS = [
 export default function RequestScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
   const { t } = useTranslation();
+  const paid = usePaidMode();
   const router = useRouter();
   const { refreshAccount } = useAuth();
   const [message, setMessage] = useState('');
@@ -45,7 +47,7 @@ export default function RequestScreen() {
     try {
       await sendRequest(listingId, message);
       await refreshAccount();
-      setStatus(t('request.sent'));
+      setStatus(t(paid ? 'request.sent' : 'request.sentFree'));
       setTimeout(() => router.back(), 1500);
     } catch (e) {
       const code = errorCode(e);

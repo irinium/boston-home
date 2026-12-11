@@ -7,6 +7,7 @@ export const request = messages({
     contactWarning: 'Контакти можна передати лише після відеозустрічі.',
     addPhoto: 'Додати фото в профіль',
     sent: 'Запит надіслано. Якщо його відхилять, кредит повернеться.',
+    sentFree: 'Запит надіслано.',
     errors: {
       contact_info_not_allowed: 'Приберіть контакти з повідомлення: їх можна передати після відеозустрічі.',
       rate_limited: 'На сьогодні ліміт запитів вичерпано.',
@@ -23,6 +24,7 @@ export const request = messages({
     contactWarning: 'Contact details can be shared only after the video meeting.',
     addPhoto: 'Add a profile photo',
     sent: 'Request sent. If it is declined, your credit comes back.',
+    sentFree: 'Request sent.',
     errors: {
       contact_info_not_allowed: 'Please remove contact details: you can share them after the video meeting.',
       rate_limited: 'You have reached today’s request limit.',

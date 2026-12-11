@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { mockPaidMode } from '../paid-mode-mock';
 
 import { myRulesStatus } from '@/features/rules/api';
 import { ApiError, recordBlockedMessage, sendRequest } from '@/lib/api';
@@ -59,6 +60,15 @@ it('sends, refreshes credits and closes after a moment', async () => {
   await act(async () => jest.advanceTimersByTime(1500));
   expect(mockRouter.back).toHaveBeenCalled();
   jest.useRealTimers();
+});
+
+it('does not mention credits after sending while the app is free', async () => {
+  mockPaidMode.paid = false;
+  send.mockResolvedValue('req-1');
+  await render(<RequestScreen />);
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'Hello!');
+  await fireEvent.press(screen.getByText('I’d like to meet'));
+  expect(await screen.findByText('Request sent.')).toBeOnTheScreen();
 });
 
 it.each([

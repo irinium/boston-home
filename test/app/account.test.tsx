@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert } from 'react-native';
+import { mockPaidMode } from '../paid-mode-mock';
 
 import { pushService } from '@/features/notifications';
 import { deleteAccount, setProfilePhoto, signedPhotoUrls, updateProfile, uploadPhoto } from '@/lib/api';
@@ -160,5 +161,13 @@ it('links to the credits screen', async () => {
   await render(<AccountScreen />);
   await fireEvent.press(screen.getByText('Buy credits'));
   expect(mockRouter.push).toHaveBeenCalledWith('/credits');
+});
+
+it('shows no credits or purchases while the app is free', async () => {
+  mockPaidMode.paid = false;
+  signIn();
+  await render(<AccountScreen />);
+  expect(screen.queryByText('Buy credits')).toBeNull();
+  expect(screen.queryByText(/^Credits/)).toBeNull();
 });
 
