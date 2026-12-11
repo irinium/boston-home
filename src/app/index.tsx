@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useNoStrayParams } from '@/hooks/use-no-stray-params';
+import { EmptyListings } from '@/features/early-days/empty-listings';
 import { mapAvailable } from '@/features/map/availability';
 import { searchListings } from '@/lib/api';
 import { activeFilterCount, useFilters } from '@/lib/filter-store';
@@ -114,7 +115,7 @@ export default function ShowcaseScreen() {
             )}
           </View>
         }
-        ListEmptyComponent={!loading && !error ? <ThemedText themeColor="textSecondary">{t('showcase.empty')}</ThemedText> : undefined}
+        ListEmptyComponent={!loading && !error ? <EmptyListings filtered={active > 0} /> : undefined}
         renderItem={({ item }) => <ListingCard item={item} />}
       />
     </Screen>
