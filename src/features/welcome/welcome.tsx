@@ -1,0 +1,121 @@
+// Welcome screen for guests (T65, docs/design-system.md): what the service is and how it works,
+// before the listings. Three step cards to swipe or pick with the dots.
+import { Image } from 'expo-image';
+import { Stack, useRouter } from 'expo-router';
+import { type ComponentRef, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, ScrollView, useColorScheme, useWindowDimensions, View } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { Button, Screen } from '@/components/ui';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+const STEPS = ['listing', 'request', 'meeting'] as const;
+const GAP = Spacing.two;
+
+export function Welcome({ onBrowse }: { onBrowse: () => void }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const theme = useTheme();
+  const scheme = useColorScheme();
+  const { width } = useWindowDimensions();
+  const cardWidth = Math.min(width, MaxContentWidth) - Spacing.three * 2;
+  const [step, setStep] = useState(0);
+  const cards = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  const show = (index: number) => {
+    setStep(index);
+    cards.current?.scrollTo({ x: index * (cardWidth + GAP), animated: true });
+  };
+  // Each card has its own colour, so the three read as a sequence.
+  const colours = [
+    { background: theme.accent, text: theme.onAccent },
+    { background: theme.backgroundElement, text: theme.text },
+    { background: theme.sage, text: theme.onAccent },
+  ];
+
+  return (
+    <Screen style={{ padding: 0 }}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <ScrollView contentContainerStyle={{ padding: Spacing.three, paddingTop: Spacing.six, gap: Spacing.four }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+          <Image
+            source={scheme === 'dark' ? require('../../../assets/images/logo-mark-light.png') : require('../../../assets/images/logo-mark.png')}
+            style={{ width: 40, height: 40 }}
+            accessibilityLabel={t('welcome.logo')}
+          />
+          <ThemedText type="cardTitle">boston home</ThemedText>
+        </View>
+        <ThemedText type="title" accessibilityRole="header">
+          {t('welcome.headline')}
+        </ThemedText>
+        <ThemedText themeColor="textSecondary">{t('welcome.intro')}</ThemedText>
+
+        <View style={{ gap: Spacing.three }} accessibilityLabel={t('welcome.stepsLabel')}>
+          <ScrollView
+            ref={cards}
+            testID="welcome-steps"
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={cardWidth + GAP}
+            decelerationRate="fast"
+            contentContainerStyle={{ gap: GAP }}
+            onMomentumScrollEnd={(e) => setStep(Math.round(e.nativeEvent.contentOffset.x / (cardWidth + GAP)))}>
+            {STEPS.map((key, i) => (
+              <View
+                key={key}
+                testID={`welcome-step-${key}`}
+                style={{
+                  width: cardWidth,
+                  minHeight: 240,
+                  borderRadius: Radius.medium,
+                  borderWidth: 1,
+                  borderColor: i === 1 ? theme.border : colours[i]!.background,
+                  backgroundColor: colours[i]!.background,
+                  padding: Spacing.four,
+                  justifyContent: 'space-between',
+                  gap: Spacing.three,
+                }}>
+                <ThemedText type="title" style={{ color: colours[i]!.text, fontSize: 56, lineHeight: 60 }}>
+                  {`0${i + 1}`}
+                </ThemedText>
+                <View style={{ gap: Spacing.one }}>
+                  <ThemedText type="heading" style={{ color: colours[i]!.text }}>
+                    {t(`welcome.steps.${key}.title`)}
+                  </ThemedText>
+                  <ThemedText style={{ color: colours[i]!.text }}>{t(`welcome.steps.${key}.text`)}</ThemedText>
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+          <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+            {STEPS.map((key, i) => (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={t('welcome.step', { n: i + 1 })}
+                accessibilityState={{ selected: step === i }}
+                onPress={() => show(i)}
+                style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <View
+                  style={{
+                    width: step === i ? 24 : 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: step === i ? theme.text : theme.border,
+                  }}
+                />
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        <View style={{ gap: Spacing.two }}>
+          <Button label={t('welcome.browse')} onPress={onBrowse} />
+          <Button variant="secondary" label={t('welcome.signIn')} onPress={() => router.push('/sign-in')} />
+        </View>
+      </ScrollView>
+    </Screen>
+  );
+}

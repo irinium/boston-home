@@ -38,6 +38,7 @@ import { safety } from './safety';
 import { showcase } from './showcase';
 import { signIn } from './sign-in';
 import { support } from './support';
+import { welcome } from './welcome';
 
 export const namespaces = {
   account,
@@ -78,6 +79,7 @@ export const namespaces = {
   showcase,
   signIn,
   support,
+  welcome,
 };
 
 type Namespaces = typeof namespaces;

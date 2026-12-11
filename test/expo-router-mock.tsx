@@ -22,8 +22,18 @@ export const useFocusEffect = (effect: () => void) => {
 };
 export const Link = ({ children }: { children: ReactNode }) => children;
 
-type ScreenOptions = { headerLeft?: () => ReactNode; headerRight?: () => ReactNode };
+type ScreenOptions = { headerLeft?: () => ReactNode; headerRight?: () => ReactNode; headerShown?: boolean };
+// Screen options merge like navigation.setOptions: what one screen hides stays hidden until another sets it back.
+let stackOptions: ScreenOptions = {};
+export const mockStackOptions = () => stackOptions;
+export const resetStackOptions = () => {
+  stackOptions = {};
+};
+function rememberOptions(options?: ScreenOptions) {
+  if (options) stackOptions = { ...stackOptions, ...options };
+}
 function Screen({ options }: { name?: string; options?: ScreenOptions }) {
+  rememberOptions(options);
   return (
     <>
       {options?.headerLeft?.()}

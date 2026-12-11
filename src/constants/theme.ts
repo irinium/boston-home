@@ -1,5 +1,6 @@
 /**
- * "A woman is a shelter for a woman" (zhinka zhintsi prytulok): a warm, calm, safe palette: warm beige, muted sage, terracotta accent.
+ * Design system "Editorial" (T65, docs/design-system.md): warm white paper, near-black ink, one
+ * quiet green for selection, Literata headings over Inter text, large photos and rounded pills.
  */
 
 import '@/global.css';
@@ -8,32 +9,41 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#2F2A26',
-    textSecondary: '#6E655D',
-    background: '#FAF6F0',
-    backgroundElement: '#F1E9DE',
-    backgroundSelected: '#E6DACA',
-    accent: '#C4714F',
-    onAccent: '#FFFFFF',
-    sage: '#8FA58C',
-    border: '#E2D6C6',
+    text: '#1B1B1B',
+    textSecondary: '#5D564F',
+    background: '#F7F5F2',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#F0ECE6',
+    accent: '#1B1B1B',
+    onAccent: '#F7F5F2',
+    sage: '#4F6F5A',
+    border: '#E4DED6',
     danger: '#B3261E',
   },
   dark: {
-    text: '#F3ECE4',
-    textSecondary: '#BDB2A6',
-    background: '#1E1B18',
-    backgroundElement: '#2A2622',
-    backgroundSelected: '#3A342E',
-    accent: '#E0906E',
-    onAccent: '#1E1B18',
-    sage: '#A7BCA3',
-    border: '#3A342E',
+    text: '#F4F1EC',
+    textSecondary: '#B9B3AC',
+    background: '#151413',
+    backgroundElement: '#211F1D',
+    backgroundSelected: '#2E2B28',
+    accent: '#F4F1EC',
+    onAccent: '#151413',
+    sage: '#9CC0A6',
+    border: '#35312D',
     danger: '#F2B8B5',
   },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+/** Loaded in the root layout from @expo-google-fonts; the same names on iOS, Android and web. */
+export const FontFaces = {
+  display: 'Literata_600SemiBold',
+  displayMedium: 'Literata_500Medium',
+  body: 'Inter_400Regular',
+  bodyMedium: 'Inter_500Medium',
+  bodySemiBold: 'Inter_600SemiBold',
+} as const;
 
 export const Fonts = Platform.select({
   ios: { sans: 'system-ui', serif: 'ui-serif', rounded: 'ui-rounded', mono: 'ui-monospace' },
@@ -56,6 +66,7 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const Radius = { small: 10, medium: 16, large: 24 } as const;
+/** `pill` for buttons and chips; `medium` for cards and photos. */
+export const Radius = { small: 10, medium: 14, large: 24, pill: 999 } as const;
 
 export const MaxContentWidth = 800;
