@@ -347,7 +347,7 @@ describe('photo review', () => {
     expect(await screen.findByText('Profile photo')).toBeInTheDocument();
     expect(screen.getByText('Checking for duplicates')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Approve' }));
-    expect(await screen.findByText('No photos waiting.')).toBeInTheDocument();
+    expect(await screen.findByText('No photos to check.')).toBeInTheDocument();
     expect(photoGateway.decisions).toEqual([{ id: 'p1', approve: true, reason: '' }]);
   });
 

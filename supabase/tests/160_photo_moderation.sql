@@ -204,6 +204,27 @@ select t.ok((select status = 'rejected' from public.photo_reviews where id = (se
   'and it is removed from her listing');
 select t.ok(t.err('authenticated', $q$ select public.admin_decide_photo((select id from pr2), true) $q$)
   like '%photo_not_pending%', 'a rejected photo stays rejected');
+-- A reported member's photo approved at upload is in the queue while the report is open.
+select t.as_user('00000000-0000-0000-0000-000000000002');
+select t.err('authenticated', $q$ insert into storage.objects (bucket_id, name) values ('profile-photos', '00000000-0000-0000-0000-000000000002/face2.jpg') $q$);
+reset role;
+create temp table pr3 as select id from public.photo_reviews where path = '00000000-0000-0000-0000-000000000002/face2.jpg';
+grant select on pr3 to authenticated;
+select t.as_user('00000000-0000-0000-0000-000000000010');
+set role authenticated;
+select t.ok(not exists (select 1 from public.admin_photo_queue() where id = (select id from pr3)),
+  'a photo approved at upload is not in the queue without a reason');
+reset role;
+insert into public.reports (reporter_id, reported_id, reason, details)
+  values ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002', 'inappropriate', 'test');
+set role authenticated;
+select t.ok(exists (select 1 from public.admin_photo_queue() where id = (select id from pr3)),
+  'it is in the queue while its owner has an open report');
+reset role;
+delete from public.reports where reported_id = '00000000-0000-0000-0000-000000000002' and details = 'test';
+-- the report also raised a behaviour signal; later files count signals from a clean state
+delete from public.behaviour_signals where user_id = '00000000-0000-0000-0000-000000000002' and kind = 'reports';
+
 -- The copy linked the two test accounts; later files count the link queue from a clean state.
 delete from public.account_links where kind = 'same_photo'
   and user_a = '00000000-0000-0000-0000-000000000001' and user_b = '00000000-0000-0000-0000-000000000003';
