@@ -1,5 +1,5 @@
 // Welcome screen for guests (T65, docs/design-system.md): what the service is and how it works,
-// before the listings. Three step cards to swipe or pick with the dots.
+// before the listings. Three step cards, each with a photo, to swipe or pick with the dots.
 import { Image } from 'expo-image';
 import { Stack, useRouter } from 'expo-router';
 import { type ComponentRef, useRef, useState } from 'react';
@@ -12,6 +12,13 @@ import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const STEPS = ['listing', 'request', 'meeting'] as const;
+// Photos stored in assets/images and bundled into the app; nothing is loaded from the internet.
+const PHOTOS = {
+  listing: require('../../../assets/images/welcome-listing.jpg'),
+  request: require('../../../assets/images/welcome-request.jpg'),
+  meeting: require('../../../assets/images/welcome-meeting.jpg'),
+} as const;
+const PHOTO_HEIGHT = 180;
 const GAP = Spacing.two;
 
 export function Welcome({ onBrowse }: { onBrowse: () => void }) {
@@ -68,19 +75,20 @@ export function Welcome({ onBrowse }: { onBrowse: () => void }) {
                 testID={`welcome-step-${key}`}
                 style={{
                   width: cardWidth,
-                  minHeight: 240,
                   borderRadius: Radius.medium,
                   borderWidth: 1,
                   borderColor: i === 1 ? theme.border : colours[i]!.background,
                   backgroundColor: colours[i]!.background,
-                  padding: Spacing.four,
-                  justifyContent: 'space-between',
-                  gap: Spacing.three,
+                  overflow: 'hidden',
                 }}>
-                <ThemedText type="title" style={{ color: colours[i]!.text, fontSize: 56, lineHeight: 60 }}>
-                  {`0${i + 1}`}
-                </ThemedText>
-                <View style={{ gap: Spacing.one }}>
+                <Image
+                  testID={`welcome-photo-${key}`}
+                  source={PHOTOS[key]}
+                  contentFit="cover"
+                  style={{ width: '100%', height: PHOTO_HEIGHT }}
+                  accessible={false}
+                />
+                <View style={{ gap: Spacing.one, padding: Spacing.four }}>
                   <ThemedText type="heading" style={{ color: colours[i]!.text }}>
                     {t(`welcome.steps.${key}.title`)}
                   </ThemedText>
