@@ -21,7 +21,8 @@ beforeEach(() => {
 it('applies every kind of filter and closes', async () => {
   locate.mockResolvedValue({ lat: 50.45, lng: 30.52 });
   await render(<FiltersScreen />);
-  await fireEvent.changeText(screen.getByLabelText(/Country/), 'ua');
+  await fireEvent.changeText(screen.getByLabelText('Country'), 'ua');
+  await fireEvent.press(screen.getByText('Ukraine'));
   await fireEvent(screen.getByLabelText('Near me'), 'valueChange', true);
   await fireEvent.press(await screen.findByText('50 km'));
   await fireEvent.press(screen.getByText('Nearest'));
@@ -52,10 +53,10 @@ it('applies every kind of filter and closes', async () => {
   expect(mockRouter.back).toHaveBeenCalled();
 });
 
-it('drops a half-typed country and switches off "near me" with its sort', async () => {
+it('ignores a half-typed country and switches off "near me" with its sort', async () => {
   filterStore.set({ lat: 1, lng: 2, radiusKm: 25, sort: 'nearest', hasChildren: true });
   await render(<FiltersScreen />);
-  await fireEvent.changeText(screen.getByLabelText(/Country/), 'u');
+  await fireEvent.changeText(screen.getByLabelText('Country'), 'u');
   await fireEvent.press(screen.getByText('25 km'));
   await fireEvent(screen.getByLabelText('Near me'), 'valueChange', false);
   expect(screen.queryByText('Nearest')).toBeNull();

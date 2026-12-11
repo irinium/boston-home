@@ -9,7 +9,7 @@ export const showcase = messages({
     withChildren: 'З дітьми',
     noPets: 'Без тварин',
     noSmoking: 'Не курить',
-    country: 'Країна (код, напр. UA, PL)',
+    country: 'Країна',
   },
   en: {
     title: 'Listings',
@@ -19,6 +19,6 @@ export const showcase = messages({
     withChildren: 'With children',
     noPets: 'No pets',
     noSmoking: 'Non-smoker',
-    country: 'Country (code, e.g. UA, PL)',
+    country: 'Country',
   },
 });
