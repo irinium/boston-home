@@ -34,7 +34,13 @@ function Screen({ options }: { name?: string; options?: ScreenOptions }) {
 function Protected({ children, guard }: { children: ReactNode; guard: boolean }) {
   return guard ? children : null;
 }
-export const Stack = Object.assign(({ children }: { children: ReactNode }) => children, { Screen, Protected });
+/** The `screenOptions` the last rendered Stack received. */
+export let lastStackScreenOptions: Record<string, unknown> | undefined;
+function StackView({ children, screenOptions }: { children: ReactNode; screenOptions?: Record<string, unknown> }) {
+  lastStackScreenOptions = screenOptions;
+  return children;
+}
+export const Stack = Object.assign(StackView, { Screen, Protected });
 export const ThemeProvider = ({ children }: { children: ReactNode }) => children;
 export const DarkTheme = { colors: {} };
 export const DefaultTheme = { colors: {} };
