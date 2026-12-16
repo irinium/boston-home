@@ -16,6 +16,7 @@ import {
   FIELD_OF,
   firstErrorField,
   listingErrors,
+  previewDraftStore,
   saveError,
   useDraftAutosave,
   type EditorField,
@@ -193,6 +194,12 @@ export default function EditorScreen() {
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Shows the form as it is now, saved or not, the way other members would see it. */
+  const openPreview = () => {
+    previewDraftStore.set(draft);
+    router.push('/listing-preview');
   };
 
   const section = (field: EditorField, children: ReactNode) => (
@@ -419,6 +426,7 @@ export default function EditorScreen() {
           )}
         {firstErrorField(errors) && <ThemedText themeColor="danger">{t('editor.errors.fixFields')}</ThemedText>}
         <Button label={active ? t('common.save') : t('editor.publish')} onPress={publish} disabled={busy} />
+        <Button label={t('listingPreview.open')} variant="secondary" onPress={openPreview} />
         {active && <Button label={t('editor.pause')} variant="danger" onPress={pause} disabled={busy} />}
         {formError && (
           <ThemedText themeColor="danger">{t(formError === 'generic' ? 'common.error' : `editor.errors.${formError}`)}</ThemedText>
