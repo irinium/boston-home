@@ -5,7 +5,7 @@ import { previewDraftStore } from '@/features/listing-editor';
 import { signedPhotoUrls } from '@/lib/api';
 import { EMPTY_DRAFT } from '@/lib/draft';
 
-import { signIn } from '../auth-mock';
+import { ME, signIn } from '../auth-mock';
 import { mockRouter } from '../expo-router-mock';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 it('shows the unsaved draft as a search card and a listing page, marked as a preview', async () => {
-  previewDraftStore.set(draft);
+  previewDraftStore.set(ME, draft);
   await render(<ListingPreviewScreen />);
   expect(screen.getByText('Preview')).toBeOnTheScreen();
   expect(screen.getByText(/how other members see your listing/)).toBeOnTheScreen();
@@ -54,7 +54,7 @@ it('shows the unsaved draft as a search card and a listing page, marked as a pre
 });
 
 it('is read-only: the request button is disabled, report and block are absent, nothing links', async () => {
-  previewDraftStore.set({ ...draft, photo_paths: [] });
+  previewDraftStore.set(ME, { ...draft, photo_paths: [] });
   await render(<ListingPreviewScreen />);
   const request = screen.getByRole('button', { name: 'I’d like to meet' });
   expect(request).toBeDisabled();
@@ -67,7 +67,7 @@ it('is read-only: the request button is disabled, report and block are absent, n
 
 it('still shows the listing when photos cannot be signed', async () => {
   signed.mockRejectedValue(new Error('offline'));
-  previewDraftStore.set(draft);
+  previewDraftStore.set(ME, draft);
   await render(<ListingPreviewScreen />);
   await waitFor(() => expect(signed).toHaveBeenCalled());
   expect(screen.getAllByText('A calm home')).toHaveLength(2);
@@ -82,7 +82,14 @@ it('explains when there is no draft to preview', async () => {
 
 it('shows no age band when her profile has none', async () => {
   signIn({ age_band: null });
-  previewDraftStore.set({ ...draft, photo_paths: [] });
+  previewDraftStore.set(ME, { ...draft, photo_paths: [] });
   await render(<ListingPreviewScreen />);
   expect(screen.queryByText(/35–44/)).toBeNull();
+});
+
+it("does not show one account's unsaved draft to another account on the same phone", async () => {
+  previewDraftStore.set('someone-else', { ...draft, title: 'Her private draft' });
+  signIn();
+  await render(<ListingPreviewScreen />);
+  expect(screen.queryByText('Her private draft')).toBeNull();
 });

@@ -198,7 +198,7 @@ export default function EditorScreen() {
 
   /** Shows the form as it is now, saved or not, the way other members would see it. */
   const openPreview = () => {
-    previewDraftStore.set(draft);
+    previewDraftStore.set(me, draft);
     router.push('/listing-preview');
   };
 

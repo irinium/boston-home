@@ -6,7 +6,7 @@ import { previewDraftStore } from '@/features/listing-editor';
 import { myRulesStatus } from '@/features/rules/api';
 import { getMyListing, saveMyListing } from '@/lib/api';
 
-import { signIn } from '../auth-mock';
+import { ME, signIn } from '../auth-mock';
 import { mockRouter } from '../expo-router-mock';
 
 jest.mock('@/providers/auth', () => require('../auth-mock'));
@@ -29,7 +29,7 @@ it('opens the preview with the current unsaved form, without saving it', async (
   await screen.findByDisplayValue('Saved title');
   await fireEvent.changeText(screen.getByLabelText('Title'), 'Unsaved title');
   await fireEvent.press(screen.getByText('Preview'));
-  expect(previewDraftStore.get()).toMatchObject({ title: 'Unsaved title', country_code: 'IT', city: 'Roma' });
+  expect(previewDraftStore.get(ME)).toMatchObject({ title: 'Unsaved title', country_code: 'IT', city: 'Roma' });
   expect(mockRouter.push).toHaveBeenCalledWith('/listing-preview');
   expect(saveMyListing).not.toHaveBeenCalled();
 });

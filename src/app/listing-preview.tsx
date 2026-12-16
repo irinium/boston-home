@@ -19,9 +19,9 @@ const noop = () => {};
  */
 export default function ListingPreviewScreen() {
   const { t } = useTranslation();
-  const { account } = useAuth();
-  // Read once: the preview shows the form as it was when she opened it.
-  const [draft] = useState(previewDraftStore.get);
+  const { session, account } = useAuth();
+  // Read once: the preview shows the form as it was when she opened it, and only to its owner.
+  const [draft] = useState(() => previewDraftStore.get(session?.user.id));
   const item = useMemo(
     () => (draft ? previewListing(draft, { age_band: account?.age_band ?? null, languages: account?.languages ?? [] }) : null),
     [draft, account?.age_band, account?.languages],
