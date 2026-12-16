@@ -17,7 +17,10 @@ name: 02 sign in
     visible: 'Or a code by email'
     timeout: 20000
 - takeScreenshot: 02-01-sign-in
-- tapOn: 'Email'
+# The label and the input share this text; index 1 is the input itself.
+- tapOn:
+    text: 'Email'
+    index: 1
 - inputText: ${QA_EMAIL}
 - hideKeyboard
 - extendedWaitUntil:
@@ -33,7 +36,9 @@ name: 02 sign in
     timeout: 30000
 - takeScreenshot: 02-03-code-sent
 - runScript: ../scripts/otp.js
-- tapOn: 'Code from the email'
+- tapOn:
+    text: 'Code from the email'
+    index: 1
 - inputText: ${output.otp}
 - hideKeyboard
 - tapOn: 'Sign in'

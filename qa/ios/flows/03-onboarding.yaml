@@ -20,7 +20,9 @@ name: 03 onboarding
     when:
       visible: 'Name (as others will see it)'
     commands:
-      - tapOn: 'Name (as others will see it)'
+      - tapOn:
+          text: 'Name (as others will see it)'
+          index: 1
       - eraseText
       - inputText: 'QA Anna'
       - hideKeyboard

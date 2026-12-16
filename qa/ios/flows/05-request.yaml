@@ -17,7 +17,9 @@ name: 05 request
 - extendedWaitUntil:
     visible: 'Request to meet'
     timeout: 20000
-- tapOn: 'A few words about you (no contact details, up to 300 characters)'
+- tapOn:
+    text: 'A few words about you (no contact details, up to 300 characters)'
+    index: 1
 - inputText: 'Hello! Automated QA request, please ignore.'
 - hideKeyboard
 - takeScreenshot: 05-02-request-form
