@@ -21,7 +21,9 @@ name: 05 request
     text: 'A few words about you (no contact details, up to 300 characters)'
     index: 1
 - inputText: 'Hello! Automated QA request, please ignore.'
-- hideKeyboard
+- tapOn:
+    text: 'A few words about you (no contact details, up to 300 characters)'
+    index: 0
 - takeScreenshot: 05-02-request-form
 - tapOn: 'I’d like to meet'
 - waitForAnimationToEnd:

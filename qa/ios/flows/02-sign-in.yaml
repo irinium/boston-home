@@ -22,7 +22,8 @@ name: 02 sign in
     text: 'Email'
     index: 1
 - inputText: ${QA_EMAIL}
-- hideKeyboard
+# Maestro's hideKeyboard does not work here; tapping plain text closes the keyboard, as a person would.
+- tapOn: 'Or a code by email'
 - extendedWaitUntil:
     visible:
       id: captcha
@@ -40,7 +41,9 @@ name: 02 sign in
     text: 'Code from the email'
     index: 1
 - inputText: ${output.otp}
-- hideKeyboard
+- tapOn:
+    text: 'Code from the email'
+    index: 0
 - tapOn: 'Sign in'
 - waitForAnimationToEnd:
     timeout: 10000

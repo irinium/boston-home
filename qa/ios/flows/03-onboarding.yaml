@@ -25,7 +25,9 @@ name: 03 onboarding
           index: 1
       - eraseText
       - inputText: 'QA Anna'
-      - hideKeyboard
+      - tapOn:
+          text: 'Name (as others will see it)'
+          index: 0
       - tapOn:
           text: 'Save'
           optional: true

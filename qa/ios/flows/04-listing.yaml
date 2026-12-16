@@ -26,7 +26,9 @@ name: 04 my listing
     index: 1
 - eraseText
 - inputText: 'Someone tidy and kind.'
-- hideKeyboard
+- tapOn:
+    text: 'Who I’m looking for, my conditions'
+    index: 0
 - tapOn:
     text: 'Country'
     index: 1
@@ -37,7 +39,9 @@ name: 04 my listing
     index: 1
 - eraseText
 - inputText: 'Warsaw'
-- hideKeyboard
+- tapOn:
+    text: 'City'
+    index: 0
 - takeScreenshot: 04-02-filled
 - scrollUntilVisible:
     element: 'Save draft'
