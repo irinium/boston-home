@@ -1,0 +1,42 @@
+# Sign in with an email code; the code comes from the test project's admin API (scripts/otp.js).
+appId: app.bostonhome
+name: 02 sign in
+---
+- launchApp
+- runFlow:
+    when:
+      visible: 'Browse listings'
+    commands:
+      - tapOn: 'Sign in'
+- runFlow:
+    when:
+      notVisible: 'Or a code by email'
+    commands:
+      - tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Or a code by email'
+    timeout: 20000
+- takeScreenshot: 02-01-sign-in
+- tapOn: 'Email'
+- inputText: ${QA_EMAIL}
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: captcha
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 02-02-captcha
+- tapOn: 'Send code'
+- extendedWaitUntil:
+    visible: 'Code from the email'
+    timeout: 30000
+- takeScreenshot: 02-03-code-sent
+- runScript: ../scripts/otp.js
+- tapOn: 'Code from the email'
+- inputText: ${output.otp}
+- hideKeyboard
+- tapOn: 'Sign in'
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: 02-04-signed-in

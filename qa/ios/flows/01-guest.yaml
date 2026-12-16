@@ -1,0 +1,36 @@
+# A guest: welcome screen with its three photo cards, the listings, filters, a listing.
+appId: app.bostonhome
+name: 01 guest
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'A shared home starts with a conversation.'
+    timeout: 30000
+- takeScreenshot: 01-01-welcome
+- assertVisible:
+    id: welcome-photo-listing
+- swipe:
+    from:
+      id: welcome-steps
+    direction: LEFT
+- takeScreenshot: 01-02-welcome-step-2
+- swipe:
+    from:
+      id: welcome-steps
+    direction: LEFT
+- takeScreenshot: 01-03-welcome-step-3
+- tapOn: 'Browse listings'
+- extendedWaitUntil:
+    visible:
+      id: listings
+    timeout: 30000
+- takeScreenshot: 01-04-listings
+- tapOn: 'Filters'
+- takeScreenshot: 01-05-filters
+- tapOn: 'Reset'
+- tapOn: 'Show'
+- tapOn:
+    id: listings
+    index: 0
+- takeScreenshot: 01-06-listing-or-first-card

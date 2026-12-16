@@ -1,0 +1,35 @@
+# Write to another member: open a listing, send a request, see it under Sent.
+appId: app.bostonhome
+name: 05 request
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: listings
+    timeout: 30000
+- tapOn:
+    id: listings
+    index: 0
+- takeScreenshot: 05-01-listing
+- scrollUntilVisible:
+    element: 'I’d like to meet'
+- tapOn: 'I’d like to meet'
+- extendedWaitUntil:
+    visible: 'Request to meet'
+    timeout: 20000
+- tapOn: 'A few words about you (no contact details, up to 300 characters)'
+- inputText: 'Hello! Automated QA request, please ignore.'
+- hideKeyboard
+- takeScreenshot: 05-02-request-form
+- tapOn: 'I’d like to meet'
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 05-03-request-result
+- back
+- tapOn:
+    text: 'Requests'
+    optional: true
+- tapOn:
+    text: 'Sent'
+    optional: true
+- takeScreenshot: 05-04-sent-requests

@@ -11,3 +11,21 @@ sh scripts/testflight.sh
 The build number increases on every build (`autoIncrement`, `appVersionSource: remote`). When Apple has processed the build, add testers under TestFlight → Internal Testing in App Store Connect; they install it from the TestFlight app.
 
 Pushes reach a TestFlight build only after the `notify` function is set up on the test project (docs/push-notifications.md).
+
+## When the EAS Free plan has no iOS builds left
+
+The Free plan includes a few cloud iOS builds a month. Without them, build on a GitHub macOS runner instead (free for this public repository); the `iOS build` workflow (`.github/workflows/ios-build.yml`) runs `eas build --local` with the same profile, the signing credentials stored on EAS and the remote build number.
+
+One-time setup: create an Expo access token (expo.dev → Account settings → Access tokens), copy it, and store it in the `ios-build` environment:
+
+```bash
+gh api -X PUT repos/irinium/boston-home/environments/ios-build >/dev/null && pbpaste | gh secret set EXPO_TOKEN --env ios-build -R irinium/boston-home
+```
+
+Each build: start the workflow, download the `.ipa` when it finishes (the artifact is kept 3 days) and submit it from a clone of the repository:
+
+```bash
+gh workflow run ios-build.yml -R irinium/boston-home -f profile=testflight
+gh run download <run id> -R irinium/boston-home -n ios-ipa -D /tmp/boston-ipa
+npx eas-cli@latest submit -p ios --profile testflight --path /tmp/boston-ipa/boston-home.ipa
+```

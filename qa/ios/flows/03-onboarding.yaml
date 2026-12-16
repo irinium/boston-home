@@ -1,0 +1,30 @@
+# First steps of a new member: community rules, then her profile.
+appId: app.bostonhome
+name: 03 onboarding
+---
+- launchApp
+- runFlow:
+    when:
+      visible: 'Community rules'
+    commands:
+      - takeScreenshot: 03-01-rules
+      - tapOn: 'I confirm that I am 18 or older'
+      - tapOn: 'I accept the community rules'
+      - tapOn: 'Accept and continue'
+- takeScreenshot: 03-02-after-rules
+- tapOn:
+    text: 'My profile'
+    optional: true
+- takeScreenshot: 03-03-profile
+- runFlow:
+    when:
+      visible: 'Name (as others will see it)'
+    commands:
+      - tapOn: 'Name (as others will see it)'
+      - eraseText
+      - inputText: 'QA Anna'
+      - hideKeyboard
+      - tapOn:
+          text: 'Save'
+          optional: true
+      - takeScreenshot: 03-04-profile-saved
