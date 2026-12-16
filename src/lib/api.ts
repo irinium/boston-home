@@ -160,6 +160,32 @@ export async function saveMyListing(me: string, draft: ListingDraft, status: Exc
 }
 
 /**
+ * Stores her unsaved changes without ever changing the listing's status: it updates her row only
+ * while it is a draft or paused (in one statement, so it cannot race a Publish or a Pause), and
+ * creates a draft only when she has no listing yet. An active or hidden listing is left untouched.
+ */
+export async function autosaveMyListing(me: string, draft: ListingDraft): Promise<void> {
+  const fields = {
+    ...draft,
+    country_code: draft.country_code.toUpperCase(),
+    target_country_code: draft.target_country_code?.trim().toUpperCase() || null,
+    target_city: draft.target_city?.trim() || null,
+  };
+  const updated = await supabase
+    .from('listings')
+    .update(fields)
+    .eq('owner_id', me)
+    .in('status', ['draft', 'paused'])
+    .select('id');
+  fail(updated.error);
+  if ((updated.data ?? []).length > 0) return;
+  const inserted = await supabase.from('listings').insert({ owner_id: me, ...fields, status: 'draft' });
+  // She already has a listing that is active or hidden (or another save just created it): keep it as it is.
+  if (inserted.error?.code === '23505') return;
+  fail(inserted.error);
+}
+
+/**
  * Pauses the owner's active listing. The database then declines its open requests, refunds
  * the senders and cancels meetings booked through them (`end_requests_when_listing_inactive`).
  */

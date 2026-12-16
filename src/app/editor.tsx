@@ -24,7 +24,7 @@ import {
   type FormErrorKey,
 } from '@/features/listing-editor';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
-import { getMyListing, pauseMyListing, saveMyListing, uploadPhoto } from '@/lib/api';
+import { autosaveMyListing, getMyListing, pauseMyListing, saveMyListing, uploadPhoto } from '@/lib/api';
 import { roughLocation } from '@/lib/location';
 import {
   ALCOHOL,
@@ -71,8 +71,9 @@ export default function EditorScreen() {
   const consent = useListingConsent();
   const scroll = useRef<FormScrollRef>(null);
   const positions = useRef<Partial<Record<EditorField, number>>>({});
-  const autosave = useDraftAutosave(draft, status, async (value, keep) => {
-    await saveMyListing(me, value, keep);
+  const autosave = useDraftAutosave(draft, status, async (value) => {
+    // Never changes the status, so it cannot unpublish a listing a Publish still in flight made active.
+    await autosaveMyListing(me, value);
     await refreshAccount();
   });
   const { markSaved } = autosave;

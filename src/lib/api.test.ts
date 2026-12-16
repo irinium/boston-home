@@ -22,6 +22,7 @@ import {
   myRequests,
   report,
   respondToRequest,
+  autosaveMyListing,
   saveMyListing,
   searchListings,
   recordBlockedMessage,
@@ -235,6 +236,32 @@ describe('listing and photos', () => {
     await expect(saveMyListing('me', EMPTY_DRAFT, 'active')).rejects.toThrow('no photo');
     from.mockReturnValueOnce(query({ data: null, error: { message: 'offline' } }));
     await expect(saveMyListing('me', EMPTY_DRAFT, 'active')).rejects.toThrow('offline');
+  });
+
+  it('autosaveMyListing updates only a draft or paused listing and never sets the status', async () => {
+    const q = query({ data: [{ id: 'l1' }], error: null });
+    from.mockReturnValue(q);
+    await autosaveMyListing('me', { ...EMPTY_DRAFT, title: 't', country_code: 'it', city: 'Roma' });
+    expect(q.update.mock.calls[0][0]).not.toHaveProperty('status');
+    expect(q.update).toHaveBeenCalledWith(expect.objectContaining({ country_code: 'IT' }));
+    expect(q.eq).toHaveBeenCalledWith('owner_id', 'me');
+    expect(q.in).toHaveBeenCalledWith('status', ['draft', 'paused']);
+    expect(q.insert).not.toHaveBeenCalled();
+  });
+
+  it('autosaveMyListing creates a draft only when she has no listing, and leaves an active one alone', async () => {
+    const none = query({ data: [], error: null });
+    const created = query({ error: null });
+    from.mockReturnValueOnce(none).mockReturnValueOnce(created);
+    await autosaveMyListing('me', { ...EMPTY_DRAFT, title: 't', country_code: 'ua' });
+    expect(created.insert).toHaveBeenCalledWith(expect.objectContaining({ owner_id: 'me', status: 'draft' }));
+    const activeRow = query({ data: [], error: null });
+    const clash = query({ error: { code: '23505', message: 'duplicate key' } });
+    from.mockReturnValueOnce(activeRow).mockReturnValueOnce(clash);
+    await expect(autosaveMyListing('me', EMPTY_DRAFT)).resolves.toBeUndefined();
+    expect(from).toHaveBeenCalledTimes(4);
+    from.mockReturnValueOnce(query({ data: null, error: { message: 'offline' } }));
+    await expect(autosaveMyListing('me', EMPTY_DRAFT)).rejects.toThrow('offline');
   });
 
   it('uploadPhoto re-encodes and uploads into the user folder', async () => {

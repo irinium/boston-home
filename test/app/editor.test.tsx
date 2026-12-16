@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { mockPaidMode } from '../paid-mode-mock';
@@ -6,7 +6,7 @@ import { mockPaidMode } from '../paid-mode-mock';
 import EditorScreen from '@/app/editor';
 import { giveListingConsent, myListingConsent } from '@/features/consent/api';
 import { myRulesStatus } from '@/features/rules/api';
-import { getMyListing, pauseMyListing, saveMyListing, uploadPhoto } from '@/lib/api';
+import { autosaveMyListing, getMyListing, pauseMyListing, saveMyListing, uploadPhoto } from '@/lib/api';
 import { roughLocation } from '@/lib/location';
 
 import { ME, mockAuth, signIn } from '../auth-mock';
@@ -398,9 +398,28 @@ describe('automatic draft on leaving', () => {
     await waitFor(() => expect(getMyListing).toHaveBeenCalled());
     await fillRequired();
     await unmount();
-    await waitFor(() => expect(saveMyListing).toHaveBeenCalledWith(ME, expect.objectContaining({ title: 'A calm home' }), 'draft'));
+    await waitFor(() => expect(autosaveMyListing).toHaveBeenCalledWith(ME, expect.objectContaining({ title: 'A calm home' })));
     await waitFor(() => expect(mockAuth.refreshAccount).toHaveBeenCalled());
-    expect(saveMyListing).toHaveBeenCalledTimes(1);
+    expect(autosaveMyListing).toHaveBeenCalledTimes(1);
+    expect(saveMyListing).not.toHaveBeenCalled();
+  });
+
+  it('saves when the app goes to the background, once per change', async () => {
+    const listeners: ((state: string) => void)[] = [];
+    const original = AppState.addEventListener;
+    AppState.addEventListener = ((_type: string, listener: (state: string) => void) => {
+      listeners.push(listener);
+      return { remove: () => {} };
+    }) as unknown as typeof AppState.addEventListener;
+    const { unmount } = await render(<EditorScreen />);
+    await waitFor(() => expect(getMyListing).toHaveBeenCalled());
+    await fillRequired();
+    await act(async () => listeners.forEach((l) => l('background')));
+    await waitFor(() => expect(autosaveMyListing).toHaveBeenCalledWith(ME, expect.objectContaining({ title: 'A calm home' })));
+    await unmount();
+    await act(async () => {});
+    expect(autosaveMyListing).toHaveBeenCalledTimes(1);
+    AppState.addEventListener = original;
   });
 
   it('keeps a paused listing paused', async () => {
@@ -408,7 +427,8 @@ describe('automatic draft on leaving', () => {
     const { unmount } = await render(<EditorScreen />);
     await fireEvent.changeText(await screen.findByDisplayValue('Mine'), 'Mine, edited');
     await unmount();
-    await waitFor(() => expect(saveMyListing).toHaveBeenCalledWith(ME, expect.objectContaining({ title: 'Mine, edited' }), 'paused'));
+    await waitFor(() => expect(autosaveMyListing).toHaveBeenCalledWith(ME, expect.objectContaining({ title: 'Mine, edited' })));
+    expect(saveMyListing).not.toHaveBeenCalled();
   });
 
   it('saves nothing for an untouched form, an unchanged draft or an incomplete one', async () => {
@@ -427,7 +447,7 @@ describe('automatic draft on leaving', () => {
     await fireEvent.changeText(screen.getByLabelText('Title'), 'Only a title');
     await view.unmount();
     await act(async () => {});
-    expect(saveMyListing).not.toHaveBeenCalled();
+    expect(autosaveMyListing).not.toHaveBeenCalled();
   });
 
   it('never saves an active listing as a draft, nor after publishing or pausing', async () => {
@@ -436,7 +456,7 @@ describe('automatic draft on leaving', () => {
     await fireEvent.changeText(await screen.findByDisplayValue('Mine'), 'Mine, edited');
     await view.unmount();
     await act(async () => {});
-    expect(saveMyListing).not.toHaveBeenCalled();
+    expect(autosaveMyListing).not.toHaveBeenCalled();
 
     (getMyListing as jest.Mock).mockResolvedValue(null);
     view = await render(<EditorScreen />);
@@ -447,6 +467,7 @@ describe('automatic draft on leaving', () => {
     await act(async () => {});
     expect(saveMyListing).toHaveBeenCalledTimes(1);
     expect(saveMyListing).toHaveBeenCalledWith(ME, expect.anything(), 'active');
+    expect(autosaveMyListing).not.toHaveBeenCalled();
   });
 
   it('saves nothing when her listing could not be loaded, and a failed save does not stop her leaving', async () => {
@@ -455,14 +476,14 @@ describe('automatic draft on leaving', () => {
     await fillRequired();
     await view.unmount();
     await act(async () => {});
-    expect(saveMyListing).not.toHaveBeenCalled();
+    expect(autosaveMyListing).not.toHaveBeenCalled();
 
-    save.mockRejectedValueOnce(new Error('offline'));
+    (autosaveMyListing as jest.Mock).mockRejectedValueOnce(new Error('offline'));
     view = await render(<EditorScreen />);
     await waitFor(() => expect(getMyListing).toHaveBeenCalledTimes(2));
     await fillRequired();
     await view.unmount();
-    await waitFor(() => expect(saveMyListing).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(autosaveMyListing).toHaveBeenCalledTimes(1));
     expect(mockAuth.refreshAccount).not.toHaveBeenCalled();
   });
 });
