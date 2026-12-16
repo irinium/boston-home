@@ -1,7 +1,8 @@
+import type { ComponentRef, Ref } from 'react';
 import {
   Platform, Pressable, ScrollView, type ScrollViewProps, StyleSheet, TextInput, type TextInputProps, View, type ViewProps,
 } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -27,16 +28,19 @@ const FORM_BUTTON_ROOM = 96;
  * the keyboard) it scrolls the focused field above the keyboard with room for the button under
  * it, and a tap on a button works while the keyboard is open. The web needs none of this.
  */
-export function FormScroll({ children, ...rest }: ScrollViewProps) {
+/** What a screen can do with its form: scroll it, e.g. to the first field with an error. */
+export type FormScrollRef = ComponentRef<typeof ScrollView>;
+
+export function FormScroll({ children, ref, ...rest }: ScrollViewProps & { ref?: Ref<FormScrollRef> }) {
   if (Platform.OS === 'web') {
     return (
-      <ScrollView keyboardShouldPersistTaps="handled" {...rest}>
+      <ScrollView ref={ref} keyboardShouldPersistTaps="handled" {...rest}>
         {children}
       </ScrollView>
     );
   }
   return (
-    <KeyboardAwareScrollView bottomOffset={FORM_BUTTON_ROOM} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" {...rest}>
+    <KeyboardAwareScrollView ref={ref as Ref<KeyboardAwareScrollViewRef>} bottomOffset={FORM_BUTTON_ROOM} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" {...rest}>
       {children}
     </KeyboardAwareScrollView>
   );

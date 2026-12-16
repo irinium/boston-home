@@ -203,14 +203,14 @@ describe('listing and photos', () => {
     const q = query({ data: [{ id: 'l1' }], error: null });
     from.mockReturnValue(q);
     const draft = { ...EMPTY_DRAFT, title: 't', country_code: 'it', city: 'Roma' };
-    await saveMyListing('me', draft, true);
+    await saveMyListing('me', draft, 'active');
     expect(q.update).toHaveBeenCalledWith(expect.objectContaining({ country_code: 'IT', status: 'active' }));
     expect(q.update.mock.calls[0][0]).not.toHaveProperty('owner_id');
     expect(q.update.mock.calls[0][0]).toMatchObject({ target_country_code: null, target_city: null });
     expect(q.eq).toHaveBeenCalledWith('owner_id', 'me');
     expect(q.insert).not.toHaveBeenCalled();
     expect(q.upsert).not.toHaveBeenCalled();
-    await saveMyListing('me', { ...draft, target_country_code: ' pl', target_city: ' Kraków ' }, false);
+    await saveMyListing('me', { ...draft, target_country_code: ' pl', target_city: ' Kraków ' }, 'draft');
     expect(q.update).toHaveBeenLastCalledWith(
       expect.objectContaining({ status: 'draft', target_country_code: 'PL', target_city: 'Kraków' }),
     );
@@ -220,7 +220,7 @@ describe('listing and photos', () => {
     const none = query({ data: [], error: null });
     const created = query({ error: null });
     from.mockReturnValueOnce(none).mockReturnValueOnce(created);
-    await saveMyListing('me', { ...EMPTY_DRAFT, title: 't', country_code: 'ua' }, true);
+    await saveMyListing('me', { ...EMPTY_DRAFT, title: 't', country_code: 'ua' }, 'active');
     expect(created.insert).toHaveBeenCalledWith(expect.objectContaining({ owner_id: 'me', country_code: 'UA', status: 'active' }));
   });
 
@@ -229,12 +229,12 @@ describe('listing and photos', () => {
     const clash = query({ error: { code: '23505', message: 'duplicate key' } });
     const retry = query({ data: [{ id: 'l1' }], error: null });
     from.mockReturnValueOnce(none).mockReturnValueOnce(clash).mockReturnValueOnce(retry);
-    await saveMyListing('me', EMPTY_DRAFT, false);
+    await saveMyListing('me', EMPTY_DRAFT, 'draft');
     expect(retry.update).toHaveBeenCalled();
     from.mockReturnValueOnce(query({ data: [], error: null })).mockReturnValueOnce(query({ error: { code: '23514', message: 'no photo' } }));
-    await expect(saveMyListing('me', EMPTY_DRAFT, true)).rejects.toThrow('no photo');
+    await expect(saveMyListing('me', EMPTY_DRAFT, 'active')).rejects.toThrow('no photo');
     from.mockReturnValueOnce(query({ data: null, error: { message: 'offline' } }));
-    await expect(saveMyListing('me', EMPTY_DRAFT, true)).rejects.toThrow('offline');
+    await expect(saveMyListing('me', EMPTY_DRAFT, 'active')).rejects.toThrow('offline');
   });
 
   it('uploadPhoto re-encodes and uploads into the user folder', async () => {

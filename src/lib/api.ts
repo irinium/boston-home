@@ -6,6 +6,7 @@ import type {
   AvailabilitySlot,
   ConnectionRequest,
   ListingDraft,
+  ListingStatus,
   ListingSummary,
   Meeting,
   MyAccount,
@@ -133,15 +134,17 @@ export async function getMyListing(me: string) {
 /**
  * Saves her one listing: updates it, or creates it when she has none. Not an upsert: PostgREST's
  * upsert updates every column it sends, owner_id included, and members may not update owner_id
- * (init.sql grants), so the database refused every save (B46).
+ * (init.sql grants), so the database refused every save (B46). `status` is what the row gets:
+ * `active` publishes, `draft` or `paused` keeps it out of search (an automatic save on leaving the
+ * editor keeps a paused listing paused).
  */
-export async function saveMyListing(me: string, draft: ListingDraft, publish: boolean): Promise<void> {
+export async function saveMyListing(me: string, draft: ListingDraft, status: Exclude<ListingStatus, 'hidden'>): Promise<void> {
   const fields = {
     ...draft,
     country_code: draft.country_code.toUpperCase(),
     target_country_code: draft.target_country_code?.trim().toUpperCase() || null,
     target_city: draft.target_city?.trim() || null,
-    status: publish ? 'active' : 'draft',
+    status,
   };
   const update = () => supabase.from('listings').update(fields).eq('owner_id', me).select('id');
   const updated = await update();
