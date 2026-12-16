@@ -24,7 +24,7 @@ Deno.serve(withErrorReporting('photo-hash', reporter, async (req) => {
         .from('photo_reviews')
         .select('id, bucket_id, path')
         .is('phash', null)
-        .eq('status', 'pending')
+        .neq('status', 'rejected') // every photo not taken down, approved at upload since T70a
         .lt('hash_attempts', 3)
         .order('created_at')
         .limit(limit);
