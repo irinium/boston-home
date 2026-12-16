@@ -1,0 +1,22 @@
+# Switch the app to Ukrainian and back, then sign out.
+appId: app.bostonhome
+name: 06 language and sign out
+---
+- launchApp
+- tapOn:
+    text: 'My profile'
+    optional: true
+- scrollUntilVisible:
+    element: 'Українська'
+- tapOn: 'Українська'
+- waitForAnimationToEnd
+- takeScreenshot: 06-01-ukrainian
+- scrollUntilVisible:
+    element: 'English'
+- tapOn: 'English'
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: 'Sign out'
+- tapOn: 'Sign out'
+- waitForAnimationToEnd
+- takeScreenshot: 06-02-signed-out
