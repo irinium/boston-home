@@ -1,0 +1,12 @@
+# Run the flows in this order: each one starts where the previous left the app.
+flows:
+  - '*.yaml'
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01 guest
+    - 02 sign in
+    - 03 onboarding
+    - 04 my listing
+    - 05 request
+    - 06 language and sign out

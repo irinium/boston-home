@@ -1,0 +1,83 @@
+# Step-by-step QA of the iOS app in the iOS Simulator with Maestro (docs/ios-qa.md). Runs on a
+# GitHub macOS runner against the TEST Supabase project with one dedicated QA account, which is
+# deleted before and after the run. Start by hand: Actions -> QA iOS -> Run workflow.
+name: QA iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: EAS simulator build (.tar.gz) URL, from `eas build --profile simulator`
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-ios
+  cancel-in-progress: false
+
+env:
+  SUPABASE_URL: https://gfqlkrcgqvufgoknnxlm.supabase.co
+  QA_EMAIL: ${{ vars.QA_EMAIL || 'delivered@resend.dev' }}
+  MAESTRO_VERSION: 2.14.0
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 60
+    environment: qa-ios
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Delete the QA account from earlier runs
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.TEST_SUPABASE_SECRET_KEY }}
+        run: qa/ios/scripts/reset-qa-account.sh
+      - name: Download the app
+        env:
+          APP_URL: ${{ inputs.app_url }}
+        run: |
+          case "$APP_URL" in https://*expo.dev/*|https://*.expo.dev/*|https://storage.googleapis.com/*) ;; *) echo "Not an EAS artifact URL"; exit 1;; esac
+          mkdir -p app && curl -fsSL "$APP_URL" -o app.tar.gz && tar -xzf app.tar.gz -C app
+          echo "APP_PATH=$(find app -maxdepth 2 -name '*.app' | head -1)" >> "$GITHUB_ENV"
+      - name: Boot an iPhone simulator and install the app
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for r,v in sorted(d.items(), reverse=True) if "iOS" in r for x in v if x["name"].startswith("iPhone")))')
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$APP_PATH"
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Run the flows
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.TEST_SUPABASE_SECRET_KEY }}
+        run: |
+          mkdir -p qa-output
+          cd qa-output
+          maestro --device "$UDID" test ../qa/ios/flows \
+            --env QA_EMAIL="$QA_EMAIL" --env SUPABASE_URL="$SUPABASE_URL" --env SUPABASE_SECRET_KEY="$SUPABASE_SECRET_KEY" \
+            --format junit --output report.xml --test-output-dir debug
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo '## QA iOS'
+            echo "QA account: $QA_EMAIL"
+            echo
+            ls qa-output/*.png 2>/dev/null | sed 's#.*/#- #' || echo 'No screenshots.'
+            echo
+            [ -f qa-output/report.xml ] && grep -oE '<testcase [^>]*name="[^"]*"|<failure[^>]*message="[^"]{0,200}' qa-output/report.xml || true
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: qa-ios
+          path: qa-output
+      - name: Delete the QA account
+        if: always()
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.TEST_SUPABASE_SECRET_KEY }}
+        run: qa/ios/scripts/reset-qa-account.sh
