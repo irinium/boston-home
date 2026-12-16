@@ -32,3 +32,15 @@ it('says so when the choice cannot be remembered', async () => {
   });
   expect(screen.getByText(/could not be remembered/)).toBeOnTheScreen();
 });
+
+it('shows only the chips inline, still labelled for screen readers', async () => {
+  const save = jest.fn().mockResolvedValue(undefined);
+  await render(<LanguagePicker save={save} variant="inline" />);
+  expect(screen.getByTestId('language-inline')).toBeOnTheScreen();
+  expect(screen.queryByText('Language · Мова')).toBeNull();
+  expect(screen.getByLabelText('Language · Мова')).toBeOnTheScreen();
+  await act(async () => {
+    fireEvent.press(screen.getByText('Українська'));
+  });
+  expect(save).toHaveBeenCalledWith('uk');
+});
