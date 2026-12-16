@@ -1,0 +1,49 @@
+name: iOS build
+
+# Builds the signed iOS app (.ipa) for TestFlight on a GitHub macOS runner with `eas build --local`,
+# so a build does not use the EAS Free plan's monthly cloud builds. Signing credentials and the
+# build number stay on EAS (remote credentials, appVersionSource remote) and are read with
+# EXPO_TOKEN, which lives only in the ios-build environment. Submit the result with
+# `npx eas-cli@latest submit -p ios --profile <profile> --path <ipa>` (docs/testflight.md).
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build profile
+        type: choice
+        options: [testflight, production]
+        default: testflight
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    environment: ios-build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Use the newest Xcode on the runner
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      - name: Build the .ipa
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PROFILE: ${{ inputs.profile }}
+        run: npx --yes eas-cli@latest build --local --platform ios --profile "$PROFILE" --non-interactive --output "$RUNNER_TEMP/boston-home.ipa"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-ipa
+          path: ${{ runner.temp }}/boston-home.ipa
+          retention-days: 3
+          if-no-files-found: error
