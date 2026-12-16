@@ -108,3 +108,4 @@
 2026-12-09 #75 (B31) and #76 (B26: B32, B33, B34, B40, B42, B43) merged; legal texts stay draft: true until B35 (after B41, B44)
 2026-12-16 T82 added: move iOS builds to Xcode 27 before April 2027 (App Store Connect warning 90725)
 2026-12-16 B58 #111 (Reset in the filters header), B59 #112 (partner's pets: welcome / no / either way, migration 20270224), B53 #113 (language chips on the welcome screen), B51 #114 (sender's card on incoming requests, message of 10+ characters, migration 20270225) in review
+2026-12-16 T73 #115 in review (child age bands 0-3/4-6/7-12/13-17, filters by children's ages and most children, migration 20270226)
