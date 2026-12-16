@@ -65,6 +65,25 @@ it('tells the user when the upload fails', async () => {
   expect(alert).toHaveBeenCalledWith('Could not upload the photo. Please try again.');
 });
 
+it('puts the profile photo first, above the name and the form', async () => {
+  signIn();
+  await render(<AccountScreen />);
+  await act(async () => {});
+  const json = JSON.stringify(screen.toJSON());
+  expect(screen.getByTestId('account-avatar-photo')).toBeOnTheScreen();
+  expect(json.indexOf('account-avatar')).toBeLessThan(json.indexOf('Name'));
+});
+
+it('shows the first letter of the name until a photo is added, and tapping it picks one', async () => {
+  signIn({ photo_path: null, trusted: false, display_name: 'anna' });
+  pick.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///p.jpg' }] });
+  await render(<AccountScreen />);
+  expect(screen.queryByTestId('account-avatar-photo')).toBeNull();
+  expect(screen.getByText('A')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Profile photo' }));
+  expect(uploadPhoto).toHaveBeenCalledWith(ME, 'profile-photos', 'file:///p.jpg');
+});
+
 it('does not open the picker without a session', async () => {
   signOutState();
   await render(<AccountScreen />);

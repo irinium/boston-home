@@ -3,13 +3,14 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
 
 import { MultiChoice, SingleChoice } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Field, FormScroll, Screen } from '@/components/ui';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { usePaidMode } from '@/features/credits/use-paid-mode';
+import { useTheme } from '@/hooks/use-theme';
 import { pushService } from '@/features/notifications';
 import { deleteAccount, setProfilePhoto, signedPhotoUrls, updateProfile, uploadPhoto } from '@/lib/api';
 import { AGE_BANDS, LANGUAGES } from '@/lib/options';
@@ -77,7 +78,19 @@ export default function AccountScreen() {
     <Screen style={{ padding: 0 }}>
       <FormScroll contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
       <Card>
-        <ThemedText type="smallBold">{account?.display_name ?? '—'}</ThemedText>
+        <View style={{ alignItems: 'center', gap: Spacing.two }}>
+          <Avatar url={photoPath ? photoUrl : null} name={account?.display_name} onPress={pickPhoto} disabled={busy} />
+          <ThemedText type="subtitle">{account?.display_name ?? '—'}</ThemedText>
+        </View>
+        <Button
+          label={photoPath ? t('account.changePhoto') : t('account.addPhoto')}
+          variant={photoPath ? 'secondary' : 'primary'}
+          onPress={pickPhoto}
+          disabled={busy}
+        />
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('account.photoWhy')}
+        </ThemedText>
         {paid && (
           <>
             <ThemedText>
@@ -92,26 +105,57 @@ export default function AccountScreen() {
       ) : (
         <ActivityIndicator />
       )}
-      <Card>
-        <ThemedText type="smallBold">{t('account.photo')}</ThemedText>
-        {photoPath && photoUrl && (
-          <Image source={{ uri: photoUrl }} style={{ width: 120, height: 120, borderRadius: Radius.medium }} />
-        )}
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('account.photoWhy')}
-        </ThemedText>
-        <Button
-          label={photoPath ? t('account.changePhoto') : t('account.addPhoto')}
-          variant={photoPath ? 'secondary' : 'primary'}
-          onPress={pickPhoto}
-          disabled={busy}
-        />
-      </Card>
       <AccountSections />
       <Button label={t('common.signOut')} variant="secondary" onPress={onSignOut} />
       <Button label={t('account.delete')} variant="danger" onPress={onDelete} />
       </FormScroll>
     </Screen>
+  );
+}
+
+const AVATAR_SIZE = 120;
+
+/** The profile photo as a round avatar at the top of the screen, as in most apps; tapping it changes the photo. */
+function Avatar({
+  url,
+  name,
+  onPress,
+  disabled,
+}: {
+  url: string | null;
+  name: string | null | undefined;
+  onPress: () => void;
+  disabled: boolean;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const initial = name?.trim().charAt(0).toUpperCase() || '?';
+  return (
+    <Pressable
+      testID="account-avatar"
+      accessibilityRole="button"
+      accessibilityLabel={t('account.photo')}
+      onPress={onPress}
+      disabled={disabled}
+      style={{
+        width: AVATAR_SIZE,
+        height: AVATAR_SIZE,
+        borderRadius: AVATAR_SIZE / 2,
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: theme.backgroundSelected,
+        borderWidth: 1,
+        borderColor: theme.border,
+      }}>
+      {url ? (
+        <Image testID="account-avatar-photo" source={{ uri: url }} style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }} />
+      ) : (
+        <ThemedText type="title" themeColor="textSecondary">
+          {initial}
+        </ThemedText>
+      )}
+    </Pressable>
   );
 }
 
