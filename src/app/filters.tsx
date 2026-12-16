@@ -1,7 +1,7 @@
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { MultiChoice, SingleChoice, Toggle } from '@/components/choices';
 import { ThemedText } from '@/components/themed-text';
@@ -58,6 +58,12 @@ export default function FiltersScreen() {
     router.back();
   };
 
+  // Reset clears the applied filters at once, so closing the sheet afterwards does not bring them back.
+  const reset = () => {
+    setDraft({});
+    filterStore.set({});
+  };
+
   // The saved sets screen saves what is applied, so the draft is applied first.
   const openSaved = () => {
     commit();
@@ -66,6 +72,16 @@ export default function FiltersScreen() {
 
   return (
     <Screen style={{ padding: 0 }}>
+      <Stack.Screen
+        options={{
+          // Reset sits where she looks first, not under a long form.
+          headerRight: () => (
+            <Pressable accessibilityRole="button" onPress={reset} hitSlop={12}>
+              <ThemedText type="linkPrimary">{t('filters.reset')}</ThemedText>
+            </Pressable>
+          ),
+        }}
+      />
       <FormScroll contentContainerStyle={{ padding: Spacing.three, gap: Spacing.four }}>
         <CountryField
           label={t('showcase.country')}
@@ -161,7 +177,6 @@ export default function FiltersScreen() {
         />
 
         <Button label={t('filters.apply')} onPress={apply} />
-        <Button label={t('filters.reset')} variant="secondary" onPress={() => setDraft({})} />
         {session && <Button label={t('bestMatch.savedSets')} variant="secondary" onPress={openSaved} />}
       </FormScroll>
     </Screen>

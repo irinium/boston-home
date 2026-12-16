@@ -5,7 +5,7 @@ import { filterStore } from '@/lib/filter-store';
 import { roughLocation } from '@/lib/location';
 
 import { signIn, signOutState } from '../auth-mock';
-import { mockRouter } from '../expo-router-mock';
+import { mockRouter, mockStackOptions } from '../expo-router-mock';
 
 jest.mock('@/lib/location', () => ({ roughLocation: jest.fn() }));
 jest.mock('@/providers/auth', () => require('../auth-mock'));
@@ -90,12 +90,22 @@ it('explains when location is refused or fails', async () => {
   expect(screen.queryByText('Radius')).toBeNull();
 });
 
-it('resets the draft', async () => {
+it('resets the draft from the header', async () => {
   filterStore.set({ noPets: true, ageBands: ['18_24'] });
   await render(<FiltersScreen />);
+  expect(mockStackOptions().headerRight).toBeDefined();
+  expect(screen.getAllByText('Reset')).toHaveLength(1);
   await fireEvent.press(screen.getByText('Reset'));
   await fireEvent.press(screen.getByText('Show'));
   expect(filterStore.get()).toEqual({ country: undefined });
+});
+
+it('clears the applied filters on Reset even if she closes without Show', async () => {
+  filterStore.set({ noPets: true, ageBands: ['18_24'] });
+  await render(<FiltersScreen />);
+  await fireEvent.press(screen.getByText('Reset'));
+  expect(filterStore.get()).toEqual({});
+  expect(mockRouter.back).not.toHaveBeenCalled();
 });
 
 it('sorts by best match and explains it', async () => {
