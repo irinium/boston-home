@@ -46,7 +46,7 @@ begin
     exists (select 1 from public.search_listings(p_country => 'UA') s where s.id = (select id from kyiv)),
     row_visible,
     case when p_try_request then t.err(current_user::text, format(
-      'select public.send_connection_request(%L, %L)', (select id from kyiv), 'Hello')) end);
+      'select public.send_connection_request(%L, %L)', (select id from kyiv), 'Hello, let us talk about the home')) end);
 end $$;
 grant execute on function t.probe(text, boolean) to anon, authenticated;
 create function t.seen(p_who text) returns rc language sql as $$ select * from rc where who = p_who $$;

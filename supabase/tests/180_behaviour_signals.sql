@@ -152,7 +152,7 @@ reset role;
 -- an open signal does not limit her; a confirmed one does
 select t.as_user('00000000-0000-0000-0000-000000000022');
 select t.ok(t.err('authenticated', $q$ select public.send_connection_request(
-    t.lid('00000000-0000-0000-0000-000000000033'), '') $q$) is null,
+    t.lid('00000000-0000-0000-0000-000000000033'), 'Hi, let us talk about the home') $q$) is null,
   'an account with an open signal still sends requests');
 select t.ok(t.err('authenticated', $q$ select public.admin_decide_signal((select id from sigs where kind = 'reports'), true,
   'scam reports') $q$) like '%not_admin%', 'members cannot decide signals');
@@ -164,7 +164,7 @@ select t.ok(t.err('authenticated', $q$ select public.admin_decide_signal((select
 select t.ok(public.is_request_restricted('00000000-0000-0000-0000-000000000022'), 'a confirmed signal limits her');
 select t.as_user('00000000-0000-0000-0000-000000000022');
 select t.ok(t.err('authenticated', $q$ select public.send_connection_request(
-    t.lid('00000000-0000-0000-0000-000000000034'), '') $q$) like '%rate_limited%',
+    t.lid('00000000-0000-0000-0000-000000000034'), 'Hi, let us talk about the home') $q$) like '%rate_limited%',
   'a confirmed signal lowers her daily limit');
 select t.as_user('00000000-0000-0000-0000-000000000010');
 update public.behaviour_signals set decided_at = now() - interval '31 days'

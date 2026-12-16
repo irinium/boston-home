@@ -8,6 +8,7 @@ import { ApiError, cancelMeeting, displayNames, joinMeeting, myMeetings, myReque
 import type { ConnectionRequest } from '@/lib/types';
 import { hasMetBefore } from '@/features/safety/api';
 import { loadMeetingRules } from '@/features/meeting-rules/api';
+import { incomingRequestSenders, signedSenderPhotos } from '@/features/request-sender/api';
 
 import { MEETING_RULES } from '../fixtures';
 
@@ -29,6 +30,10 @@ jest.mock('@/features/meeting-rules/api', () => ({
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 jest.mock('@/features/safety/api', () => ({ hasMetBefore: jest.fn() }));
+jest.mock('@/features/request-sender/api', () => ({
+  incomingRequestSenders: jest.fn(async () => []),
+  signedSenderPhotos: jest.fn(async () => ({})),
+}));
 
 const req = (over: Partial<ConnectionRequest>): ConnectionRequest => ({
   id: 'r1',
@@ -60,6 +65,22 @@ const confirmAlert = async (alert: jest.SpyInstance) => {
   const buttons = alert.mock.calls.at(-1)![2];
   await act(async () => buttons[1].onPress());
 };
+
+it('shows who sent an incoming request', async () => {
+  (incomingRequestSenders as jest.Mock).mockResolvedValue([
+    { request_id: 'r1', requester_id: 'other', display_name: 'Marta', age_band: '35_44', languages: ['uk'],
+      photo_path: 'other/face.jpg', country_code: 'PL', city: 'Kraków' },
+  ]);
+  (signedSenderPhotos as jest.Mock).mockResolvedValue({ 'other/face.jpg': 'https://signed/face' });
+  await render(<InboxScreen />);
+  expect(await screen.findByText('Marta')).toBeOnTheScreen();
+  expect(screen.getByText('35–44 · Kraków, Poland')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Photo of Marta')).toBeOnTheScreen();
+  expect(signedSenderPhotos).toHaveBeenCalledWith(['other/face.jpg']);
+  // A sent request shows no sender card.
+  await fireEvent.press(screen.getByText('Sent'));
+  expect(screen.queryByText('Marta')).toBeNull();
+});
 
 it('lists incoming requests and lets the owner accept', async () => {
   await render(<InboxScreen />);

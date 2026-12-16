@@ -24,16 +24,16 @@ select t.ok(t.err('authenticated', $q$
     'Привіт! Мені дуже відгукується ваш текст, у мене теж є донька 2 років.')
 $q$) is null, 'a clean request is sent');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request(t.lid('00000000-0000-0000-0000-00000000000a'), 'ще раз')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-00000000000a'), 'ще раз, let us talk about the home')
 $q$) like '%request_exists%', 'no duplicate open requests');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Привіт')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Привіт, let us talk about the home')
 $q$) is null, 'second request');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000002'), 'Привіт')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000002'), 'Привіт, let us talk about the home')
 $q$) is null, 'third request');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000003'), 'Привіт')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000003'), 'Привіт, let us talk about the home')
 $q$) like '%rate_limited%', 'new accounts are limited to 3 requests a day');
 select t.ok(t.err('authenticated', $q$
   select public.respond_to_request((select id from public.connection_requests where requester_id = '00000000-0000-0000-0000-00000000000b' limit 1), true)

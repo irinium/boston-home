@@ -12,6 +12,7 @@ import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { useFirstMeetingGate } from '@/features/safety/use-first-meeting-gate';
 import { MeetingCheckins } from '@/features/after-meeting';
 import { hasText, joinState, loadMeetingRules, minutes, type MeetingRules } from '@/features/meeting-rules';
+import { SenderCard, useRequestSenders } from '@/features/request-sender';
 import { meetings as meetingTexts } from '@/i18n/meetings';
 import { cancelMeeting, displayNames, joinMeeting, myMeetings, myRequests, respondToRequest } from '@/lib/api';
 import { errorCode } from '@/lib/format';
@@ -34,6 +35,8 @@ export default function InboxScreen() {
   const [meetingsFailed, setMeetingsFailed] = useState(false);
   const safety = useFirstMeetingGate(me);
   const rulesGate = useRulesGate();
+  const senders = useRequestSenders();
+  const reloadSenders = senders.reload;
 
   // Re-evaluate Join buttons every 30 s, so a room opens without leaving the screen.
   useEffect(() => {
@@ -44,6 +47,7 @@ export default function InboxScreen() {
   const load = useCallback(() => {
     setNow(Date.now());
     myRequests().then(setItems).catch(() => setItems([]));
+    void reloadSenders();
     // The meetings are read with the rules of the same load, so a failed read is retried on the
     // next focus or by the retry button, and the list is never shown without its rules.
     loadMeetingRules()
@@ -62,7 +66,7 @@ export default function InboxScreen() {
         setMeetings([]);
         setMeetingsFailed(true);
       });
-  }, [me]);
+  }, [me, reloadSenders]);
   useFocusEffect(load);
 
   const shown = items.filter((r) => (tab === 'incoming' ? r.owner_id === me : r.requester_id === me));
@@ -165,6 +169,12 @@ export default function InboxScreen() {
         ListEmptyComponent={<ThemedText themeColor="textSecondary">{t('inbox.empty')}</ThemedText>}
         renderItem={({ item }) => (
           <Card>
+            {tab === 'incoming' && senders.senders[item.id] && (
+              <SenderCard
+                sender={senders.senders[item.id]!}
+                photoUrl={senders.photos[senders.senders[item.id]!.photo_path ?? '']}
+              />
+            )}
             <ThemedText type="small" themeColor="textSecondary">
               {t(`inbox.status.${item.status}`)} · {new Date(item.created_at).toLocaleDateString(i18n.language)}
             </ThemedText>

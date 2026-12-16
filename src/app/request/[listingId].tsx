@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Field, FormScroll, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { usePaidMode } from '@/features/credits/use-paid-mode';
+import { charactersMissing } from '@/features/request-sender';
 import { useRulesGate } from '@/features/rules/use-rules-gate';
 import { recordBlockedMessage, sendRequest } from '@/lib/api';
 import { containsContactInfo } from '@/lib/contact-filter';
@@ -20,6 +21,7 @@ const KNOWN_ERRORS = [
   'verification_required',
   'profile_incomplete',
   'listing_unavailable',
+  'message_required',
 ] as const;
 
 export default function RequestScreen() {
@@ -33,6 +35,7 @@ export default function RequestScreen() {
   const [status, setStatus] = useState<string | null>(null);
   const [needsProfile, setNeedsProfile] = useState(false);
   const hasContact = containsContactInfo(message);
+  const missing = charactersMissing(message);
   const rulesGate = useRulesGate();
 
   const onSend = async () => {
@@ -81,7 +84,15 @@ export default function RequestScreen() {
         <ThemedText type="small" themeColor={hasContact ? 'danger' : 'textSecondary'}>
           {hasContact ? t('request.errors.contact_info_not_allowed') : t('request.contactWarning')}
         </ThemedText>
-        <Button label={t('listing.sendRequest')} onPress={onSend} disabled={sending} />
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('requestSender.hint')}
+        </ThemedText>
+        {missing > 0 && message.length > 0 && (
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('requestSender.missing', { count: missing })}
+          </ThemedText>
+        )}
+        <Button label={t('listing.sendRequest')} onPress={onSend} disabled={sending || missing > 0} />
         {status && <ThemedText>{status}</ThemedText>}
         {needsProfile && <Button label={t('request.openProfile')} variant="secondary" onPress={() => router.push('/account')} />}
       </FormScroll>

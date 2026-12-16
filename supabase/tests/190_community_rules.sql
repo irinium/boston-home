@@ -24,7 +24,7 @@ select t.ok(t.err('authenticated', $q$
   values ('00000000-0000-0000-0000-0000000000a1', 'draft', 'Gita listing', 'CH', 'Bern')
 $q$) is null, 'but she can save a draft');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Hi, let us talk about the home')
 $q$) like '%rules_not_accepted%', 'she cannot send a request before accepting the rules');
 
 select t.ok(t.err('authenticated', $q$ select public.accept_community_rules(1, false) $q$) like '%adult_confirmation_required%',
@@ -73,7 +73,7 @@ select t.err('authenticated', $q$ insert into rs select public.my_rules_status()
 select t.ok((select (doc ->> 'accepted')::boolean = false and (doc ->> 'current_version')::int = 2 from rs),
   'when the rules change she is asked again');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Hi, let us talk about the home')
 $q$) like '%rules_not_accepted%', 'and cannot send requests until she accepts the new version');
 select t.ok(t.err('authenticated', $q$ select public.accept_community_rules(1, true) $q$) like '%rules_outdated%',
   'the old version no longer counts');
@@ -81,7 +81,7 @@ select t.ok(t.err('authenticated', $q$ select public.accept_community_rules(2, t
 select t.ok((select count(*) from public.rules_acceptances where user_id = '00000000-0000-0000-0000-0000000000a1') = 2,
   'and the history keeps both versions');
 select t.ok(t.err('authenticated', $q$
-  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Hi')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-000000000001'), 'Hi, let us talk about the home')
 $q$) is null, 'then she can send a request');
 
 -- Accepting a request and booking a meeting are gated too (after a bump, until she accepts again).
@@ -182,7 +182,7 @@ select t.ok(not exists (select 1 from public.visible_listings(null) v where (v.l
   'search and the map leave out a listing whose owner has no consent');
 select t.as_user('00000000-0000-0000-0000-000000000001');
 select t.ok(pg_temp.f1_visible() = 0, 'members cannot read its row');
-select t.ok(t.err('authenticated', $q$ select public.send_connection_request((select id from f1l), 'Hi') $q$)
+select t.ok(t.err('authenticated', $q$ select public.send_connection_request((select id from f1l), 'Hi, let us talk about the home') $q$)
   like '%listing_unavailable%', 'nor send it a request');
 reset role;
 select t.as_user('00000000-0000-0000-0000-00000000000b');

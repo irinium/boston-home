@@ -16,6 +16,7 @@ export const request = messages({
       verification_required: 'Спершу пройдіть перевірку селфі.',
       profile_incomplete: 'Додайте ім’я у профілі.',
       listing_unavailable: 'Оголошення більше недоступне.',
+      message_required: 'Напишіть хоча б кілька слів про себе.',
     },
   },
   en: {
@@ -33,6 +34,7 @@ export const request = messages({
       verification_required: 'Please complete the selfie check first.',
       profile_incomplete: 'Add a name to your profile.',
       listing_unavailable: 'This listing is no longer available.',
+      message_required: 'Write at least a few words about yourself.',
     },
   },
 });

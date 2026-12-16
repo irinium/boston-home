@@ -89,7 +89,7 @@ insert into t9_state values
 create temp table t9_action (name text primary key, interaction public.interaction, role text, as_user uuid, call text, refused text);
 insert into t9_action values
   ('send a request (send_connection_request)', 'request', 'authenticated', '00000000-0000-0000-0000-0000000009a1',
-   $$perform public.send_connection_request(t.lid('00000000-0000-0000-0000-0000000009a2'), 'Hello')$$,
+   $$perform public.send_connection_request(t.lid('00000000-0000-0000-0000-0000000009a2'), 'Hello, let us talk about the home')$$,
    '(listing_unavailable|verification_required)'),
   ('accept a request (respond_to_request)', 'accept', 'authenticated', '00000000-0000-0000-0000-0000000009a1',
    $$perform public.respond_to_request(t.t9('pending'), true)$$, 'cannot_meet'),
@@ -245,6 +245,7 @@ insert into t9_exempt values
   ('finish_push_batch', 'marks claimed pushes as sent'),
   ('guard_admin_user', 'staff account checks'),
   ('health_report', 'read-only operations counts'),
+  ('incoming_request_senders', 'read-only sender card on her own incoming requests; skips blocked pairs itself'),
   ('listing_open_to_me', 'listing visibility rules of the owner'),
   ('meeting_price', 'read-only price'),
   ('met_in_video', 'trust badge from past meetings; skips suspended or blocked partners itself'),
