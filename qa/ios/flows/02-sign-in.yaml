@@ -44,7 +44,11 @@ name: 02 sign in
 - tapOn:
     text: 'Code from the email'
     index: 0
-- tapOn: 'Sign in'
-- waitForAnimationToEnd:
-    timeout: 10000
+# The screen title is also "Sign in"; index 1 is the button under the code.
+- tapOn:
+    text: 'Sign in'
+    index: 1
+- extendedWaitUntil:
+    notVisible: 'Code from the email'
+    timeout: 20000
 - takeScreenshot: 02-04-signed-in
