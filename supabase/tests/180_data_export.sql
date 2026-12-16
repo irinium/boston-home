@@ -51,7 +51,7 @@ select t.ok((select doc #>> '{listing,title}' from ex) = 'Erika listing', 'and h
 select t.ok((select t.has_keys(doc -> 'listing', array[
   'about', 'alcohol', 'approx_lat', 'approx_lng', 'chronotype', 'children_age_bands', 'children_count', 'city',
   'country_code', 'created_at', 'diet', 'expenses', 'has_children', 'id', 'living_arrangement', 'looking_for',
-  'move_in', 'partner_children', 'pet_allergy', 'pets', 'photo_paths', 'published_at', 'relocation',
+  'move_in', 'partner_children', 'partner_pets', 'pet_allergy', 'pets', 'photo_paths', 'published_at', 'relocation',
   'separate_rooms', 'smoking', 'status', 'target_city', 'target_country_code', 'target_lat', 'target_lng',
   'title', 'updated_at', 'work_mode'
 ]) from ex), 'the listing exports exactly the allowlisted columns');

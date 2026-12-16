@@ -14,6 +14,7 @@ export function listing(overrides: Partial<ListingSummary> = {}): ListingSummary
     languages: ['uk', 'en'],
     children_age_bands: [],
     partner_children: 'any',
+    partner_pets: 'any',
     pets: [],
     pet_allergy: false,
     smoking: 'no',

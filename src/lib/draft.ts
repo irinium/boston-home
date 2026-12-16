@@ -14,6 +14,7 @@ export const EMPTY_DRAFT: ListingDraft = {
   children_count: 0,
   children_age_bands: [],
   partner_children: 'any',
+  partner_pets: 'any',
   pets: [],
   pet_allergy: false,
   smoking: null,

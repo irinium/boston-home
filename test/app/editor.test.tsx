@@ -65,6 +65,7 @@ it('fills a new listing with conditions and publishes it', async () => {
   await fireEvent.press(screen.getByText('Split equally'));
   await fireEvent.press(screen.getByText('Sometimes'));
   await fireEvent.press(screen.getByText('Partner’s children welcome'));
+  await fireEvent.press(screen.getByText('No partner’s pets'));
   await fireEvent(screen.getByLabelText('Pet allergy'), 'valueChange', true);
   await fireEvent(screen.getByLabelText('Separate rooms'), 'valueChange', true);
   await fireEvent.press(screen.getByText('Publish'));
@@ -87,6 +88,7 @@ it('fills a new listing with conditions and publishes it', async () => {
       expenses: 'equal',
       alcohol: 'sometimes',
       partner_children: 'welcome',
+      partner_pets: 'no_pets',
       pet_allergy: true,
       separate_rooms: true,
     }),
@@ -163,6 +165,8 @@ it('clears optional choices and target fields again', async () => {
   await render(<EditorScreen />);
   await fireEvent.press(screen.getByText('Partner’s children welcome'));
   await fireEvent.press(screen.getByText('Partner’s children welcome'));
+  await fireEvent.press(screen.getByText('Partner’s pets welcome'));
+  await fireEvent.press(screen.getByText('Partner’s pets welcome'));
   await fireEvent.changeText(screen.getByLabelText('Country to live together'), 'Pol');
   await fireEvent.press(screen.getByText('Poland'));
   expect(screen.getByLabelText('Country to live together').props.value).toBe('Poland');
@@ -173,7 +177,7 @@ it('clears optional choices and target fields again', async () => {
   await fireEvent.press(screen.getByText('Publish'));
   expect(saveMyListing).toHaveBeenCalledWith(
     ME,
-    expect.objectContaining({ partner_children: 'any', target_country_code: null, target_city: null }),
+    expect.objectContaining({ partner_children: 'any', partner_pets: 'any', target_country_code: null, target_city: null }),
     'active',
   );
 });

@@ -14,6 +14,7 @@ export function ConditionsList({ item }: { item: Conditions }) {
   const facts = [
     ...item.children_age_bands.map((v) => t(`options.childAge.${v}`)),
     item.partner_children !== 'any' ? t(`options.partnerChildren.${item.partner_children}`) : null,
+    item.partner_pets !== 'any' ? t(`options.partnerPets.${item.partner_pets}`) : null,
     ...item.pets.map((v) => t(`options.pet.${v}`)),
     item.pet_allergy ? t('conditions.petAllergy') : null,
     item.smoking && t(`options.smoking.${item.smoking}`),
