@@ -6,6 +6,10 @@ name: 04 my listing
 - tapOn:
     text: 'My profile'
     optional: true
+# My listing sits below the profile card, off the first screen.
+- scrollUntilVisible:
+    element: 'My listing'
+    centerElement: true
 - tapOn: 'My listing'
 - extendedWaitUntil:
     visible: 'Title'

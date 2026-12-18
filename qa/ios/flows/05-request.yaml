@@ -7,9 +7,13 @@ name: 05 request
     visible:
       id: listings
     timeout: 30000
+# The list itself is the id; its centre can be empty. Tap the first card, right under Filters.
 - tapOn:
-    id: listings
+    below: 'Filters'
     index: 0
+- extendedWaitUntil:
+    notVisible: 'Filters'
+    timeout: 15000
 - takeScreenshot: 05-01-listing
 - scrollUntilVisible:
     element: 'I’d like to meet'
