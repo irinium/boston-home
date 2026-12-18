@@ -8,9 +8,17 @@ name: 03 onboarding
       visible: 'Community rules'
     commands:
       - takeScreenshot: 03-01-rules
-      - tapOn: 'I confirm that I am 18 or older'
-      - tapOn: 'I accept the community rules'
+      # The label and its switch share the text; index 1 is the switch.
+      - tapOn:
+          text: 'I confirm that I am 18 or older'
+          index: 1
+      - tapOn:
+          text: 'I accept the community rules'
+          index: 1
       - tapOn: 'Accept and continue'
+      - extendedWaitUntil:
+          notVisible: 'Accept and continue'
+          timeout: 15000
 - takeScreenshot: 03-02-after-rules
 - tapOn:
     text: 'My profile'
