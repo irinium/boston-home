@@ -6,7 +6,8 @@ name: 01 guest
     clearState: true
 - extendedWaitUntil:
     visible: 'A shared home starts with a conversation.'
-    timeout: 30000
+    # The first cold start on a fresh CI simulator can stay on the splash screen for over 30 s.
+    timeout: 120000
 - takeScreenshot: 01-01-welcome
 - assertVisible:
     id: welcome-photo-listing
@@ -28,7 +29,12 @@ name: 01 guest
 - takeScreenshot: 01-04-listings
 - tapOn: 'Filters'
 - takeScreenshot: 01-05-filters
+# Reset and Show sit below the filter list, so scroll to them first.
+- scrollUntilVisible:
+    element: 'Reset'
 - tapOn: 'Reset'
+- scrollUntilVisible:
+    element: 'Show'
 - tapOn: 'Show'
 - tapOn:
     id: listings

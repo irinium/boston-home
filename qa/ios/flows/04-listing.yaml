@@ -6,28 +6,50 @@ name: 04 my listing
 - tapOn:
     text: 'My profile'
     optional: true
+# My listing sits below the profile card, off the first screen.
+- scrollUntilVisible:
+    element: 'My listing'
+    centerElement: true
 - tapOn: 'My listing'
 - extendedWaitUntil:
     visible: 'Title'
     timeout: 20000
 - takeScreenshot: 04-01-editor
-- tapOn: 'Title'
+- tapOn:
+    text: 'Title'
+    index: 1
 - eraseText
 - inputText: 'QA: calm home in Warsaw'
-- tapOn: 'About me'
+- tapOn:
+    text: 'About me'
+    index: 1
 - eraseText
 - inputText: 'Automated QA run. I work from home and like quiet evenings.'
-- tapOn: 'Who I’m looking for, my conditions'
+- tapOn:
+    text: 'Who I’m looking for, my conditions'
+    index: 1
 - eraseText
 - inputText: 'Someone tidy and kind.'
-- hideKeyboard
-- tapOn: 'Country'
+- tapOn:
+    text: 'Who I’m looking for, my conditions'
+    index: 0
+- tapOn:
+    text: 'Country'
+    index: 1
 - inputText: 'Pola'
-- tapOn: 'Poland'
-- tapOn: 'City'
+# The suggestion row reads as one element, "Poland PL", so match its start.
+- extendedWaitUntil:
+    visible: 'Poland.*'
+    timeout: 10000
+- tapOn: 'Poland.*'
+- tapOn:
+    text: 'City'
+    index: 1
 - eraseText
 - inputText: 'Warsaw'
-- hideKeyboard
+- tapOn:
+    text: 'City'
+    index: 0
 - takeScreenshot: 04-02-filled
 - scrollUntilVisible:
     element: 'Save draft'

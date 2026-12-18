@@ -2,30 +2,39 @@
 appId: app.bostonhome
 name: 02 sign in
 ---
-- launchApp
-- runFlow:
-    when:
-      visible: 'Browse listings'
+- retry:
+    maxRetries: 2
     commands:
-      - tapOn: 'Sign in'
-- runFlow:
-    when:
-      notVisible: 'Or a code by email'
-    commands:
-      - tapOn: 'Sign in'
-- extendedWaitUntil:
-    visible: 'Or a code by email'
-    timeout: 20000
-- takeScreenshot: 02-01-sign-in
-- tapOn: 'Email'
-- inputText: ${QA_EMAIL}
-- hideKeyboard
-- extendedWaitUntil:
-    visible:
-      id: captcha
-    timeout: 20000
-- waitForAnimationToEnd:
-    timeout: 8000
+      - launchApp:
+          stopApp: true
+      - runFlow:
+          when:
+            visible: 'Browse listings'
+          commands:
+            - tapOn: 'Sign in'
+      - runFlow:
+          when:
+            notVisible: 'Or a code by email'
+          commands:
+            - tapOn: 'Sign in'
+      - extendedWaitUntil:
+          visible: 'Or a code by email'
+          timeout: 20000
+      - takeScreenshot: 02-01-sign-in
+      # The label and the input share this text; index 1 is the input itself.
+      - tapOn:
+          text: 'Email'
+          index: 1
+      - inputText: ${QA_EMAIL}
+      # Maestro's hideKeyboard does not work here; tapping plain text closes the keyboard, as a person would.
+      - tapOn: 'Or a code by email'
+      # Send code turns on once the captcha passes. The Cloudflare widget sometimes stays blank,
+      # so on a timeout the whole block runs again from a fresh start.
+      - extendedWaitUntil:
+          visible:
+            text: 'Send code'
+            enabled: true
+          timeout: 45000
 - takeScreenshot: 02-02-captcha
 - tapOn: 'Send code'
 - extendedWaitUntil:
@@ -33,10 +42,18 @@ name: 02 sign in
     timeout: 30000
 - takeScreenshot: 02-03-code-sent
 - runScript: ../scripts/otp.js
-- tapOn: 'Code from the email'
+- tapOn:
+    text: 'Code from the email'
+    index: 1
 - inputText: ${output.otp}
-- hideKeyboard
-- tapOn: 'Sign in'
-- waitForAnimationToEnd:
-    timeout: 10000
+- tapOn:
+    text: 'Code from the email'
+    index: 0
+# The screen title is also "Sign in"; index 1 is the button under the code.
+- tapOn:
+    text: 'Sign in'
+    index: 1
+- extendedWaitUntil:
+    notVisible: 'Code from the email'
+    timeout: 20000
 - takeScreenshot: 02-04-signed-in

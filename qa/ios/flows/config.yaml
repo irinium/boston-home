@@ -1,8 +1,9 @@
-# Run the flows in this order: each one starts where the previous left the app.
+# Run the flows in this order: each one starts where the previous left the app. A failed flow does
+# not stop the rest, so one run reports every screen that breaks (later flows may fail as a result).
 flows:
   - '*.yaml'
 executionOrder:
-  continueOnFailure: false
+  continueOnFailure: true
   flowsOrder:
     - 01 guest
     - 02 sign in

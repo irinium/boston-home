@@ -8,9 +8,31 @@ name: 03 onboarding
       visible: 'Community rules'
     commands:
       - takeScreenshot: 03-01-rules
-      - tapOn: 'I confirm that I am 18 or older'
-      - tapOn: 'I accept the community rules'
+      # The label and its switch share the text; the switch is the one to the right of the label.
+      - tapOn:
+          text: 'I confirm that I am 18 or older'
+          rightOf: 'I confirm that I am 18 or older'
+      - tapOn:
+          text: 'I accept the community rules'
+          rightOf: 'I accept the community rules'
+      # Fallback: if the button is still disabled, tap where the switches are on this screen.
+      - runFlow:
+          when:
+            visible:
+              text: 'Accept and continue'
+              enabled: false
+          commands:
+            - tapOn:
+                point: '88%,74%'
+            - tapOn:
+                point: '88%,79%'
+      - assertVisible:
+          text: 'Accept and continue'
+          enabled: true
       - tapOn: 'Accept and continue'
+      - extendedWaitUntil:
+          notVisible: 'Accept and continue'
+          timeout: 15000
 - takeScreenshot: 03-02-after-rules
 - tapOn:
     text: 'My profile'
@@ -18,12 +40,16 @@ name: 03 onboarding
 - takeScreenshot: 03-03-profile
 - runFlow:
     when:
-      visible: 'Name (as others will see it)'
+      visible: 'Name \(as others will see it\)'
     commands:
-      - tapOn: 'Name (as others will see it)'
+      - tapOn:
+          text: 'Name \(as others will see it\)'
+          index: 1
       - eraseText
       - inputText: 'QA Anna'
-      - hideKeyboard
+      - tapOn:
+          text: 'Name \(as others will see it\)'
+          index: 0
       - tapOn:
           text: 'Save'
           optional: true
