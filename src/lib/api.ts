@@ -6,6 +6,7 @@ import type {
   AvailabilitySlot,
   ConnectionRequest,
   ListingDraft,
+  ListingStatus,
   ListingSummary,
   Meeting,
   MyAccount,
@@ -133,15 +134,17 @@ export async function getMyListing(me: string) {
 /**
  * Saves her one listing: updates it, or creates it when she has none. Not an upsert: PostgREST's
  * upsert updates every column it sends, owner_id included, and members may not update owner_id
- * (init.sql grants), so the database refused every save (B46).
+ * (init.sql grants), so the database refused every save (B46). `status` is what the row gets:
+ * `active` publishes, `draft` or `paused` keeps it out of search (an automatic save on leaving the
+ * editor keeps a paused listing paused).
  */
-export async function saveMyListing(me: string, draft: ListingDraft, publish: boolean): Promise<void> {
+export async function saveMyListing(me: string, draft: ListingDraft, status: Exclude<ListingStatus, 'hidden'>): Promise<void> {
   const fields = {
     ...draft,
     country_code: draft.country_code.toUpperCase(),
     target_country_code: draft.target_country_code?.trim().toUpperCase() || null,
     target_city: draft.target_city?.trim() || null,
-    status: publish ? 'active' : 'draft',
+    status,
   };
   const update = () => supabase.from('listings').update(fields).eq('owner_id', me).select('id');
   const updated = await update();
@@ -153,6 +156,32 @@ export async function saveMyListing(me: string, draft: ListingDraft, publish: bo
     fail((await update()).error);
     return;
   }
+  fail(inserted.error);
+}
+
+/**
+ * Stores her unsaved changes without ever changing the listing's status: it updates her row only
+ * while it is a draft or paused (in one statement, so it cannot race a Publish or a Pause), and
+ * creates a draft only when she has no listing yet. An active or hidden listing is left untouched.
+ */
+export async function autosaveMyListing(me: string, draft: ListingDraft): Promise<void> {
+  const fields = {
+    ...draft,
+    country_code: draft.country_code.toUpperCase(),
+    target_country_code: draft.target_country_code?.trim().toUpperCase() || null,
+    target_city: draft.target_city?.trim() || null,
+  };
+  const updated = await supabase
+    .from('listings')
+    .update(fields)
+    .eq('owner_id', me)
+    .in('status', ['draft', 'paused'])
+    .select('id');
+  fail(updated.error);
+  if ((updated.data ?? []).length > 0) return;
+  const inserted = await supabase.from('listings').insert({ owner_id: me, ...fields, status: 'draft' });
+  // She already has a listing that is active or hidden (or another save just created it): keep it as it is.
+  if (inserted.error?.code === '23505') return;
   fail(inserted.error);
 }
 

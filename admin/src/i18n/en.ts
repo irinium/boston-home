@@ -82,9 +82,9 @@ export const en: Messages = {
       done: 'Done.',
     },
     photos: {
-      heading: 'Photos waiting for review',
-      hint: 'Only the uploader and moderators can see a new photo until it is approved.',
-      empty: 'No photos waiting.',
+      heading: 'Photos to check',
+      hint: 'Photos show as soon as they are uploaded. Listed here: copies of another account\'s photo, photos of members with an open report, and photos put back for review. Reject one to take it down.',
+      empty: 'No photos to check.',
       profilePhoto: 'Profile photo',
       listingPhoto: 'Listing photo',
       uploadedBy: 'Uploaded by {{name}}',

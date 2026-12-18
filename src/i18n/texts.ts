@@ -22,6 +22,7 @@ import { language as languageTexts } from './language';
 import { legal } from './legal';
 import { listing } from './listing';
 import { listingDetail } from './listing-detail';
+import { listingPreview } from './listing-preview';
 import { map } from './map';
 import { meetings } from './meetings';
 import { moderationNotices } from './moderation-notices';
@@ -63,6 +64,7 @@ export const namespaces = {
   legal,
   listing,
   listingDetail,
+  listingPreview,
   map,
   meetings,
   moderationNotices,

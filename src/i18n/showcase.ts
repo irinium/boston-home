@@ -3,7 +3,7 @@ import { messages } from './messages';
 export const showcase = messages({
   uk: {
     title: 'Оголошення',
-    guestBanner: 'Фото та місце на мапі видно після входу й додавання фото профілю.',
+    guestBanner: 'Фото та місце на мапі видно після входу.',
     filters: 'Фільтри',
     withChildren: 'З дітьми',
     noPets: 'Без тварин',
@@ -12,7 +12,7 @@ export const showcase = messages({
   },
   en: {
     title: 'Listings',
-    guestBanner: 'Photos and map locations are visible after you sign in and add a profile photo.',
+    guestBanner: 'Photos and map locations are visible once you sign in.',
     filters: 'Filters',
     withChildren: 'With children',
     noPets: 'No pets',
