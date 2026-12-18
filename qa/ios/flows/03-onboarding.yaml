@@ -40,15 +40,15 @@ name: 03 onboarding
 - takeScreenshot: 03-03-profile
 - runFlow:
     when:
-      visible: 'Name (as others will see it)'
+      visible: 'Name \(as others will see it\)'
     commands:
       - tapOn:
-          text: 'Name (as others will see it)'
+          text: 'Name \(as others will see it\)'
           index: 1
       - eraseText
       - inputText: 'QA Anna'
       - tapOn:
-          text: 'Name (as others will see it)'
+          text: 'Name \(as others will see it\)'
           index: 0
       - tapOn:
           text: 'Save'

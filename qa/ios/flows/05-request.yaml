@@ -22,7 +22,7 @@ name: 05 request
     visible: 'Request to meet'
     timeout: 20000
 # This text is the input's placeholder, so there is only one match; it is gone once she types.
-- tapOn: 'A few words about you (no contact details, up to 300 characters)'
+- tapOn: 'A few words about you \(no contact details, up to 300 characters\)'
 - inputText: 'Hello! Automated QA request, please ignore.'
 - tapOn: 'Contact details can be shared only after the video meeting.'
 - takeScreenshot: 05-02-request-form
