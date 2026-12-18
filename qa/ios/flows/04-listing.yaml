@@ -37,7 +37,11 @@ name: 04 my listing
     text: 'Country'
     index: 1
 - inputText: 'Pola'
-- tapOn: 'Poland'
+# The suggestion row reads as one element, "Poland PL", so match its start.
+- extendedWaitUntil:
+    visible: 'Poland.*'
+    timeout: 10000
+- tapOn: 'Poland.*'
 - tapOn:
     text: 'City'
     index: 1

@@ -21,13 +21,10 @@ name: 05 request
 - extendedWaitUntil:
     visible: 'Request to meet'
     timeout: 20000
-- tapOn:
-    text: 'A few words about you (no contact details, up to 300 characters)'
-    index: 1
+# This text is the input's placeholder, so there is only one match; it is gone once she types.
+- tapOn: 'A few words about you (no contact details, up to 300 characters)'
 - inputText: 'Hello! Automated QA request, please ignore.'
-- tapOn:
-    text: 'A few words about you (no contact details, up to 300 characters)'
-    index: 0
+- tapOn: 'Contact details can be shared only after the video meeting.'
 - takeScreenshot: 05-02-request-form
 - tapOn: 'I’d like to meet'
 - waitForAnimationToEnd:
