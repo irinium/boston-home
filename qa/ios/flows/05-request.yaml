@@ -29,8 +29,9 @@ name: 05 request
 - tapOn: 'Contact details can be shared only after the video meeting.'
 - takeScreenshot: 05-02-request-form
 - tapOn: 'I’d like to meet'
-- waitForAnimationToEnd:
-    timeout: 8000
+- extendedWaitUntil:
+    visible: 'Request sent\..*'
+    timeout: 20000
 - takeScreenshot: 05-03-request-result
 - back
 - tapOn:
