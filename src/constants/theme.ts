@@ -1,6 +1,7 @@
 /**
- * Design system "Editorial" (T65, docs/design-system.md): warm white paper, near-black ink, one
- * quiet green for selection, Literata headings over Inter text, large photos and rounded pills.
+ * Design system "Editorial" (T65, docs/design-system.md): warm white paper, near-black ink, a teal
+ * accent (T67), Literata headings over Inter text, large photos and rounded pills. Teal is light:
+ * text on it is ink (`onAccent`), and teal text on paper uses the darker `accentText`.
  */
 
 import '@/global.css';
@@ -14,8 +15,10 @@ export const Colors = {
     background: '#F7F5F2',
     backgroundElement: '#FFFFFF',
     backgroundSelected: '#F0ECE6',
-    accent: '#1B1B1B',
-    onAccent: '#F7F5F2',
+    accent: '#0ABAB5',
+    onAccent: '#1B1B1B',
+    accentText: '#007571',
+    accentSoft: '#D5F2F0',
     sage: '#4F6F5A',
     border: '#E4DED6',
     danger: '#B3261E',
@@ -26,8 +29,10 @@ export const Colors = {
     background: '#151413',
     backgroundElement: '#211F1D',
     backgroundSelected: '#2E2B28',
-    accent: '#F4F1EC',
+    accent: '#3FD0CA',
     onAccent: '#151413',
+    accentText: '#3FD0CA',
+    accentSoft: '#133B39',
     sage: '#9CC0A6',
     border: '#35312D',
     danger: '#F2B8B5',

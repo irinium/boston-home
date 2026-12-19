@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { ConditionsList } from '@/components/conditions-list';
+import { ListingCover } from '@/components/listing-cover';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { MetInVideoBadge } from '@/features/after-meeting';
+import { useTheme } from '@/hooks/use-theme';
 import { ageBandLabel } from '@/lib/format';
 import type { ListingSummary } from '@/lib/types';
 
@@ -36,6 +38,7 @@ export function ListingDetailView({
   belowTitle?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   return (
     <>
       {trusted && photos.length > 0 ? (
@@ -44,13 +47,16 @@ export function ListingDetailView({
             <Image key={uri} source={{ uri }} style={{ width: 260, height: 320, borderRadius: Radius.medium }} />
           ))}
         </ScrollView>
-      ) : !trusted && item.photo_count > 0 ? (
-        <Card style={{ height: 160, alignItems: 'center', justifyContent: 'center' }}>
-          <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            {t('showcase.guestBanner')}
-          </ThemedText>
-        </Card>
-      ) : null}
+      ) : (
+        <View style={{ gap: Spacing.two }}>
+          <ListingCover photoCount={item.photo_count} height={200} />
+          {!trusted && item.photo_count > 0 && (
+            <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+              {t('showcase.guestBanner')}
+            </ThemedText>
+          )}
+        </View>
+      )}
       {rateLimited && (
         <ThemedText type="small" themeColor="textSecondary">
           {t('listingDetail.rateLimited')}
@@ -85,16 +91,16 @@ export function ListingDetailView({
       <ConditionsList item={item} />
 
       {item.about.length > 0 && (
-        <View style={{ gap: Spacing.one }}>
-          <ThemedText type="smallBold">{t('listing.about')}</ThemedText>
+        <Card style={{ backgroundColor: theme.accentSoft, borderColor: theme.accentSoft }}>
+          <ThemedText type="smallBold" themeColor="accentText">{t('listing.about')}</ThemedText>
           <ThemedText>{text('about', item.about)}</ThemedText>
-        </View>
+        </Card>
       )}
       {item.looking_for.length > 0 && (
-        <View style={{ gap: Spacing.one }}>
-          <ThemedText type="smallBold">{t('listing.lookingFor')}</ThemedText>
+        <Card>
+          <ThemedText type="smallBold" themeColor="accentText">{t('listing.lookingFor')}</ThemedText>
           <ThemedText>{text('looking_for', item.looking_for)}</ThemedText>
-        </View>
+        </Card>
       )}
     </>
   );
