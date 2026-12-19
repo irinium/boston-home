@@ -21,19 +21,28 @@ name: 03 onboarding
       visible: 'Community rules'
     file: ../subflows/accept-rules.yaml
 - takeScreenshot: 03-03-profile
-- runFlow:
-    when:
-      visible: 'Name \(as others will see it\)'
-    commands:
-      - tapOn:
-          text: 'Name \(as others will see it\)'
-          index: 1
-      - eraseText
-      - inputText: 'QA Anna'
-      - tapOn:
-          text: 'Name \(as others will see it\)'
-          index: 0
-      - tapOn:
-          text: 'Save'
-          optional: true
-      - takeScreenshot: 03-04-profile-saved
+# Her photo is at the top of My profile now, so the name field is further down. The name is required
+# to send a request (05), so this step is not optional and checks that the name was saved.
+- scrollUntilVisible:
+    element: 'Name \(as others will see it\)'
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    text: 'Name \(as others will see it\)'
+    index: 1
+- eraseText
+- inputText: 'QA Anna'
+- tapOn:
+    text: 'Name \(as others will see it\)'
+    index: 0
+- scrollUntilVisible:
+    element: 'Save'
+    visibilityPercentage: 100
+- tapOn: 'Save'
+# Save turns off again once nothing is left to save.
+- extendedWaitUntil:
+    visible:
+      text: 'Save'
+      enabled: false
+    timeout: 15000
+- takeScreenshot: 03-04-profile-saved

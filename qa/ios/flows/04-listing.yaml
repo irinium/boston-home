@@ -13,6 +13,7 @@ name: 04 my listing
 # My listing sits below the profile card, off the first screen.
 - scrollUntilVisible:
     element: 'My listing'
+    visibilityPercentage: 100
     centerElement: true
 - tapOn: 'My listing'
 - extendedWaitUntil:
@@ -71,6 +72,7 @@ name: 04 my listing
 - takeScreenshot: 04-03-published
 - scrollUntilVisible:
     element: 'My listing'
+    visibilityPercentage: 100
     centerElement: true
 - tapOn: 'My listing'
 - scrollUntilVisible:
