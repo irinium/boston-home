@@ -21,6 +21,10 @@ name: 01 guest
       id: welcome-steps
     direction: LEFT
 - takeScreenshot: 01-03-welcome-step-3
+# Since the language chips (B53) the buttons sit below the fold on a 6.3" simulator; scroll to them.
+- scrollUntilVisible:
+    element: 'Browse listings'
+    visibilityPercentage: 100
 - tapOn: 'Browse listings'
 - extendedWaitUntil:
     visible:
