@@ -2,8 +2,10 @@
 -- the message may be empty. Two changes:
 --
 -- * incoming_request_senders(): for each request to her listing, the sender's card: name, age band,
---   languages, approved profile photo path and the city of the sender's own listing (unless it is
---   a draft or hidden). The profile fields are those profiles_select already lets her read; the
+--   languages, approved profile photo path and the city of the sender's own listing. The city is
+--   given only while the request is open (pending or accepted), only for an active or paused
+--   listing, and never when the sender hid her listing from the owner's country (T21, the same
+--   rule listing_open_to_me applies to members who already sent a request). The profile fields are those profiles_select already lets her read; the
 --   photo is readable through the "profile photos read" storage policy; the city is new to her and
 --   is the only reason this is a function. Blocked pairs get no card.
 -- * send_connection_request requires a message of at least request_message_min_length() characters
@@ -34,6 +36,8 @@ language sql stable security definer set search_path = '' as $$
   from public.connection_requests r
   join public.profiles p on p.id = r.requester_id
   left join public.listings l on l.owner_id = p.id and l.status in ('active', 'paused')
+    and r.status in ('pending', 'accepted')
+    and not public.hidden_by_country(r.owner_id, l)
   where r.owner_id = auth.uid()
     and not public.is_blocked_between(r.owner_id, r.requester_id)
   order by r.created_at desc

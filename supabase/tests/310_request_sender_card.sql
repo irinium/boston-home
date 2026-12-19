@@ -67,6 +67,25 @@ select t.as_user(null);
 select t.ok(t.err('anon', $q$ select * from public.incoming_request_senders() $q$) like '%permission denied%',
   'guests cannot call it');
 
+-- T21: a sender who hid her listing in the owner's country does not show her city to that owner
+reset role;
+update public.listings set hidden_in_countries = '{IS}' where owner_id = '00000000-0000-0000-0000-0000000051a2';
+select t.as_user('00000000-0000-0000-0000-0000000051a1');
+select t.err('authenticated', $q$ insert into b51 select 'hidden', right(requester_id::text, 1), display_name, age_band, photo_path, city
+  from public.incoming_request_senders() $q$);
+select t.ok((select city is null from b51 where who = 'hidden' and requester = '2'),
+  'the city of a listing hidden in the owner''s country stays hidden');
+reset role;
+update public.listings set hidden_in_countries = '{}' where owner_id = '00000000-0000-0000-0000-0000000051a2';
+
 reset role;
 update public.connection_requests set status = 'withdrawn' where owner_id = '00000000-0000-0000-0000-0000000051a1' and status = 'pending';
 update public.listings set status = 'paused' where owner_id::text like '00000000-0000-0000-0000-0000000051a_';
+
+-- a closed request no longer shows the sender's city
+select t.as_user('00000000-0000-0000-0000-0000000051a1');
+select t.err('authenticated', $q$ insert into b51 select 'closed', right(requester_id::text, 1), display_name, age_band, photo_path, city
+  from public.incoming_request_senders() $q$);
+select t.ok((select city is null from b51 where who = 'closed' and requester = '2'),
+  'after the request is withdrawn the owner no longer sees the sender''s city');
+reset role;
