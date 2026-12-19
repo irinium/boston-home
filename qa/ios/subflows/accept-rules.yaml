@@ -1,0 +1,30 @@
+# Accepts the community rules sheet. Called whenever the sheet may be open: the app shows it some
+# time after sign-in, or when she first opens her profile, so the flows check more than once.
+appId: app.bostonhome
+---
+- takeScreenshot: rules-sheet
+# The label and its switch share the text; the switch is the one to the right of the label.
+- tapOn:
+    text: 'I confirm that I am 18 or older'
+    rightOf: 'I confirm that I am 18 or older'
+- tapOn:
+    text: 'I accept the community rules'
+    rightOf: 'I accept the community rules'
+# Fallback: if the button is still disabled, tap where the switches are on this screen.
+- runFlow:
+    when:
+      visible:
+        text: 'Accept and continue'
+        enabled: false
+    commands:
+      - tapOn:
+          point: '88%,74%'
+      - tapOn:
+          point: '88%,79%'
+- assertVisible:
+    text: 'Accept and continue'
+    enabled: true
+- tapOn: 'Accept and continue'
+- extendedWaitUntil:
+    notVisible: 'Accept and continue'
+    timeout: 15000

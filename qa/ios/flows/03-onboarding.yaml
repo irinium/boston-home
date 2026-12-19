@@ -3,40 +3,23 @@ appId: app.bostonhome
 name: 03 onboarding
 ---
 - launchApp
+# The rules sheet comes a little after sign-in, so wait for it before checking.
+- extendedWaitUntil:
+    visible: 'Community rules'
+    timeout: 15000
+    optional: true
 - runFlow:
     when:
       visible: 'Community rules'
-    commands:
-      - takeScreenshot: 03-01-rules
-      # The label and its switch share the text; the switch is the one to the right of the label.
-      - tapOn:
-          text: 'I confirm that I am 18 or older'
-          rightOf: 'I confirm that I am 18 or older'
-      - tapOn:
-          text: 'I accept the community rules'
-          rightOf: 'I accept the community rules'
-      # Fallback: if the button is still disabled, tap where the switches are on this screen.
-      - runFlow:
-          when:
-            visible:
-              text: 'Accept and continue'
-              enabled: false
-          commands:
-            - tapOn:
-                point: '88%,74%'
-            - tapOn:
-                point: '88%,79%'
-      - assertVisible:
-          text: 'Accept and continue'
-          enabled: true
-      - tapOn: 'Accept and continue'
-      - extendedWaitUntil:
-          notVisible: 'Accept and continue'
-          timeout: 15000
+    file: ../subflows/accept-rules.yaml
 - takeScreenshot: 03-02-after-rules
 - tapOn:
     text: 'My profile'
     optional: true
+- runFlow:
+    when:
+      visible: 'Community rules'
+    file: ../subflows/accept-rules.yaml
 - takeScreenshot: 03-03-profile
 - runFlow:
     when:

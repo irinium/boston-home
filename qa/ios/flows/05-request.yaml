@@ -3,6 +3,10 @@ appId: app.bostonhome
 name: 05 request
 ---
 - launchApp
+- runFlow:
+    when:
+      visible: 'Community rules'
+    file: ../subflows/accept-rules.yaml
 - extendedWaitUntil:
     visible:
       id: listings

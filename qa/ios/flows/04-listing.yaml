@@ -6,6 +6,10 @@ name: 04 my listing
 - tapOn:
     text: 'My profile'
     optional: true
+- runFlow:
+    when:
+      visible: 'Community rules'
+    file: ../subflows/accept-rules.yaml
 # My listing sits below the profile card, off the first screen.
 - scrollUntilVisible:
     element: 'My listing'

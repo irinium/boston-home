@@ -6,6 +6,10 @@ name: 06 language and sign out
 - tapOn:
     text: 'My profile'
     optional: true
+- runFlow:
+    when:
+      visible: 'Community rules'
+    file: ../subflows/accept-rules.yaml
 - scrollUntilVisible:
     element: 'Українська'
 - tapOn: 'Українська'
