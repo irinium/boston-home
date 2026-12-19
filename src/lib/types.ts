@@ -44,7 +44,7 @@ export type Relocation = 'yes' | 'within_country' | 'no';
 export type MoveIn = 'asap' | '3_6_months' | '1_year_plus';
 export type Expenses = 'equal' | 'proportional' | 'discuss';
 export type Pet = 'cat' | 'dog' | 'other';
-export type ChildAgeBand = '0_3' | '4_11' | '12_17';
+export type ChildAgeBand = '0_3' | '4_6' | '7_12' | '13_17';
 export type MeetingStatus = 'scheduled' | 'completed' | 'missed' | 'cancelled';
 
 /** Household conditions shared by a listing row, the editor draft and search results. */
@@ -73,6 +73,10 @@ export type SearchFilters = {
   iHaveChildren?: boolean;
   noPets?: boolean;
   noSmoking?: boolean;
+  /** Only listings with a child in one of these bands. */
+  childAges?: ChildAgeBand[];
+  /** Only listings with at most this many children. */
+  maxChildren?: number;
   ageBands?: AgeBand[];
   languages?: string[];
   living?: LivingArrangement[];

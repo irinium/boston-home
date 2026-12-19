@@ -82,6 +82,8 @@ describe('searchListings', () => {
       p_no_pets: true,
       p_no_smoking: null,
       p_age_bands: null,
+      p_child_ages: null,
+      p_max_children: null,
       p_languages: null,
       p_living: null,
       p_move_in: null,
@@ -105,9 +107,11 @@ describe('searchListings', () => {
 
   it('sends list filters only when they have values', async () => {
     rpc.mockResolvedValue({ data: [], error: null });
-    await searchListings({ ageBands: ['25_34'], languages: [], living: ['new_place'], moveIn: ['asap'], iHaveChildren: true });
+    await searchListings({ ageBands: ['25_34'], languages: [], living: ['new_place'], moveIn: ['asap'], iHaveChildren: true, childAges: ['7_12'], maxChildren: 0 });
     expect(rpc.mock.calls[0][1]).toMatchObject({
       p_age_bands: ['25_34'],
+      p_child_ages: ['7_12'],
+      p_max_children: 0,
       p_languages: null,
       p_living: ['new_place'],
       p_move_in: ['asap'],

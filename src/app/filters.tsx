@@ -11,9 +11,15 @@ import { filterStore } from '@/lib/filter-store';
 import { CountryField } from '@/features/countries';
 import { SORTS } from '@/features/saved-filters/domain/saved-filters';
 import { roughLocation } from '@/lib/location';
-import { AGE_BANDS, LANGUAGE_UNSET, LANGUAGES, LIVING, MOVE_IN, RADII_KM } from '@/lib/options';
-import type { SearchFilters } from '@/lib/types';
+import { AGE_BANDS, CHILD_AGE_BANDS, LANGUAGE_UNSET, LANGUAGES, LIVING, MAX_CHILDREN, MOVE_IN, RADII_KM } from '@/lib/options';
+import type { ChildAgeBand, SearchFilters } from '@/lib/types';
 import { useAuth } from '@/providers/auth';
+
+const ANY = 'any';
+const withoutAny = (values: string[]) => {
+  const bands = values.filter((v): v is ChildAgeBand => v !== ANY);
+  return bands.length > 0 ? bands : undefined;
+};
 
 const SORT_LABEL = {
   newest: 'filters.sortNewest',
@@ -144,6 +150,21 @@ export default function FiltersScreen() {
           <Toggle label={t('showcase.withChildren')} value={!!draft.hasChildren} onChange={(v) => update({ hasChildren: v || undefined })} />
           <Toggle label={t('filters.iHaveChildren')} value={!!draft.iHaveChildren} onChange={(v) => update({ iHaveChildren: v || undefined })} />
         </View>
+        {/* "Doesn't matter" is the empty choice: selected while nothing else is, and clears the rest. */}
+        <MultiChoice
+          label={t('filters.childAges')}
+          options={[ANY, ...CHILD_AGE_BANDS]}
+          values={draft.childAges?.length ? draft.childAges : [ANY]}
+          onChange={(v) => update({ childAges: v.includes(ANY) && draft.childAges?.length ? undefined : withoutAny(v) })}
+          labelFor={(v) => (v === ANY ? t('filters.any') : t(`options.childAge.${v}`))}
+        />
+        <SingleChoice
+          label={t('filters.maxChildren')}
+          options={[ANY, ...MAX_CHILDREN.map(String)]}
+          value={draft.maxChildren === undefined ? ANY : String(draft.maxChildren)}
+          onChange={(v) => update({ maxChildren: v && v !== ANY ? Number(v) : undefined })}
+          labelFor={(v) => (v === ANY ? t('filters.any') : t('filters.upTo', { count: Number(v) }))}
+        />
 
         <View style={{ gap: Spacing.two }}>
           <ThemedText type="smallBold" themeColor="textSecondary">

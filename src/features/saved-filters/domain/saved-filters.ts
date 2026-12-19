@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { AGE_BANDS, LIVING, MOVE_IN } from '@/lib/options';
+import { AGE_BANDS, CHILD_AGE_BANDS, LIVING, MOVE_IN } from '@/lib/options';
 import type { SearchFilters } from '@/lib/types';
 
 export const MAX_SAVED_FILTERS = 10;
@@ -18,6 +18,8 @@ const storedFilters = z.object({
   noPets: z.boolean().optional(),
   noSmoking: z.boolean().optional(),
   ageBands: z.array(z.enum(AGE_BANDS)).optional(),
+  childAges: z.array(z.enum(CHILD_AGE_BANDS)).optional(),
+  maxChildren: z.number().int().min(0).max(10).optional(),
   languages: z.array(z.string().max(8)).max(16).optional(),
   living: z.array(z.enum(LIVING)).optional(),
   moveIn: z.array(z.enum(MOVE_IN)).optional(),

@@ -31,6 +31,8 @@ export async function searchListings(f: SearchFilters): Promise<ListingSummary[]
     p_no_pets: f.noPets ?? null,
     p_no_smoking: f.noSmoking ?? null,
     p_age_bands: nonEmpty(f.ageBands),
+    p_child_ages: nonEmpty(f.childAges),
+    p_max_children: f.maxChildren ?? null,
     p_languages: nonEmpty(f.languages),
     p_living: nonEmpty(f.living),
     p_move_in: nonEmpty(f.moveIn),

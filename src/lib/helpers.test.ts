@@ -50,6 +50,8 @@ describe('filter store', () => {
     expect(activeFilterCount({})).toBe(0);
     expect(activeFilterCount({ sort: 'age', radiusKm: 10 })).toBe(0);
     expect(activeFilterCount({ country: 'UA', lat: 1, lng: 2, ageBands: ['18_24'], languages: [], moveIn: ['asap'] })).toBe(4);
+    expect(activeFilterCount({ childAges: ['0_3'], maxChildren: 0 })).toBe(2);
+    expect(activeFilterCount({ childAges: [] })).toBe(0);
   });
 });
 
