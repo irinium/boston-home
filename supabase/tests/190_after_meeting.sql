@@ -24,7 +24,7 @@ values ('00000000-0000-0000-0000-0000000000a4', 'active', 'Listing f1', 'CZ', 'B
 
 select t.as_user('00000000-0000-0000-0000-0000000000a5');
 select t.err('authenticated', $q$
-  select public.send_connection_request(t.lid('00000000-0000-0000-0000-0000000000a4'), 'Ahoj')
+  select public.send_connection_request(t.lid('00000000-0000-0000-0000-0000000000a4'), 'Ahoj, let us talk about the home')
 $q$);
 select t.as_user('00000000-0000-0000-0000-0000000000a4');
 select t.err('authenticated', $q$

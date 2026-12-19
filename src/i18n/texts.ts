@@ -34,6 +34,7 @@ import { profile } from './profile';
 import { report } from './report';
 import { request } from './request';
 import { requestControls } from './request-controls';
+import { requestSender } from './request-sender';
 import { retention } from './retention';
 import { rules } from './rules';
 import { safety } from './safety';
@@ -77,6 +78,7 @@ export const namespaces = {
   report,
   request,
   requestControls,
+  requestSender,
   retention,
   rules,
   safety,

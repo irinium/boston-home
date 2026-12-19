@@ -29,7 +29,7 @@ grant all on cty to anon, authenticated;
 
 -- a2 sends a request before the owner hides the listing.
 select t.as_user('00000000-0000-0000-0000-000000000082');
-select t.ok(t.err('authenticated', $q$ select public.send_connection_request((select id from warsaw), 'Hello') $q$) is null,
+select t.ok(t.err('authenticated', $q$ select public.send_connection_request((select id from warsaw), 'Hello, let us talk about the home') $q$) is null,
   'before hiding, anyone may send a request');
 
 select t.as_user('00000000-0000-0000-0000-000000000081');
@@ -64,7 +64,7 @@ select t.ok(not (select v from cty where label = 'tor'), 'Tor (T1) counts as unk
 select set_config('request.headers', '{"cf-ipcountry": "BY"}', false);
 select t.err('authenticated', $q$ insert into cty select 'pl-from-by', t.sees_warsaw() $q$);
 select t.ok(not (select v from cty where label = 'pl-from-by'), 'a request from a hidden country''s network hides it too');
-select t.ok(t.err('authenticated', $q$ select public.send_connection_request((select id from warsaw), 'Hello') $q$)
+select t.ok(t.err('authenticated', $q$ select public.send_connection_request((select id from warsaw), 'Hello, let us talk about the home') $q$)
   like '%listing_unavailable%', 'and she cannot send a request from there');
 select set_config('request.headers', '', false);
 
