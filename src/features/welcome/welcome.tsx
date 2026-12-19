@@ -9,6 +9,7 @@ import { Pressable, ScrollView, useColorScheme, useWindowDimensions, View } from
 import { ThemedText } from '@/components/themed-text';
 import { Button, Screen } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { LanguagePicker } from '@/features/language';
 import { useTheme } from '@/hooks/use-theme';
 
 const STEPS = ['listing', 'request', 'meeting'] as const;
@@ -52,8 +53,12 @@ export function Welcome({ onBrowse }: { onBrowse: () => void }) {
             style={{ width: 40, height: 40 }}
             accessibilityLabel={t('welcome.logo')}
           />
-          <ThemedText type="cardTitle">boston home</ThemedText>
+          <ThemedText type="cardTitle" style={{ flex: 1 }}>
+            boston home
+          </ThemedText>
         </View>
+        {/* A guest has no account screen yet, so the language choice sits here too (B53). */}
+        <LanguagePicker variant="inline" />
         <ThemedText type="title" accessibilityRole="header">
           {t('welcome.headline')}
         </ThemedText>

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as RN from 'react-native';
 
 import { resetWelcome } from '@/features/welcome';
+import i18n from '@/i18n';
 import { searchListings } from '@/lib/api';
 
 import { mockAuth, signIn, signOutState } from '../auth-mock';
@@ -34,6 +35,15 @@ it('shows a guest what the service is, then the listings', async () => {
   await act(async () => fireEvent.press(screen.getByText('Browse listings')));
   expect(await screen.findByText('Looking for a calm home')).toBeOnTheScreen();
   expect(mockStackOptions()).toMatchObject({ headerShown: true });
+});
+
+it('lets a guest change the app language on the welcome screen', async () => {
+  await render(<ShowcaseScreen />);
+  await act(async () => fireEvent.press(screen.getByText('Українська')));
+  expect(i18n.language).toBe('uk');
+  expect(screen.queryByText('A shared home starts with a conversation.')).toBeNull();
+  await act(async () => fireEvent.press(screen.getByText('English')));
+  expect(screen.getByText('A shared home starts with a conversation.')).toBeOnTheScreen();
 });
 
 it('keeps the welcome passed for the rest of the run', async () => {
