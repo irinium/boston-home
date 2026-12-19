@@ -33,6 +33,7 @@ export type ListingSummary = Conditions & {
 };
 
 export type PartnerChildren = 'welcome' | 'no_children' | 'any';
+export type PartnerPets = 'welcome' | 'no_pets' | 'any';
 export type Smoking = 'no' | 'outside_only' | 'yes';
 export type Alcohol = 'no' | 'sometimes' | 'yes';
 export type Diet = 'any' | 'vegetarian' | 'vegan';
@@ -50,6 +51,7 @@ export type MeetingStatus = 'scheduled' | 'completed' | 'missed' | 'cancelled';
 export type Conditions = {
   children_age_bands: ChildAgeBand[];
   partner_children: PartnerChildren;
+  partner_pets: PartnerPets;
   pets: Pet[];
   pet_allergy: boolean;
   smoking: Smoking | null;

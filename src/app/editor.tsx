@@ -36,6 +36,7 @@ import {
   LIVING,
   MOVE_IN,
   PARTNER_CHILDREN,
+  PARTNER_PETS,
   PETS,
   RELOCATION,
   SMOKING,
@@ -329,6 +330,13 @@ export default function EditorScreen() {
           values={draft.pets}
           onChange={(v) => set('pets', v)}
           labelFor={(v) => t(`options.pet.${v}`)}
+        />
+        <SingleChoice
+          label={t('conditions.partnerPets')}
+          options={PARTNER_PETS}
+          value={draft.partner_pets}
+          onChange={(v) => set('partner_pets', v ?? 'any')}
+          labelFor={(v) => t(`options.partnerPets.${v}`)}
         />
         <Toggle label={t('conditions.petAllergy')} value={draft.pet_allergy} onChange={(v) => set('pet_allergy', v)} />
         <SingleChoice

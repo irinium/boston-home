@@ -8,6 +8,7 @@ import type {
   LivingArrangement,
   MoveIn,
   PartnerChildren,
+  PartnerPets,
   Pet,
   Relocation,
   Smoking,
@@ -21,6 +22,7 @@ export const LANGUAGES = ['uk', 'en', 'pl', 'de', 'fr', 'it', 'es', 'ru'] as con
 export const LANGUAGE_UNSET = 'none';
 export const CHILD_AGE_BANDS: ChildAgeBand[] = ['0_3', '4_11', '12_17'];
 export const PARTNER_CHILDREN: PartnerChildren[] = ['welcome', 'no_children', 'any'];
+export const PARTNER_PETS: PartnerPets[] = ['welcome', 'no_pets', 'any'];
 export const PETS: Pet[] = ['cat', 'dog', 'other'];
 export const SMOKING: Smoking[] = ['no', 'outside_only', 'yes'];
 export const ALCOHOL: Alcohol[] = ['no', 'sometimes', 'yes'];

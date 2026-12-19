@@ -85,6 +85,7 @@ it('shows household conditions as chips', async () => {
       id: 'l3',
       children_age_bands: ['4_11'],
       partner_children: 'welcome',
+      partner_pets: 'no_pets',
       pets: ['cat'],
       pet_allergy: true,
       smoking: 'outside_only',
@@ -101,7 +102,7 @@ it('shows household conditions as chips', async () => {
   ]);
   setParams({ id: 'l3' });
   await render(<ListingScreen />);
-  for (const text of ['Conditions', '4–11 years', 'Partner’s children welcome', 'Cat', 'Pet allergy', 'Smoke outside only',
+  for (const text of ['Conditions', '4–11 years', 'Partner’s children welcome', 'No partner’s pets', 'Cat', 'Pet allergy', 'Smoke outside only',
     'Don’t drink', 'Vegetarian', 'Night owl', 'Shifts', 'At my place', 'Not moving', 'In 3–6 months', 'Separate rooms',
     'In proportion to income']) {
     expect(screen.getByText(text)).toBeOnTheScreen();
