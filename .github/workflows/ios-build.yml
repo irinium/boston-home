@@ -25,7 +25,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    # App Store Connect rejects uploads built with an SDK older than iOS 27 from April 2027
+    # (warning 90725), so build on the Xcode 27 image (arm64, macOS 27).
+    runs-on: xcode-27
     timeout-minutes: 90
     environment: ios-build
     steps:
@@ -35,13 +37,21 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-      # Expo SDK 58's native modules need the Swift compiler of a recent Xcode: with Xcode 26.3
-      # (the newest on macos-15) expo-modules-core fails with "sending 'slot' risks causing data races".
-      - name: Use the newest Xcode on the runner
+      # Pick the newest released Xcode on the image: betas and release candidates are skipped, also
+      # when a plain Xcode_27.x.app name is only a symlink to one. Expo SDK 58 is built for iOS 27;
+      # its native modules do not compile with Xcode 26.3 or older ("sending 'slot' risks causing data races").
+      - name: Use the newest released Xcode 27
         run: |
-          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          for app in /Applications/Xcode_27*.app; do
+            real="$(cd "$app" && pwd -P)"
+            case "$real" in *[Bb]eta*|*Release_Candidate*|*_RC*) continue ;; esac
+            echo "$real"
+          done | sort -u -V > "$RUNNER_TEMP/xcodes"
+          xcode="$(tail -1 "$RUNNER_TEMP/xcodes")"
+          if [ -z "$xcode" ]; then echo "No released Xcode 27 on this runner" >&2; ls -d /Applications/Xcode*.app >&2; exit 1; fi
           sudo xcode-select -s "$xcode"
           xcodebuild -version
+          xcodebuild -showsdks | grep -q 'iphoneos27' || { echo "The iOS 27 SDK is missing" >&2; exit 1; }
       - name: Build the .ipa
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

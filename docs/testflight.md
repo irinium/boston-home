@@ -16,6 +16,8 @@ Pushes reach a TestFlight build only after the `notify` function is set up on th
 
 The Free plan includes a few cloud iOS builds a month. Without them, build on a GitHub macOS runner instead (free for this public repository); the `iOS build` workflow (`.github/workflows/ios-build.yml`) runs `eas build --local` with the same profile, the signing credentials stored on EAS and the remote build number.
 
+It runs on the `xcode-27` runner image and picks its newest released Xcode 27 (no betas or release candidates), so the app is built with the iOS 27 SDK that App Store Connect requires for uploads from April 2027 (warning 90725 with an older SDK). Expo SDK 58 is built for iOS 27. When the next Xcode is required, change `runs-on` and the `Xcode_27*` pattern in the workflow together.
+
 One-time setup: create an Expo access token (expo.dev → Account settings → Access tokens), copy it, and store it in the `ios-build` environment:
 
 ```bash
