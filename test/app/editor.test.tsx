@@ -201,13 +201,13 @@ it('loads an existing listing and handles children', async () => {
   const kids = screen.getByLabelText('I have children');
   await fireEvent(kids, 'valueChange', true);
   expect(screen.getByDisplayValue('1')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByText('4–11 years'));
+  await fireEvent.press(screen.getByText('7–12 years'));
   await fireEvent.changeText(screen.getByDisplayValue('1'), '25x');
   expect(screen.getByDisplayValue('10')).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByDisplayValue('10'), '');
   expect(screen.getByDisplayValue('0')).toBeOnTheScreen();
   await fireEvent(kids, 'valueChange', false);
-  expect(screen.queryByText('4–11 years')).toBeNull();
+  expect(screen.queryByText('7–12 years')).toBeNull();
   await fireEvent.press(screen.getByText('Publish'));
   expect(saveMyListing).toHaveBeenCalledWith(
     ME,

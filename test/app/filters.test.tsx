@@ -90,6 +90,35 @@ it('explains when location is refused or fails', async () => {
   expect(screen.queryByText('Radius')).toBeNull();
 });
 
+it('filters by children\'s ages and the most children, with "Doesn\'t matter"', async () => {
+  await render(<FiltersScreen />);
+  expect(screen.getAllByRole('checkbox', { name: 'Doesn’t matter' }).every((c) => c.props.accessibilityState?.checked)).toBe(true);
+  await fireEvent.press(screen.getByText('4–6 years'));
+  await fireEvent.press(screen.getByText('13–17 years'));
+  await fireEvent.press(screen.getByText('Up to 2'));
+  await fireEvent.press(screen.getByText('Show'));
+  expect(filterStore.get()).toMatchObject({ childAges: ['4_6', '13_17'], maxChildren: 2 });
+});
+
+it('clears the children filters with "Doesn\'t matter"', async () => {
+  filterStore.set({ childAges: ['0_3'], maxChildren: 1 });
+  await render(<FiltersScreen />);
+  const [ages, most] = screen.getAllByText('Doesn’t matter');
+  await fireEvent.press(ages!);
+  await fireEvent.press(most!);
+  await fireEvent.press(screen.getByText('Show'));
+  expect(filterStore.get().childAges).toBeUndefined();
+  expect(filterStore.get().maxChildren).toBeUndefined();
+});
+
+it('drops the last age band back to "Doesn\'t matter"', async () => {
+  filterStore.set({ childAges: ['0_3'] });
+  await render(<FiltersScreen />);
+  await fireEvent.press(screen.getByText('0–3 years'));
+  await fireEvent.press(screen.getByText('Show'));
+  expect(filterStore.get().childAges).toBeUndefined();
+});
+
 it('resets the draft from the header', async () => {
   filterStore.set({ noPets: true, ageBands: ['18_24'] });
   await render(<FiltersScreen />);

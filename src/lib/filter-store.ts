@@ -36,5 +36,7 @@ export function activeFilterCount(f: SearchFilters): number {
     f.living?.length,
     f.moveIn?.length,
     f.metInVideo,
+    f.childAges?.length,
+    f.maxChildren !== undefined,
   ].filter(Boolean).length;
 }

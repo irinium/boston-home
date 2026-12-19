@@ -39,3 +39,9 @@ it('validates names', () => {
   expect(validName('x'.repeat(MAX_NAME_LENGTH))).toHaveLength(MAX_NAME_LENGTH);
   expect(validName('x'.repeat(MAX_NAME_LENGTH + 1))).toBeNull();
 });
+
+it('keeps the children filters and refuses bands it does not know', () => {
+  expect(parseStored({ childAges: ['4_6', '13_17'], maxChildren: 2 })).toEqual({ childAges: ['4_6', '13_17'], maxChildren: 2 });
+  expect(parseStored({ childAges: ['4_11'] })).toBeNull();
+  expect(parseStored({ maxChildren: -1 })).toBeNull();
+});
