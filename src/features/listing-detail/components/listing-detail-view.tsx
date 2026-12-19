@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
@@ -13,19 +14,26 @@ import type { ListingSummary } from '@/lib/types';
 /**
  * What the listing page shows, without loading or actions: photos (trusted viewers) or the
  * sign-in note, the facts, conditions and texts. The listing screen and the editor's preview
- * both render it; each adds its own buttons below.
+ * both render it; each adds its own buttons below. The listing screen passes `text` to show the
+ * translated texts and `belowTitle` for the translation control; the preview shows her own words.
  */
 export function ListingDetailView({
   item,
   photos,
   trusted,
   rateLimited = false,
+  text = (_field, original) => original,
+  belowTitle,
 }: {
   item: ListingSummary;
   /** Signed photo URLs; shown only to trusted viewers. */
   photos: string[];
   trusted: boolean;
   rateLimited?: boolean;
+  /** The text to show for a field, given the original (for example its translation). */
+  text?: (field: 'title' | 'about' | 'looking_for', original: string) => string;
+  /** Shown under the title, for example the translation control. */
+  belowTitle?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -55,9 +63,10 @@ export function ListingDetailView({
             .filter(Boolean)
             .join(' · ')}
         </ThemedText>
-        <ThemedText type="heading">{item.title}</ThemedText>
+        <ThemedText type="heading">{text('title', item.title)}</ThemedText>
         <MetInVideoBadge visible={item.met_in_video} />
       </View>
+      {belowTitle}
 
       <Card>
         <ThemedText type="small" themeColor="textSecondary">{t('listing.liveNow')}</ThemedText>
@@ -78,13 +87,13 @@ export function ListingDetailView({
       {item.about.length > 0 && (
         <View style={{ gap: Spacing.one }}>
           <ThemedText type="smallBold">{t('listing.about')}</ThemedText>
-          <ThemedText>{item.about}</ThemedText>
+          <ThemedText>{text('about', item.about)}</ThemedText>
         </View>
       )}
       {item.looking_for.length > 0 && (
         <View style={{ gap: Spacing.one }}>
           <ThemedText type="smallBold">{t('listing.lookingFor')}</ThemedText>
-          <ThemedText>{item.looking_for}</ThemedText>
+          <ThemedText>{text('looking_for', item.looking_for)}</ThemedText>
         </View>
       )}
     </>
