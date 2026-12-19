@@ -7,10 +7,14 @@ name: 02 sign in
     commands:
       - launchApp:
           stopApp: true
+      # On the welcome screen the buttons sit below the fold (language chips, B53): scroll first.
       - runFlow:
           when:
-            visible: 'Browse listings'
+            visible: 'A shared home starts with a conversation.'
           commands:
+            - scrollUntilVisible:
+                element: 'Sign in'
+                visibilityPercentage: 100
             - tapOn: 'Sign in'
       - runFlow:
           when:
