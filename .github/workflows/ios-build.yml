@@ -1,6 +1,8 @@
 name: iOS build
 
 # Builds the signed iOS app (.ipa) for TestFlight on a GitHub macOS runner with `eas build --local`,
+# or, with the simulator profile, the unsigned simulator app (.tar.gz, artifact ios-simulator) that
+# the QA iOS workflow installs (pass this run's id as its build_run input).
 # so a build does not use the EAS Free plan's monthly cloud builds. Signing credentials and the
 # build number stay on EAS (remote credentials, appVersionSource remote) and are read with
 # EXPO_TOKEN, which lives only in the ios-build environment. Submit the result with
@@ -11,7 +13,7 @@ on:
       profile:
         description: EAS build profile
         type: choice
-        options: [testflight, production]
+        options: [testflight, production, simulator]
         default: testflight
 
 permissions:
@@ -44,10 +46,14 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           PROFILE: ${{ inputs.profile }}
-        run: npx --yes eas-cli@latest build --local --platform ios --profile "$PROFILE" --non-interactive --output "$RUNNER_TEMP/boston-home.ipa"
+        run: |
+          if [ "$PROFILE" = simulator ]; then out=boston-home.tar.gz; name=ios-simulator; else out=boston-home.ipa; name=ios-ipa; fi
+          echo "OUT=$RUNNER_TEMP/$out" >> "$GITHUB_ENV"
+          echo "ARTIFACT=$name" >> "$GITHUB_ENV"
+          npx --yes eas-cli@latest build --local --platform ios --profile "$PROFILE" --non-interactive --output "$RUNNER_TEMP/$out"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-ipa
-          path: ${{ runner.temp }}/boston-home.ipa
+          name: ${{ env.ARTIFACT }}
+          path: ${{ env.OUT }}
           retention-days: 3
           if-no-files-found: error

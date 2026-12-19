@@ -6,12 +6,16 @@ name: QA iOS
 on:
   workflow_dispatch:
     inputs:
+      build_run:
+        description: Id of an "iOS build" run with the simulator profile (its ios-simulator artifact)
+        required: false
       app_url:
-        description: EAS simulator build (.tar.gz) URL, from `eas build --profile simulator`
-        required: true
+        description: Or an EAS simulator build (.tar.gz) URL, from `eas build --profile simulator`
+        required: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: qa-ios
@@ -21,6 +25,8 @@ env:
   SUPABASE_URL: https://gfqlkrcgqvufgoknnxlm.supabase.co
   QA_EMAIL: ${{ vars.QA_EMAIL || 'delivered@resend.dev' }}
   MAESTRO_VERSION: 2.14.0
+  # A cold macOS runner sometimes needs more than Maestro's default to start its iOS driver.
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
 
 jobs:
   simulator:
@@ -33,12 +39,26 @@ jobs:
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.TEST_SUPABASE_SECRET_KEY }}
         run: qa/ios/scripts/reset-qa-account.sh
+      - name: Download the app from the iOS build run
+        if: inputs.build_run != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-simulator
+          run-id: ${{ inputs.build_run }}
+          github-token: ${{ github.token }}
+          path: build
       - name: Download the app
         env:
+          BUILD_RUN: ${{ inputs.build_run }}
           APP_URL: ${{ inputs.app_url }}
         run: |
-          case "$APP_URL" in https://*expo.dev/*|https://*.expo.dev/*|https://storage.googleapis.com/*) ;; *) echo "Not an EAS artifact URL"; exit 1;; esac
-          mkdir -p app && curl -fsSL "$APP_URL" -o app.tar.gz && tar -xzf app.tar.gz -C app
+          mkdir -p app
+          if [ -n "$BUILD_RUN" ]; then
+            tar -xzf build/boston-home.tar.gz -C app
+          else
+            case "$APP_URL" in https://*expo.dev/*|https://*.expo.dev/*|https://storage.googleapis.com/*) ;; *) echo "Give build_run, or an EAS artifact URL as app_url"; exit 1;; esac
+            curl -fsSL "$APP_URL" -o app.tar.gz && tar -xzf app.tar.gz -C app
+          fi
           echo "APP_PATH=$(find app -maxdepth 2 -name '*.app' | head -1)" >> "$GITHUB_ENV"
       - name: Boot an iPhone simulator and install the app
         run: |

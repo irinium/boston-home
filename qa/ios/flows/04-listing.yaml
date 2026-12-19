@@ -1,4 +1,4 @@
-# Her own listing: fill it in, pick a country by name, save a draft.
+# Her own listing: fill it in, pick a country by name, publish it and check it is live.
 appId: app.bostonhome
 name: 04 my listing
 ---
@@ -6,9 +6,14 @@ name: 04 my listing
 - tapOn:
     text: 'My profile'
     optional: true
+- runFlow:
+    when:
+      visible: 'Community rules'
+    file: ../subflows/accept-rules.yaml
 # My listing sits below the profile card, off the first screen.
 - scrollUntilVisible:
     element: 'My listing'
+    visibilityPercentage: 100
     centerElement: true
 - tapOn: 'My listing'
 - extendedWaitUntil:
@@ -51,9 +56,27 @@ name: 04 my listing
     text: 'City'
     index: 0
 - takeScreenshot: 04-02-filled
+# The consent switch shares its text with its label; the switch is to the right of it.
 - scrollUntilVisible:
-    element: 'Save draft'
-- tapOn: 'Save draft'
-- waitForAnimationToEnd:
-    timeout: 8000
-- takeScreenshot: 04-03-draft-saved
+    element: 'I explicitly consent.*'
+- tapOn:
+    text: 'I explicitly consent.*'
+    rightOf: 'I explicitly consent.*'
+- scrollUntilVisible:
+    element: 'Publish'
+- tapOn: 'Publish'
+# Publishing closes the editor; opening it again shows Pause listing, which only a live listing has.
+- extendedWaitUntil:
+    notVisible: 'Publish'
+    timeout: 20000
+- takeScreenshot: 04-03-published
+- scrollUntilVisible:
+    element: 'My listing'
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn: 'My listing'
+- scrollUntilVisible:
+    element: 'Pause listing'
+- assertVisible: 'Pause listing'
+- takeScreenshot: 04-04-live
+- back

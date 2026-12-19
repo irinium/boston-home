@@ -1,6 +1,6 @@
 # iOS QA in the simulator
 
-`.github/workflows/qa-ios.yml` walks through the app step by step in the iOS Simulator with [Maestro](https://maestro.dev) and takes a screenshot at every step. It runs on a GitHub macOS runner (free for this public repository), so no Xcode is needed on a laptop. Start it by hand: Actions → QA iOS → Run workflow, with the URL of an EAS simulator build.
+`.github/workflows/qa-ios.yml` walks through the app step by step in the iOS Simulator with [Maestro](https://maestro.dev) and takes a screenshot at every step. It runs on a GitHub macOS runner (free for this public repository), so no Xcode is needed on a laptop. Start it by hand: Actions → QA iOS → Run workflow, with the id of an iOS build run made with the `simulator` profile (or the URL of an EAS simulator build).
 
 ## What it checks
 
@@ -29,10 +29,15 @@ No mailbox is read: after the app asks for a code, the flow gets a fresh one fro
 
 ## A run
 
+Build the simulator app on a GitHub runner (no EAS cloud build used), then run QA on it:
+
 ```bash
-npx eas-cli@latest build --platform ios --profile simulator    # note the build id
-npx eas-cli@latest build:view <id> --json | jq -r .artifacts.buildUrl
-gh workflow run qa-ios.yml -f app_url=<that URL>
+gh workflow run ios-build.yml -f profile=simulator                      # note the run id
+gh workflow run qa-ios.yml -f build_run=<that run id>
 ```
+
+The build artifact is kept for 3 days. An EAS cloud simulator build still works: pass its `.tar.gz` URL as `app_url` instead.
+
+The flows check outcomes, not only screens: 04 publishes the listing and checks it is live (Pause listing appears), 05 waits for "Request sent".
 
 To add a step, edit a flow in `qa/ios/flows`; texts are the English ones from `src/i18n` (the simulator runs in English). Maestro is pinned by `MAESTRO_VERSION` in the workflow.
