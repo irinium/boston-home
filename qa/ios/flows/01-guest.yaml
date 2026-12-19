@@ -29,9 +29,7 @@ name: 01 guest
 - takeScreenshot: 01-04-listings
 - tapOn: 'Filters'
 - takeScreenshot: 01-05-filters
-# Reset and Show sit below the filter list, so scroll to them first.
-- scrollUntilVisible:
-    element: 'Reset'
+# Reset sits in the header; Show is below the filter list, so scroll to it.
 - tapOn: 'Reset'
 - scrollUntilVisible:
     element: 'Show'
